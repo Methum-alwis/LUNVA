@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Payments &amp; Settlements Command Center — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF',
+              ivory: '#F7F5F1', 'ivory-soft': '#F2EFE9', muted: '#756E66',
+              gold: '#B99A75', 'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar('payments')}"></aside>
+
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('payments')}"></div>
+
+        <!-- Top Header -->
+        <header class="bg-white/80 border-b border-[#E8E4DC] px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.26em] text-gold-dark font-semibold block">Financial Ledger &amp; Gateway Verification</span>
+                <h1 class="font-editorial text-2xl sm:text-3xl text-noir font-normal m-0">Payments &amp; Settlements</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                <span class="px-3 py-1.5 rounded-full text-[0.6rem] uppercase tracking-[0.16em] font-semibold border"
+                      th:classappend="${payhereConfigured} ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'">
+                    <i class="fa-solid fa-credit-card mr-1.5"></i>
+                    <span th:text="${payhereConfigured ? ('PayHere ' + payhereMode + ' (' + payhereMaskedMerchantId + ')') : 'PayHere Awaiting Credentials'}">PayHere</span>
+                </span>
+                <span class="px-3 py-1.5 rounded-full text-[0.6rem] uppercase tracking-[0.16em] font-semibold border bg-white border-[#E8E4DC] text-noir">
+                    <i class="fa-solid fa-terminal mr-1.5 text-gold-dark"></i>
+                    <span th:text="${settings != null and !settings.posCardTerminalEnabled ? 'POS EDC Disabled' : 'POS EDC Enabled'}">POS EDC</span>
+                </span>
+                <a href="/admin-settings" class="px-3.5 py-1.5 rounded-full bg-noir text-white hover:bg-charcoal text-[0.6rem] uppercase tracking-[0.16em] font-semibold transition-colors">
+                    <i class="fa-solid fa-sliders mr-1 text-gold"></i>Gateway Config
+                </a>
+            </div>
+        </header>
+
+        <main class="lunva-admin-main p-6 sm:p-8 space-y-6 flex-1 max-w-[1600px] w-full mx-auto">
+
+            <!-- Flash Messages -->
+            <div th:if="${success}" class="p-4 bg-white border border-noir text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-400 text-red-700 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+            <div th:if="${message}" class="p-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-info text-base"></i>
+                <span th:text="${message}"></span>
+            </div>
+
+            <!-- 5 Financial KPI Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-noir text-white p-5 border border-noir shadow-sm">
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold font-semibold block">Verified Revenue (PAID)</span>
+                    <div class="font-mono text-xl sm:text-2xl font-bold mt-1.5"
+                         th:text="'LKR ' + ${#numbers.formatDecimal(totalPaidRevenue, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                    <div class="text-[0.64rem] text-white/70 mt-2 flex justify-between gap-2">
+                        <span>Online: <strong class="text-white" th:text="'LKR ' + ${#numbers.formatDecimal(onlinePaidRevenue, 1, 'COMMA', 0, 'POINT')}">0</strong></span>
+                        <span>POS: <strong class="text-gold" th:text="'LKR ' + ${#numbers.formatDecimal(posPaidRevenue, 1, 'COMMA', 0, 'POINT')}">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 border border-[#E8E4DC] shadow-sm">
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-amber-800 font-semibold block">Pending Verification</span>
+                    <div class="font-mono text-xl font-bold text-noir mt-1.5"
+                         th:text="'LKR ' + ${#numbers.formatDecimal(pendingVerificationTotal, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                    <div class="text-[0.66rem] text-muted mt-2">
+                        <strong class="text-amber-800" th:text="${pendingVerifCount}">0</strong> bank deposit(s) awaiting desk approval
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 border border-[#E8E4DC] shadow-sm">
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-muted font-semibold block">Pending COD / Gateway</span>
+                    <div class="font-mono text-xl font-bold text-noir mt-1.5"
+                         th:text="'LKR ' + ${#numbers.formatDecimal(pendingCodTotal, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                    <div class="text-[0.66rem] text-muted mt-2">
+                        <strong class="text-noir" th:text="${pendingCount}">0</strong> open unpaid settlement(s)
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 border border-[#E8E4DC] shadow-sm">
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-muted font-semibold block">Refunded Volume</span>
+                    <div class="font-mono text-xl font-bold text-slate-700 mt-1.5"
+                         th:text="'LKR ' + ${#numbers.formatDecimal(refundedTotal, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                    <div class="text-[0.66rem] text-muted mt-2">
+                        <strong class="text-noir" th:text="${refundedCount}">0</strong> authorized refund(s)
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 border border-[#E8E4DC] shadow-sm">
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-red-700 font-semibold block">Failed / Cancelled</span>
+                    <div class="font-mono text-xl font-bold text-red-700 mt-1.5"
+                         th:text="${failedCount + cancelledCount}">0</div>
+                    <div class="text-[0.66rem] text-muted mt-2">
+                        <span th:text="${failedCount}">0</span> failed &middot; <span th:text="${cancelledCount}">0</span> cancelled
+                    </div>
+                </div>
+            </section>
+
+            <!-- PENDING BANK TRANSFER VERIFICATION QUEUE -->
+            <section th:if="${pendingVerificationQueue != null and !#lists.isEmpty(pendingVerificationQueue)}"
+                     class="bg-white border-2 border-amber-300 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 bg-amber-50/80 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </span>
+                        <div>
+                            <h2 class="font-editorial text-xl text-noir font-medium m-0">Bank Transfers Pending Verification</h2>
+                            <p class="text-[0.68rem] text-amber-900 m-0">Inspect each customer's transfer reference and uploaded deposit slip before marking PAID.</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-amber-900 text-white text-[0.62rem] font-bold uppercase tracking-wider"
+                          th:text="${#lists.size(pendingVerificationQueue)} + ' Awaiting Review'">1 Awaiting Review</span>
+                </div>
+                <div class="divide-y divide-[#EFECE5]">
+                    <div th:each="pq : ${pendingVerificationQueue}" class="p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <strong class="font-mono text-noir" th:text="'#PAY-' + ${pq.id}">#PAY-1</strong>
+                                <span class="font-mono text-gold-dark font-semibold"
+                                      th:text="${pq.booking != null and pq.booking.trackingNumber != null ? pq.booking.trackingNumber : ('ORD-' + (pq.booking != null ? pq.booking.id : ''))}">LNV-XXX</span>
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-900 text-[0.58rem] font-bold uppercase tracking-wider">PENDING_VERIFICATION</span>
+                            </div>
+                            <div class="text-noir font-medium">
+                                <span th:text="${pq.booking != null ? pq.booking.bookingName : pq.cardHolderName}">Customer</span>
+                                &middot; Ref: <strong class="font-mono" th:text="${pq.externalReference != null ? pq.externalReference : pq.paymentReference}">REF</strong>
+                            </div>
+                            <div class="text-[0.66rem] text-muted" th:text="${pq.paymentDate != null ? #temporals.format(pq.paymentDate, 'dd MMM yyyy HH:mm') : ''}"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <strong class="font-mono text-sm text-noir mr-2"
+                                    th:text="'LKR ' + ${#numbers.formatDecimal(pq.amount, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</strong>
+
+                            <button th:if="${pq.receiptFileUrl != null and !pq.receiptFileUrl.isBlank()}" type="button"
+                                    th:data-url="${pq.receiptFileUrl}"
+                                    th:data-ref="${pq.externalReference != null ? pq.externalReference : ('PAY-' + pq.id)}"
+                                    onclick="openReceiptModal(this.getAttribute('data-url'), this.getAttribute('data-ref'))"
+                                    class="px-3 py-2 border border-noir text-noir hover:bg-ivory text-[0.62rem] uppercase tracking-wider font-semibold">
+                                <i class="fa-solid fa-file-invoice mr-1 text-gold-dark"></i>View Slip
+                            </button>
+
+                            <form th:action="@{/admin-pay/verify}" method="post" class="inline">
+                                <input type="hidden" name="paymentId" th:value="${pq.id}"/>
+                                <input type="hidden" name="paymentStatus" value="PAID"/>
+                                <input type="hidden" name="reason" value="Bank deposit verified by LUNVA Admin"/>
+                                <button type="submit" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-[0.62rem] uppercase tracking-wider font-bold">
+                                    <i class="fa-solid fa-check mr-1"></i>Verify &amp; Mark PAID
+                                </button>
+                            </form>
+
+                            <form th:action="@{/admin-pay/verify}" method="post" class="inline"
+                                  onsubmit="return confirm('Mark this bank transfer as FAILED and release reserved garment stock?');">
+                                <input type="hidden" name="paymentId" th:value="${pq.id}"/>
+                                <input type="hidden" name="paymentStatus" value="FAILED"/>
+                                <input type="hidden" name="reason" value="Bank deposit could not be verified"/>
+                                <input type="hidden" name="restoreStock" value="true"/>
+                                <button type="submit" class="px-3 py-2 border border-red-300 text-red-700 hover:bg-red-50 text-[0.62rem] uppercase tracking-wider font-semibold">
+                                    Reject
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FILTERS & SEARCH BAR -->
+            <form method="get" action="/admin-pay" class="bg-white border border-[#E8E4DC] p-4 shadow-sm flex flex-wrap items-end gap-3 text-xs">
+                <div>
+                    <label class="block text-[0.58rem] uppercase tracking-wider text-muted font-semibold mb-1">Channel</label>
+                    <select name="channel" class="dinee-input py-2 text-xs min-w-[120px]">
+                        <option value="ALL" th:selected="${activeChannel == 'ALL'}">All Channels</option>
+                        <option value="ONLINE" th:selected="${activeChannel == 'ONLINE'}">Online Store</option>
+                        <option value="POS" th:selected="${activeChannel == 'POS'}">Cashier POS</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[0.58rem] uppercase tracking-wider text-muted font-semibold mb-1">Payment Status</label>
+                    <select name="status" class="dinee-input py-2 text-xs min-w-[165px]">
+                        <option value="ALL" th:selected="${activeStatus == 'ALL'}">All Statuses</option>
+                        <option value="PAID" th:selected="${activeStatus == 'PAID'}">PAID</option>
+                        <option value="PENDING" th:selected="${activeStatus == 'PENDING'}">PENDING</option>
+                        <option value="PENDING_VERIFICATION" th:selected="${activeStatus == 'PENDING_VERIFICATION'}">PENDING_VERIFICATION</option>
+                        <option value="FAILED" th:selected="${activeStatus == 'FAILED'}">FAILED</option>
+                        <option value="CANCELLED" th:selected="${activeStatus == 'CANCELLED'}">CANCELLED</option>
+                        <option value="REFUNDED" th:selected="${activeStatus == 'REFUNDED'}">REFUNDED</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[0.58rem] uppercase tracking-wider text-muted font-semibold mb-1">Method</label>
+                    <select name="method" class="dinee-input py-2 text-xs min-w-[165px]">
+                        <option value="ALL" th:selected="${activeMethod == 'ALL'}">All Methods</option>
+                        <option value="COD" th:selected="${activeMethod == 'COD'}">Cash on Delivery</option>
+                        <option value="PAYHERE_CARD" th:selected="${activeMethod == 'PAYHERE_CARD'}">Online Card (PayHere)</option>
+                        <option value="BANK_TRANSFER" th:selected="${activeMethod == 'BANK_TRANSFER'}">Bank Transfer</option>
+                        <option value="POS_CASH" th:selected="${activeMethod == 'POS_CASH'}">POS Cash</option>
+                        <option value="POS_CARD_TERMINAL" th:selected="${activeMethod == 'POS_CARD_TERMINAL'}">POS Card Terminal</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-[0.58rem] uppercase tracking-wider text-muted font-semibold mb-1">Search Order, Customer, Txn or EDC Ref</label>
+                    <input type="text" name="q" th:value="${searchQuery}" placeholder="LNV-..., POS-..., EDC-..., customer name..." class="dinee-input py-2 text-xs"/>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="px-5 py-2.5 bg-noir text-white hover:bg-charcoal text-[0.62rem] uppercase tracking-[0.16em] font-semibold">Filter</button>
+                    <a href="/admin-pay" class="px-3.5 py-2.5 border border-[#E8E4DC] text-muted hover:text-noir text-[0.62rem] uppercase tracking-[0.14em] font-semibold">Reset</a>
+                </div>
+            </form>
+
+            <!-- ALL PAYMENT TRANSACTIONS LEDGER -->
+            <section class="bg-white border border-[#E8E4DC] shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#E8E4DC] flex flex-wrap justify-between items-center gap-2 bg-[#FCFAF8]">
+                    <div>
+                        <h2 class="font-editorial text-xl text-noir font-medium m-0">All Payment Transactions</h2>
+                        <p class="text-[0.68rem] text-muted m-0">Payment status and order fulfillment status are tracked independently with full audit logging.</p>
+                    </div>
+                    <span class="text-xs font-mono text-muted" th:text="${payments.size()} + ' shown of ' + ${allCount} + ' total'">0 shown</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-ivory border-b border-[#E8E4DC] text-muted uppercase tracking-[0.14em] text-[0.6rem]">
+                            <tr>
+                                <th class="py-3.5 px-5 font-semibold">Payment</th>
+                                <th class="py-3.5 px-5 font-semibold">Order &amp; Customer</th>
+                                <th class="py-3.5 px-5 font-semibold">Method &amp; Reference</th>
+                                <th class="py-3.5 px-5 font-semibold">Amount (LKR)</th>
+                                <th class="py-3.5 px-5 font-semibold">Payment vs Fulfillment</th>
+                                <th class="py-3.5 px-5 font-semibold">Date</th>
+                                <th class="py-3.5 px-5 text-right font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EFECE5]">
+                            <tr th:each="p : ${payments}" class="hover:bg-ivory/60 transition-colors align-top">
+                                <td class="py-4 px-5">
+                                    <div class="font-mono font-bold text-noir" th:text="'#PAY-' + ${p.id}">#PAY-1</div>
+                                    <div class="font-mono text-[0.62rem] text-muted mt-0.5 truncate max-w-[140px]" th:title="${p.transactionId}" th:text="${p.transactionId}">TXN</div>
+                                    <span class="inline-block mt-1 px-2 py-0.5 text-[0.55rem] uppercase tracking-wider font-bold rounded"
+                                          th:classappend="${p.paymentChannel == 'POS'} ? 'bg-noir text-gold' : 'bg-ivory border border-[#E8E4DC] text-noir'"
+                                          th:text="${p.paymentChannel}">ONLINE</span>
+                                </td>
+
+                                <td class="py-4 px-5">
+                                    <div class="font-mono font-semibold text-noir"
+                                         th:text="${p.booking != null and p.booking.trackingNumber != null ? p.booking.trackingNumber : (p.booking != null ? '#ORD-' + p.booking.id : 'Direct')}">LNV-001</div>
+                                    <div class="text-noir font-medium mt-0.5" th:text="${p.booking != null ? p.booking.bookingName : p.cardHolderName}">Client</div>
+                                    <div th:if="${p.booking != null and p.booking.cashierName != null}" class="text-[0.62rem] text-gold-dark mt-0.5">
+                                        Cashier: <span th:text="${p.booking.cashierName}">Staff</span>
+                                    </div>
+                                </td>
+
+                                <td class="py-4 px-5 space-y-1">
+                                    <div class="font-semibold text-noir text-[0.7rem]" th:text="${p.paymentMethod}">COD</div>
+                                    <div class="font-mono text-[0.64rem] text-muted break-all max-w-[200px]"
+                                         th:text="${p.gatewayPaymentId != null and !p.gatewayPaymentId.isBlank() ? ('GW: ' + p.gatewayPaymentId) : (p.externalReference != null and !p.externalReference.isBlank() ? ('REF: ' + p.externalReference) : p.paymentReference)}">REF</div>
+                                    <button th:if="${p.receiptFileUrl != null and !p.receiptFileUrl.isBlank()}" type="button"
+                                            th:data-url="${p.receiptFileUrl}"
+                                            th:data-ref="${p.externalReference != null ? p.externalReference : ('PAY-' + p.id)}"
+                                            onclick="openReceiptModal(this.getAttribute('data-url'), this.getAttribute('data-ref'))"
+                                            class="inline-flex items-center gap-1 text-[0.62rem] font-semibold text-gold-dark hover:text-noir underline">
+                                        <i class="fa-solid fa-paperclip"></i>Deposit Slip
+                                    </button>
+                                    <div th:if="${p.failureReason != null and !p.failureReason.isBlank()}" class="text-[0.62rem] text-red-700" th:text="${p.failureReason}"></div>
+                                </td>
+
+                                <td class="py-4 px-5 font-mono font-bold text-noir whitespace-nowrap"
+                                    th:text="'LKR ' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</td>
+
+                                <td class="py-4 px-5 space-y-1.5">
+                                    <div>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[0.58rem] font-bold uppercase tracking-wider inline-block"
+                                              th:with="st=${p.normalizedStatus}"
+                                              th:classappend="${st == 'PAID'} ? 'bg-emerald-100 text-emerald-800' :
+                                                              (${st == 'PENDING_VERIFICATION'} ? 'bg-amber-100 text-amber-900' :
+                                                              (${st == 'PENDING'} ? 'bg-stone-200 text-noir' :
+                                                              (${st == 'REFUNDED'} ? 'bg-slate-200 text-slate-800' : 'bg-red-100 text-red-800')))"
+                                              th:text="${p.normalizedStatus}">PENDING</span>
+                                    </div>
+                                    <div th:if="${p.booking != null}" class="text-[0.62rem] text-muted">
+                                        Order: <strong class="text-noir" th:text="${p.booking.deliveryStatus != null ? p.booking.deliveryStatus : p.booking.status}">Confirmed</strong>
+                                    </div>
+                                </td>
+
+                                <td class="py-4 px-5 text-muted text-[0.68rem] whitespace-nowrap"
+                                    th:text="${p.paymentDate != null ? #temporals.format(p.paymentDate, 'dd MMM yyyy HH:mm') : 'Recent'}">25 Nov 2026</td>
+
+                                <td class="py-4 px-5 text-right">
+                                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                        <form th:action="@{/admin-pay/verify}" method="post" class="inline-flex items-center gap-1">
+                                            <input type="hidden" name="paymentId" th:value="${p.id}"/>
+                                            <select name="paymentStatus" class="border border-[#E8E4DC] bg-ivory px-2 py-1 text-[0.6rem] font-semibold uppercase">
+                                                <option value="PAID" th:selected="${p.normalizedStatus == 'PAID'}">PAID</option>
+                                                <option value="PENDING" th:selected="${p.normalizedStatus == 'PENDING'}">PENDING</option>
+                                                <option value="PENDING_VERIFICATION" th:selected="${p.normalizedStatus == 'PENDING_VERIFICATION'}">PENDING_VERIF</option>
+                                                <option value="FAILED" th:selected="${p.normalizedStatus == 'FAILED'}">FAILED</option>
+                                                <option value="CANCELLED" th:selected="${p.normalizedStatus == 'CANCELLED'}">CANCELLED</option>
+                                            </select>
+                                            <button type="submit" class="px-2.5 py-1 bg-noir text-white hover:bg-gold-dark text-[0.58rem] uppercase tracking-wider font-semibold">Save</button>
+                                        </form>
+
+                                        <button th:if="${p.normalizedStatus != 'REFUNDED'}" type="button"
+                                                th:data-id="${p.id}"
+                                                th:data-amt="${p.amount}"
+                                                onclick="openRefundModal(this.getAttribute('data-id'), this.getAttribute('data-amt'))"
+                                                class="px-2 py-1 border border-red-300 text-red-700 hover:bg-red-50 text-[0.58rem] uppercase tracking-wider font-semibold" title="Issue Authorized Refund">
+                                            Refund
+                                        </button>
+
+                                        <button type="button"
+                                                th:data-id="${p.id}"
+                                                onclick="openHistoryModal(this.getAttribute('data-id'))"
+                                                class="px-2 py-1 border border-[#E8E4DC] hover:border-noir text-noir text-[0.58rem] uppercase tracking-wider font-semibold" title="Audit Timeline">
+                                            <i class="fa-solid fa-clock-rotate-left"></i>
+                                        </button>
+
+                                        <a th:href="@{'/payment/success/' + ${p.id}}" target="_blank"
+                                           class="px-2 py-1 border border-[#E8E4DC] hover:border-noir text-gold-dark hover:text-noir text-[0.62rem]" title="Printable Receipt">
+                                            <i class="fa-solid fa-receipt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(payments)}">
+                                <td colspan="7" class="py-12 text-center text-muted text-xs">
+                                    <i class="fa-solid fa-shield-halved text-3xl mb-3 block text-gold"></i>
+                                    No payment transactions match the selected filters.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- BOTTOM 2-COLUMN ANALYTICS: DAILY SUMMARIES + FAILED/CANCELLED DIAGNOSTICS -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Daily Payment Summaries -->
+                <div class="lg:col-span-7 bg-white border border-[#E8E4DC] shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#E8E4DC] bg-[#FCFAF8] flex items-center justify-between">
+                        <h3 class="font-editorial text-xl text-noir font-medium m-0">Daily Payment Summaries</h3>
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted">Last 14 Active Days</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-ivory border-b border-[#E8E4DC] text-muted uppercase tracking-[0.14em] text-[0.58rem]">
+                                <tr>
+                                    <th class="py-3 px-4 font-semibold">Date</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Online Paid</th>
+                                    <th class="py-3 px-4 font-semibold text-right">POS Paid</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Pending</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Refunded</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Txns</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#EFECE5]">
+                                <tr th:each="d : ${dailySummaries}" class="hover:bg-ivory/50">
+                                    <td class="py-3 px-4 font-mono font-semibold text-noir" th:text="${d.date}">2026-11-25</td>
+                                    <td class="py-3 px-4 font-mono text-right text-emerald-700" th:text="'LKR ' + ${#numbers.formatDecimal(d.onlinePaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                    <td class="py-3 px-4 font-mono text-right text-noir" th:text="'LKR ' + ${#numbers.formatDecimal(d.posPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                    <td class="py-3 px-4 font-mono text-right text-amber-800" th:text="'LKR ' + ${#numbers.formatDecimal(d.pending, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                    <td class="py-3 px-4 font-mono text-right text-red-700" th:text="'LKR ' + ${#numbers.formatDecimal(d.refunded, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                    <td class="py-3 px-4 font-mono text-right text-muted" th:text="${d.count}">0</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(dailySummaries)}">
+                                    <td colspan="6" class="py-8 text-center text-muted">No daily payment summaries recorded yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Failed & Cancelled Payments Diagnostics -->
+                <div class="lg:col-span-5 bg-white border border-[#E8E4DC] shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#E8E4DC] bg-[#FCFAF8] flex items-center justify-between">
+                        <h3 class="font-editorial text-xl text-noir font-medium m-0">Failed &amp; Cancelled Payments</h3>
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-red-700 font-semibold" th:text="${#lists.size(failedPayments)} + ' Logged'">0 Logged</span>
+                    </div>
+                    <div class="divide-y divide-[#EFECE5] max-h-[360px] overflow-y-auto">
+                        <div th:each="fp : ${failedPayments}" class="p-4 text-xs space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <strong class="font-mono text-noir" th:text="'#PAY-' + ${fp.id}">#PAY</strong>
+                                    <span class="px-2 py-0.5 bg-red-100 text-red-800 text-[0.56rem] font-bold uppercase" th:text="${fp.normalizedStatus}">FAILED</span>
+                                </div>
+                                <span class="font-mono font-semibold text-noir" th:text="'LKR ' + ${#numbers.formatDecimal(fp.amount, 1, 'COMMA', 2, 'POINT')}">0</span>
+                            </div>
+                            <div class="text-muted text-[0.68rem]">
+                                <span th:text="${fp.paymentMethod}">PAYHERE_CARD</span> &middot;
+                                <span th:text="${fp.booking != null ? fp.booking.bookingName : fp.cardHolderName}">Customer</span>
+                            </div>
+                            <div class="text-red-700 text-[0.68rem]" th:text="${fp.failureReason != null ? fp.failureReason : 'Payment declined or cancelled'}">Reason</div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(failedPayments)}" class="p-8 text-center text-muted text-xs">
+                            <i class="fa-solid fa-circle-check text-emerald-600 text-xl mb-2 block"></i>
+                            No failed or cancelled payment attempts logged.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== PAYMENT AUDIT HISTORY MODAL ==================== -->
+    <div id="historyModal" class="fixed inset-0 bg-noir/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E8E4DC] max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="px-6 py-4 border-b border-[#E8E4DC] flex items-center justify-between">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold-dark font-semibold block">Immutable Audit Trail</span>
+                    <h3 id="historyModalTitle" class="font-editorial text-2xl text-noir font-normal m-0">Payment History</h3>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="text-muted hover:text-noir text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="historyModalBody" class="p-6 overflow-y-auto flex-1 space-y-3 text-xs bg-ivory/40"></div>
+        </div>
+    </div>
+
+    <!-- ==================== AUTHORIZED REFUND MODAL ==================== -->
+    <div id="refundModal" class="fixed inset-0 bg-noir/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E8E4DC] max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#E8E4DC] pb-3">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-red-700 font-semibold block">Admin-Authorized Refund</span>
+                    <h3 class="font-editorial text-2xl text-noir font-normal m-0">Refund <span id="refundPayLabel" class="font-mono"></span></h3>
+                </div>
+                <button type="button" onclick="closeRefundModal()" class="text-muted hover:text-noir text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{/admin-pay/refund}" method="post" class="space-y-4 text-xs">
+                <input type="hidden" name="paymentId" id="refundPaymentId"/>
+                <div class="p-3 bg-ivory border border-[#E8E4DC] flex justify-between">
+                    <span class="text-muted">Refundable Amount</span>
+                    <strong id="refundAmtLabel" class="font-mono text-noir">LKR 0.00</strong>
+                </div>
+                <div>
+                    <label class="dinee-label">Refund Reason *</label>
+                    <input type="text" name="reason" required placeholder="e.g. Customer return approved / Duplicate charge / Order cancelled" class="dinee-input text-xs"/>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="restoreStock" value="true" checked class="accent-noir w-4 h-4"/>
+                    <span>Atomically restore garment &amp; variant stock back to inventory</span>
+                </label>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-red-700 hover:bg-red-800 text-white uppercase tracking-wider text-[0.65rem] font-bold">Confirm Authorized Refund</button>
+                    <button type="button" onclick="closeRefundModal()" class="px-4 py-2.5 border border-[#E8E4DC] text-muted hover:text-noir uppercase tracking-wider text-[0.65rem] font-semibold">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== BANK DEPOSIT RECEIPT PREVIEW MODAL ==================== -->
+    <div id="receiptPreviewModal" class="fixed inset-0 bg-noir/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E8E4DC] max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="px-6 py-4 border-b border-[#E8E4DC] flex items-center justify-between">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold-dark font-semibold block">Bank Transfer Evidence</span>
+                    <h3 id="receiptPreviewTitle" class="font-editorial text-xl text-noir font-normal m-0">Deposit Receipt</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a id="receiptOpenNewTab" href="#" target="_blank" class="text-[0.64rem] uppercase tracking-wider font-semibold text-gold-dark hover:text-noir underline">Open Full File</a>
+                    <button type="button" onclick="closeReceiptModal()" class="text-muted hover:text-noir text-lg"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="receiptPreviewBody" class="p-4 overflow-auto flex-1 bg-ivory flex items-center justify-center min-h-[300px]"></div>
+        </div>
+    </div>
+
+    <script>
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        async function openHistoryModal(paymentId) {
+            const modal = document.getElementById('historyModal');
+            const body = document.getElementById('historyModalBody');
+            document.getElementById('historyModalTitle').innerText = `Payment #PAY-${paymentId} — Audit Log`;
+            body.innerHTML = `<div class="py-8 text-center text-muted"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading payment ledger...</div>`;
+            modal.classList.remove('hidden');
+            try {
+                const res = await fetch('/api/admin/payments/' + encodeURIComponent(paymentId) + '/history');
+                const data = await res.json();
+                const list = data.history || [];
+                if (!list.length) {
+                    body.innerHTML = `<div class="py-8 text-center text-muted">No granular transaction log entries recorded for this legacy payment yet.</div>`;
+                    return;
+                }
+                body.innerHTML = list.map(tx => `
+                    <div class="bg-white border border-[#E8E4DC] p-4 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <strong class="text-noir">${escHtml(tx.eventType)}</strong>
+                                <span class="mx-1.5 text-muted">&bull;</span>
+                                <span class="font-mono text-[0.65rem] uppercase font-bold text-gold-dark">${escHtml(tx.previousStatus ? (tx.previousStatus + ' → ' + tx.paymentStatus) : tx.paymentStatus)}</span>
+                            </div>
+                            <span class="font-mono text-[0.64rem] text-muted">${escHtml(tx.createdAt ? tx.createdAt.replace('T', ' ').slice(0, 19) : '')}</span>
+                        </div>
+                        <div class="text-muted text-[0.7rem]">
+                            Provider: <strong class="text-noir">${escHtml(tx.provider || 'INTERNAL')}</strong>
+                            ${tx.gatewayTransactionId ? ` &middot; Gateway Ref: <strong class="font-mono text-emerald-700">${escHtml(tx.gatewayTransactionId)}</strong>` : ''}
+                            ${tx.externalReference ? ` &middot; Ref: <strong class="font-mono text-noir">${escHtml(tx.externalReference)}</strong>` : ''}
+                            ${tx.signatureVerified === true ? ' &middot; <span class="text-emerald-700 font-semibold">Signature Verified</span>' : (tx.signatureVerified === false ? ' &middot; <span class="text-red-700 font-semibold">Signature Invalid</span>' : '')}
+                        </div>
+                        ${tx.actor ? `<div class="text-[0.66rem] text-muted">Actor: ${escHtml(tx.actor)}</div>` : ''}
+                        ${tx.notes ? `<div class="text-noir text-[0.7rem]">${escHtml(tx.notes)}</div>` : ''}
+                        ${tx.failureReason ? `<div class="text-red-700 text-[0.7rem] font-medium">Reason: ${escHtml(tx.failureReason)}</div>` : ''}
+                    </div>
+                `).join('');
+            } catch (e) {
+                body.innerHTML = `<div class="py-8 text-center text-red-700">Failed to load payment history.</div>`;
+            }
+        }
+        function closeHistoryModal() { document.getElementById('historyModal').classList.add('hidden'); }
+
+        function openRefundModal(paymentId, amount) {
+            document.getElementById('refundPaymentId').value = paymentId;
+            document.getElementById('refundPayLabel').innerText = '#PAY-' + paymentId;
+            document.getElementById('refundAmtLabel').innerText = 'LKR ' + Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('refundModal').classList.remove('hidden');
+        }
+        function closeRefundModal() { document.getElementById('refundModal').classList.add('hidden'); }
+
+        function openReceiptModal(url, ref) {
+            document.getElementById('receiptPreviewTitle').innerText = `Deposit Slip — ${ref}`;
+            document.getElementById('receiptOpenNewTab').href = url;
+            const body = document.getElementById('receiptPreviewBody');
+            if (url.toLowerCase().endsWith('.pdf')) {
+                body.innerHTML = `<iframe src="${escHtml(url)}" class="w-full h-[65vh] border border-[#E8E4DC] bg-white"></iframe>`;
+            } else {
+                body.innerHTML = `<img src="${escHtml(url)}" alt="Bank Transfer Receipt" class="max-w-full max-h-[70vh] object-contain border border-[#E8E4DC] bg-white shadow"/>`;
+            }
+            document.getElementById('receiptPreviewModal').classList.remove('hidden');
+        }
+        function closeReceiptModal() { document.getElementById('receiptPreviewModal').classList.add('hidden'); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeHistoryModal(); closeRefundModal(); closeReceiptModal(); }
+        });
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

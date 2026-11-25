@@ -1,0 +1,17 @@
+{
+  "name": "LUNVA — Defined by Elegance",
+  "short_name": "LUNVA",
+  "description": "LUNVA — Defined by Elegance. Contemporary luxury clothing crafted in natural fabrics across Sri Lanka.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#171717",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- ==================== COLLAPSIBLE MODERN EDITORIAL LUXURY ADMIN SIDEBAR ==================== -->
+    <aside th:fragment="sidebar(activePage)" id="lunvaAdminSidebar"
+           class="lunva-sidebar hidden md:flex flex-col justify-between shrink-0">
+        <div class="lunva-sidebar-pad px-4 py-5">
+            <!-- Brand Header + Collapse Toggle -->
+            <div class="flex items-center justify-between gap-2 pb-5 mb-3 border-b border-[#EFECE5]">
+                <a href="/admin-dashboard" class="lunva-brand-full block min-w-0 group">
+                    <span style="font-family: 'Cinzel', Georgia, serif;"
+                          class="text-[1.45rem] tracking-[0.34em] text-[#171717] font-medium block leading-none group-hover:text-[#967856] transition-colors">LUNVA</span>
+                    <span class="text-[0.54rem] tracking-[0.26em] uppercase text-[#967856] font-semibold mt-1.5 block">Atelier Control Center</span>
+                </a>
+                <a href="/admin-dashboard" class="lunva-brand-mini w-10 h-10 rounded-xl bg-[#171717] text-[#B99A75] items-center justify-center mx-auto font-semibold text-base tracking-widest"
+                   style="font-family: 'Cinzel', Georgia, serif;" title="LUNVA Admin">L</a>
+                <button type="button" data-sidebar-toggle="desktop" aria-label="Toggle sidebar width" aria-expanded="true"
+                        title="Collapse / Expand Sidebar"
+                        class="w-7 h-7 rounded-lg border border-[#E8E4DC] bg-[#F7F5F1] hover:bg-[#171717] hover:text-white text-[#726D66] flex items-center justify-center transition-colors shrink-0">
+                    <i class="fa-solid fa-angles-left text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Grouped Luxury Navigation -->
+            <nav class="space-y-0.5" aria-label="Admin Navigation">
+                <div class="lunva-nav-group-title">Overview</div>
+                <a href="/admin-dashboard" title="Dashboard Overview"
+                   th:classappend="${activePage == 'dashboard'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span class="lunva-nav-label">Dashboard</span>
+                </a>
+                <a href="/admin-report.html" title="Sales Reports & Analytics"
+                   th:classappend="${activePage == 'reports'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span class="lunva-nav-label">Reports</span>
+                </a>
+
+                <div class="lunva-nav-group-title">Catalog &amp; Merchandising</div>
+                <a href="/admin-events" title="Products Management"
+                   th:classappend="${activePage == 'events'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-shirt"></i>
+                    <span class="lunva-nav-label">Products</span>
+                </a>
+                <a href="/admin-catalog" title="MEN & WOMEN Categories"
+                   th:classappend="${activePage == 'catalog'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span class="lunva-nav-label">Categories</span>
+                </a>
+                <a href="/admin-events?status=LOW_STOCK" title="Inventory & Low-Stock Monitor"
+                   th:classappend="${activePage == 'inventory'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span class="lunva-nav-label">Inventory</span>
+                </a>
+                <a href="/admin-discounts" title="Discounts & Coupons"
+                   th:classappend="${activePage == 'discounts'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-percent"></i>
+                    <span class="lunva-nav-label">Discounts</span>
+                </a>
+                <a href="/admin-images" title="Product Image Studio"
+                   th:classappend="${activePage == 'images'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-images"></i>
+                    <span class="lunva-nav-label">Image Studio</span>
+                </a>
+                <a href="/admin-banners" title="Storefront Banners"
+                   th:classappend="${activePage == 'banners'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-panorama"></i>
+                    <span class="lunva-nav-label">Banners</span>
+                </a>
+
+                <div class="lunva-nav-group-title">Sales &amp; People</div>
+                <a href="/admin-book" title="Orders & Returns"
+                   th:classappend="${activePage == 'orders'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span class="lunva-nav-label">Orders</span>
+                </a>
+                <a href="/admin-pay" title="Payments & Settlements"
+                   th:classappend="${activePage == 'payments'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span class="lunva-nav-label">Payments</span>
+                </a>
+                <a href="/admin-user?roleFilter=CUSTOMER" title="Customers Directory"
+                   th:classappend="${activePage == 'users' and (activeRoleFilter == null or activeRoleFilter == 'CUSTOMER' or activeRoleFilter == 'ALL')} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="lunva-nav-label">Customers</span>
+                </a>
+                <a href="/admin-user?roleFilter=CASHIER" title="Cashiers & Staff Roles"
+                   th:classappend="${activePage == 'users' and activeRoleFilter == 'CASHIER'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span class="lunva-nav-label">Cashiers</span>
+                </a>
+                <a href="/admin-settings" title="Store & POS Settings"
+                   th:classappend="${activePage == 'settings'} ? 'is-active' : ''"
+                   class="lunva-nav-link">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="lunva-nav-label">Settings</span>
+                </a>
+            </nav>
+
+            <!-- Cashier POS Quick Launch Card -->
+            <div class="mt-5 pt-4 border-t border-[#EFECE5]">
+                <a href="/pos" class="lunva-pos-launch" title="Launch Cashier POS Terminal">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-lg bg-[#B99A75]/20 border border-[#B99A75]/40 text-[#B99A75] flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-cash-register text-xs"></i>
+                        </span>
+                        <div class="lunva-pos-label min-w-0">
+                            <div class="text-[0.66rem] uppercase tracking-[0.16em] font-semibold text-white leading-tight">Cashier POS</div>
+                            <div class="text-[0.58rem] text-white/60 leading-tight mt-0.5">Open In-Store Terminal</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-[0.65rem] text-[#B99A75] lunva-pos-label"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Sidebar Footer Links -->
+        <div class="lunva-sidebar-pad px-4 py-4 border-t border-[#EFECE5] space-y-1">
+            <a href="/" target="_blank" title="View Online Storefront" class="lunva-nav-link text-xs">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span class="lunva-nav-label">View Online Store</span>
+            </a>
+            <a href="/user/logout" title="Sign Out" class="lunva-nav-link text-xs text-red-700 hover:bg-red-50 hover:text-red-800">
+                <i class="fa-solid fa-right-from-bracket text-red-600"></i>
+                <span class="lunva-nav-label">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ==================== MODERN TOP NAVIGATION BAR + MOBILE SLIDE-OVER DRAWER ==================== -->
+    <div th:fragment="mobileNav(activePage)" class="contents">
+        <!-- Sticky Global Admin Top Bar (Desktop + Tablet + Mobile) -->
+        <div class="lunva-topbar px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+            <!-- Left: Mobile Menu Button + Mobile Brand / Active Section Indicator -->
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" data-sidebar-toggle="mobile" aria-label="Open admin menu"
+                        class="md:hidden w-9 h-9 rounded-xl border border-[#E8E4DC] bg-white hover:border-[#171717] text-[#171717] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <a href="/admin-dashboard" class="md:hidden font-medium tracking-[0.28em] text-base text-[#171717]"
+                   style="font-family: 'Cinzel', Georgia, serif;">LUNVA</a>
+
+                <!-- Global Command Search (Ctrl+K) -->
+                <div class="lunva-search-wrap relative hidden sm:block w-64 lg:w-96">
+                    <div class="lunva-search-box px-3.5 py-2">
+                        <i class="fa-solid fa-magnifying-glass text-[#967856] text-xs mr-2.5"></i>
+                        <input type="text" id="adminGlobalSearch" autocomplete="off"
+                               placeholder="Search products, SKU, orders, or pages..."
+                               class="w-full bg-transparent outline-none text-xs text-[#171717] placeholder:text-[#8C857D]"/>
+                        <kbd class="hidden lg:inline-block whitespace-nowrap shrink-0 px-1.5 py-0.5 text-[0.55rem] font-mono bg-white border border-[#E8E4DC] rounded text-[#726D66] ml-2">Ctrl K</kbd>
+                    </div>
+                    <div id="adminSearchResults" class="lunva-popover left-0 right-auto w-full min-w-[320px] max-h-[70vh] overflow-y-auto lunva-scroll"></div>
+                </div>
+            </div>
+
+            <!-- Right: Quick POS, Live Notifications Bell, Admin Profile Menu -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <a href="/admin-events" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F5F1] border border-[#E8E4DC] hover:border-[#171717] text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#171717] transition-colors">
+                    <i class="fa-solid fa-plus text-[#967856]"></i> Add Product
+                </a>
+
+                <a href="/pos" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] hover:bg-[#2C2722] text-white text-[0.64rem] font-semibold uppercase tracking-[0.14em] transition-colors">
+                    <i class="fa-solid fa-cash-register text-[#B99A75]"></i> POS
+                </a>
+
+                <!-- Live Notification Bell -->
+                <div class="relative">
+                    <button type="button" id="adminNotifBtn" aria-label="Notifications"
+                            class="relative w-9 h-9 rounded-xl border border-[#E8E4DC] bg-white hover:border-[#171717] text-[#171717] flex items-center justify-center transition-colors">
+                        <i class="fa-regular fa-bell text-sm"></i>
+                        <span id="adminNotifBadge"
+                              class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B99A75] text-white text-[0.56rem] font-bold flex items-center justify-center shadow-sm">0</span>
+                    </button>
+                    <div id="adminNotifPanel" class="lunva-popover w-80 sm:w-96 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                            <span class="text-[0.62rem] uppercase tracking-[0.2em] font-bold text-[#171717]">Operations Alerts</span>
+                            <a href="/admin-events?status=LOW_STOCK" class="text-[0.62rem] text-[#967856] hover:text-[#171717] font-semibold">Inventory &rarr;</a>
+                        </div>
+                        <div id="adminNotifList" class="p-2 max-h-80 overflow-y-auto lunva-scroll space-y-1">
+                            <div class="p-4 space-y-2">
+                                <div class="lunva-skeleton h-10 w-full"></div>
+                                <div class="lunva-skeleton h-10 w-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Profile Pill & Popover -->
+                <div class="relative">
+                    <button type="button" id="adminProfileBtn"
+                            class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-[#E8E4DC] bg-white hover:border-[#171717] transition-colors">
+                        <span class="w-7 h-7 rounded-full bg-[#171717] text-[#B99A75] text-xs font-semibold flex items-center justify-center"
+                              th:text="${adminStaff != null and adminStaff.firstName != null and !adminStaff.firstName.isEmpty() ? #strings.toUpperCase(#strings.substring(adminStaff.firstName, 0, 1)) : 'A'}">A</span>
+                        <div class="hidden sm:block text-left leading-tight">
+                            <div class="text-[0.7rem] font-semibold text-[#171717] max-w-[110px] truncate"
+                                 th:text="${adminStaff != null ? adminStaff.fullName : 'LUNVA Admin'}">LUNVA Admin</div>
+                            <div class="text-[0.54rem] uppercase tracking-[0.18em] text-[#967856] font-semibold">Administrator</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[0.55rem] text-[#726D66] hidden sm:inline"></i>
+                    </button>
+
+                    <div id="adminProfileMenu" class="lunva-popover w-56 p-1.5">
+                        <div class="px-3 py-2.5 border-b border-[#EFECE5] mb-1">
+                            <div class="text-xs font-semibold text-[#171717]" th:text="${adminStaff != null ? adminStaff.fullName : 'LUNVA Admin'}">LUNVA Admin</div>
+                            <div class="text-[0.64rem] text-[#726D66] truncate" th:text="${adminStaff != null ? adminStaff.email : 'admin@lunva.lk'}">admin@lunva.lk</div>
+                        </div>
+                        <a href="/pos" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#171717] hover:bg-[#F7F5F1] transition-colors">
+                            <i class="fa-solid fa-cash-register text-[#967856] w-4"></i> Cashier POS Terminal
+                        </a>
+                        <a href="/admin-settings" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#171717] hover:bg-[#F7F5F1] transition-colors">
+                            <i class="fa-solid fa-sliders text-[#726D66] w-4"></i> Store Settings
+                        </a>
+                        <a href="/" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#171717] hover:bg-[#F7F5F1] transition-colors">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[#726D66] w-4"></i> Customer Storefront
+                        </a>
+                        <div class="my-1 border-t border-[#EFECE5]"></div>
+                        <a href="/user/logout" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-red-700 hover:bg-red-50 transition-colors">
+                            <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Slide-Over Admin Drawer -->
+        <div id="lunvaAdminMobileOverlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm md:hidden">
+            <div class="w-72 max-w-[85vw] h-full bg-white border-r border-[#E8E4DC] p-5 flex flex-col justify-between overflow-y-auto shadow-2xl">
+                <div>
+                    <div class="flex items-center justify-between pb-4 mb-3 border-b border-[#EFECE5]">
+                        <div>
+                            <span style="font-family: 'Cinzel', Georgia, serif;" class="text-xl tracking-[0.3em] text-[#171717] font-medium block">LUNVA</span>
+                            <span class="text-[0.52rem] uppercase tracking-[0.24em] text-[#967856] font-semibold">Admin Control Center</span>
+                        </div>
+                        <button type="button" id="lunvaAdminMobileClose" class="w-8 h-8 rounded-lg bg-[#F7F5F1] text-[#171717] flex items-center justify-center" aria-label="Close menu">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <nav class="space-y-1">
+                        <a href="/admin-dashboard" th:classappend="${activePage == 'dashboard'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+                        <a href="/admin-events" th:classappend="${activePage == 'events'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-shirt"></i><span>Products</span></a>
+                        <a href="/admin-catalog" th:classappend="${activePage == 'catalog'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-layer-group"></i><span>Categories</span></a>
+                        <a href="/admin-discounts" th:classappend="${activePage == 'discounts'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-percent"></i><span>Discounts &amp; Coupons</span></a>
+                        <a href="/admin-events?status=LOW_STOCK" class="lunva-nav-link"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Alerts</span></a>
+                        <a href="/admin-book" th:classappend="${activePage == 'orders'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-clipboard-list"></i><span>Orders &amp; Returns</span></a>
+                        <a href="/admin-pay" th:classappend="${activePage == 'payments'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-receipt"></i><span>Payments</span></a>
+                        <a href="/admin-user?roleFilter=CUSTOMER" class="lunva-nav-link"><i class="fa-solid fa-users"></i><span>Customers</span></a>
+                        <a href="/admin-user?roleFilter=CASHIER" class="lunva-nav-link"><i class="fa-solid fa-user-tie"></i><span>Cashiers &amp; Staff</span></a>
+                        <a href="/admin-banners" th:classappend="${activePage == 'banners'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-panorama"></i><span>Banners</span></a>
+                        <a href="/admin-report.html" th:classappend="${activePage == 'reports'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-chart-line"></i><span>Reports</span></a>
+                        <a href="/admin-settings" th:classappend="${activePage == 'settings'} ? 'is-active' : ''" class="lunva-nav-link"><i class="fa-solid fa-sliders"></i><span>Settings</span></a>
+                    </nav>
+                </div>
+                <div class="pt-4 border-t border-[#EFECE5] space-y-2">
+                    <a href="/pos" class="lunva-pos-launch justify-center text-xs"><i class="fa-solid fa-cash-register text-[#B99A75]"></i><span>Open Cashier POS</span></a>
+                    <a href="/user/logout" class="lunva-nav-link justify-center text-red-700 hover:bg-red-50"><i class="fa-solid fa-right-from-bracket text-red-600"></i><span>Sign Out</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

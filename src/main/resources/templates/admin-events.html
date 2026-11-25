@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Products &amp; Inventory Management — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856',
+              hairline: '#E8E5E0'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar(${activeStatusFilter == 'LOW_STOCK' ? 'inventory' : 'events'})}"></aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav(${activeStatusFilter == 'LOW_STOCK' ? 'inventory' : 'events'})}"></div>
+
+        <!-- Page Header -->
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.24em] text-gold-dark font-semibold block">Catalog &amp; Inventory Studio</span>
+                <h1 class="font-editorial text-2xl sm:text-3xl tracking-[0.03em] text-noir font-medium m-0">Product Catalog &amp; Publishing</h1>
+                <p class="text-xs text-muted m-0 mt-0.5">Manage MEN &amp; WOMEN departments, studio photography, sizes, colours, SKU/barcodes, stock, and Homepage Featured pieces.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="/admin-events?status=LOW_STOCK" class="lunva-btn lunva-btn-outline text-[0.64rem] py-2 px-3.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>Low Stock (<span th:text="${lowStockCount != null ? lowStockCount : 0}">0</span>)
+                </a>
+                <a href="/admin-events?status=DRAFT" class="lunva-btn lunva-btn-outline text-[0.64rem] py-2 px-3.5">
+                    Drafts (<span th:text="${draftCount != null ? draftCount : 0}">0</span>)
+                </a>
+                <button type="button" onclick="document.getElementById('addGarmentModal').classList.remove('hidden')"
+                        class="lunva-btn lunva-btn-noir text-[0.64rem] py-2 px-4">
+                    <i class="fa-solid fa-plus"></i>Add Product
+                </button>
+            </div>
+        </header>
+
+        <main class="lunva-admin-main p-5 sm:p-8 space-y-6 flex-1 max-w-[1600px] w-full mx-auto">
+
+            <!-- Flash Message Alerts -->
+            <div th:if="${success}" class="p-4 bg-white border border-noir text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-400 text-red-700 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- KPI Overview Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white border border-[#E8E5E0] p-4 shadow-sm">
+                    <div class="text-[0.6rem] uppercase tracking-[0.18em] text-muted mb-1">Total Catalog</div>
+                    <div class="font-sans text-2xl font-bold text-noir" th:text="${totalProducts}">61</div>
+                    <div class="text-[0.64rem] text-muted mt-0.5">Across 10 canonical depts</div>
+                </div>
+                <a href="/admin-events?status=PUBLISHED" class="bg-white border border-emerald-200 hover:border-emerald-500 p-4 shadow-sm block transition-colors">
+                    <div class="text-[0.6rem] uppercase tracking-[0.18em] text-emerald-800 font-semibold mb-1">Verified Published</div>
+                    <div class="font-sans text-2xl font-bold text-emerald-700" th:text="${publishedCount}">27</div>
+                    <div class="text-[0.64rem] text-muted mt-0.5">Live purchasable stock</div>
+                </a>
+                <a href="/admin-events?status=DRAFT" class="bg-white border border-gold hover:border-noir p-4 shadow-sm block transition-colors">
+                    <div class="text-[0.6rem] uppercase tracking-[0.18em] text-gold-dark font-semibold mb-1">Draft Previews</div>
+                    <div class="font-sans text-2xl font-bold text-gold-dark" th:text="${draftCount}">34</div>
+                    <div class="text-[0.64rem] text-muted mt-0.5">Awaiting verification &rarr;</div>
+                </a>
+                <a href="/admin-images" class="bg-white border border-amber-300 hover:border-noir p-4 shadow-sm block transition-colors">
+                    <div class="text-[0.6rem] uppercase tracking-[0.18em] text-amber-800 font-semibold mb-1">Image Required</div>
+                    <div class="font-sans text-2xl font-bold" th:classappend="${needsImageCount > 0 ? 'text-amber-700' : 'text-emerald-700'}" th:text="${needsImageCount}">0</div>
+                    <div class="text-[0.64rem] text-muted mt-0.5">Unpublished until uploaded &rarr;</div>
+                </a>
+                <div class="bg-white border p-4 shadow-sm"
+                     th:classappend="${categoriesBelowMinTotal > 0 ? 'border-red-300 bg-red-50/30' : (categoriesBelowMinPublished > 0 ? 'border-amber-300 bg-amber-50/30' : 'border-emerald-200')}">
+                    <div class="text-[0.6rem] uppercase tracking-[0.18em] text-muted mb-1">Categories &lt; 6 Verified</div>
+                    <div class="font-sans text-2xl font-bold" th:classappend="${categoriesBelowMinPublished > 0 ? 'text-amber-800' : 'text-emerald-700'}" th:text="${categoriesBelowMinPublished} + ' / 10'">10 / 10</div>
+                    <div class="text-[0.64rem] text-muted mt-0.5" th:text="${categoriesBelowMinTotal == 0 ? 'All 10 depts have 6+ total' : categoriesBelowMinTotal + ' depts under 6 total'}">All 10 depts have 6+ total</div>
+                </div>
+            </div>
+
+            <!-- 10-Category Inventory Health Grid (Highlights categories < 6 total or < 6 verified published) -->
+            <section class="bg-white border border-[#E8E5E0] shadow-sm p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#E8E5E0]">
+                    <div>
+                        <h2 class="font-editorial text-xl text-noir font-medium m-0">10-Department Inventory Health</h2>
+                        <p class="text-xs text-muted m-0 mt-0.5">Every department requires at least 6 distinct products. Amber cards indicate departments with fewer than 6 verified published products awaiting draft approval.</p>
+                    </div>
+                    <span class="text-[0.62rem] uppercase tracking-[0.16em] text-muted">Click any department to filter</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <a th:each="h, hStat : ${categoryHealth}"
+                       th:href="@{/admin-events(category=${h['name']})}"
+                       th:classappend="${activeCategoryFilter == h['name']} ? 'ring-2 ring-noir ' : '' + (${h['belowMinTotal']} ? 'border-red-400 bg-red-50/40' : (${h['belowMinPublished']} ? 'border-amber-300 bg-amber-50/40' : 'border-emerald-300 bg-emerald-50/20'))"
+                       class="border p-3.5 block hover:border-noir transition-colors">
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[0.58rem] font-mono text-muted" th:text="${#numbers.formatInteger(hStat.count, 2)}">01</span>
+                            <span th:if="${h['belowMinTotal']}" class="px-1.5 py-0.5 bg-red-100 text-red-800 text-[0.52rem] font-bold uppercase tracking-wider">&lt; 6 Total</span>
+                            <span th:if="${!h['belowMinTotal'] and h['belowMinPublished']}" class="px-1.5 py-0.5 bg-amber-100 text-amber-900 text-[0.52rem] font-bold uppercase tracking-wider">&lt; 6 Live</span>
+                            <span th:if="${!h['belowMinTotal'] and !h['belowMinPublished']}" class="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 text-[0.52rem] font-bold uppercase tracking-wider">6+ Live</span>
+                        </div>
+                        <div class="font-semibold text-xs text-noir truncate" th:text="${h['name']}">Dresses</div>
+                        <div class="flex items-center justify-between text-[0.65rem] mt-2 pt-1.5 border-t border-[#E8E5E0]/70">
+                            <span class="font-bold text-noir" th:text="${h['totalCount']} + ' total'">6 total</span>
+                            <span class="text-emerald-700 font-medium" th:text="${h['publishedCount']} + ' live'">3 live</span>
+                            <span class="text-gold-dark font-medium" th:text="${h['draftCount']} + ' draft'">3 draft</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Product Filter Bar & Catalog Table -->
+            <section class="bg-white border border-[#E8E5E0] shadow-sm">
+                <div class="p-5 border-b border-[#E8E5E0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a th:href="@{/admin-events(category=${activeCategoryFilter != 'ALL' ? activeCategoryFilter : null})}"
+                           th:classappend="${activeStatusFilter == 'ALL'} ? 'bg-noir text-white border-noir' : 'bg-white text-noir border-[#E8E5E0] hover:border-noir'"
+                           class="px-3 py-1.5 border text-[0.64rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            All (<span th:text="${totalProducts}">61</span>)
+                        </a>
+                        <a th:href="@{/admin-events(status='PUBLISHED', category=${activeCategoryFilter != 'ALL' ? activeCategoryFilter : null})}"
+                           th:classappend="${activeStatusFilter == 'PUBLISHED'} ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-emerald-800 border-emerald-200 hover:border-emerald-600'"
+                           class="px-3 py-1.5 border text-[0.64rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            Verified Published (<span th:text="${publishedCount}">27</span>)
+                        </a>
+                        <a th:href="@{/admin-events(status='DRAFT', category=${activeCategoryFilter != 'ALL' ? activeCategoryFilter : null})}"
+                           th:classappend="${activeStatusFilter == 'DRAFT'} ? 'bg-gold-dark text-white border-gold-dark' : 'bg-white text-gold-dark border-gold hover:border-noir'"
+                           class="px-3 py-1.5 rounded-xl border text-[0.64rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            Draft Previews (<span th:text="${draftCount}">34</span>)
+                        </a>
+                        <a th:href="@{/admin-events(status='IMAGE_REQUIRED', category=${activeCategoryFilter != 'ALL' ? activeCategoryFilter : null})}"
+                           th:classappend="${activeStatusFilter == 'IMAGE_REQUIRED' or activeStatusFilter == 'NEEDS_IMAGE'} ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-amber-900 border-amber-300 hover:border-amber-700'"
+                           class="px-3 py-1.5 rounded-xl border text-[0.64rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            <i class="fa-solid fa-camera mr-1"></i>Image Required (<span th:text="${needsImageCount != null ? needsImageCount : 0}">0</span>)
+                        </a>
+                        <a th:href="@{/admin-events(status='LOW_STOCK', category=${activeCategoryFilter != 'ALL' ? activeCategoryFilter : null})}"
+                           th:classappend="${activeStatusFilter == 'LOW_STOCK'} ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:border-amber-600'"
+                           class="px-3 py-1.5 rounded-xl border text-[0.64rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>Low Stock (<span th:text="${lowStockCount != null ? lowStockCount : 0}">0</span>)
+                        </a>
+                        <a th:href="@{/admin-events(status='FEATURED', category=${activeCategoryFilter != 'ALL' ? activeCategoryFilter : null})}"
+                           th:classappend="${activeStatusFilter == 'FEATURED'} ? 'bg-noir text-[#B99A75] border-noir' : 'bg-white text-noir border-[#E8E5E0] hover:border-gold'"
+                           class="px-3 py-1.5 rounded-xl border text-[0.64rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            <i class="fa-solid fa-star text-gold mr-1"></i>Featured (<span th:text="${featuredCount != null ? featuredCount : 0}">0</span>)
+                        </a>
+                        <a th:if="${activeCategoryFilter != 'ALL' or activeStatusFilter != 'ALL' or (searchQuery != null and !searchQuery.isEmpty())}"
+                           href="/admin-events" class="text-[0.64rem] uppercase tracking-[0.14em] text-muted hover:text-noir underline ml-1">
+                            Reset Filters
+                        </a>
+                    </div>
+
+                    <form action="/admin-events" method="get" class="flex flex-wrap items-center gap-2">
+                        <input type="hidden" name="status" th:if="${activeStatusFilter != 'ALL'}" th:value="${activeStatusFilter}"/>
+                        <select name="category" onchange="this.form.submit()" class="dinee-input text-xs py-1.5 px-3 bg-white w-auto">
+                            <option value="ALL">All 10 Departments</option>
+                            <option th:each="catName : ${canonicalCategories}" th:value="${catName}" th:text="${catName}" th:selected="${activeCategoryFilter == catName}"></option>
+                        </select>
+                        <input type="text" name="q" th:value="${searchQuery}" placeholder="Search product name..." class="dinee-input text-xs py-1.5 px-3 bg-white w-44"/>
+                        <button type="submit" class="px-3 py-1.5 bg-noir text-white text-[0.64rem] uppercase tracking-[0.14em] font-semibold">Filter</button>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-ivory border-b border-[#E8E5E0] text-muted uppercase tracking-[0.14em] text-[0.6rem]">
+                            <tr>
+                                <th class="py-3 px-4">Product</th>
+                                <th class="py-3 px-3">Department</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3">Sizes &amp; Colours</th>
+                                <th class="py-3 px-3">Price (LKR)</th>
+                                <th class="py-3 px-3">Stock</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#E8E5E0]">
+                            <tr th:each="piece : ${events}" th:classappend="${piece.draft} ? 'bg-ivory/40' : ''" class="hover:bg-ivory/75 transition-colors">
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center gap-2.5">
+                                        <img th:src="${piece.displayImageUrl}"
+                                             th:alt="${piece.eventName}"
+                                             th:classappend="${piece.needsImage} ? 'object-contain bg-ivory border-amber-300' : 'object-cover object-top border-[#E8E5E0]'"
+                                             class="w-9 h-12 border shrink-0"/>
+                                        <div class="min-w-0 max-w-[240px]">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <a th:href="@{'/events/' + ${piece.id}}" target="_blank" class="font-semibold text-noir hover:text-gold-dark transition-colors line-clamp-1" th:text="${piece.eventName}">Product Name</a>
+                                                <span th:if="${piece.featured}" class="whitespace-nowrap px-1.5 py-0.5 rounded-full text-[0.5rem] font-bold uppercase tracking-wider bg-noir text-gold"><i class="fa-solid fa-star mr-0.5"></i>Featured</span>
+                                                <span th:if="${piece.needsImage}" class="whitespace-nowrap px-1.5 py-0.5 rounded-full text-[0.52rem] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">Image Required</span>
+                                            </div>
+                                            <div class="text-[0.6rem] text-muted font-mono" th:text="${piece.sku} + ' • ' + ${piece.barcode}">LNV-0001</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    <span class="dinee-badge" th:text="${piece.eventType}">Dresses</span>
+                                    <span class="ml-1 px-1.5 py-0.5 text-[0.52rem] uppercase tracking-wider font-bold bg-ivory border border-[#E8E5E0] text-muted" th:text="${piece.gender}">WOMEN</span>
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    <span th:if="${piece.published}" class="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[0.56rem] uppercase tracking-wider font-bold">Published</span>
+                                    <span th:if="${piece.draft}" class="px-2 py-0.5 bg-amber-50 text-amber-900 border border-amber-300 text-[0.56rem] uppercase tracking-wider font-bold">Draft</span>
+                                </td>
+                                <td class="py-3 px-3">
+                                    <div class="text-[0.65rem] text-noir font-medium" th:text="${piece.availableSizes}">XS,S,M,L,XL</div>
+                                    <div class="text-[0.6rem] text-muted truncate max-w-[115px]" th:text="${piece.availableColors != null ? piece.availableColors : 'Signature'}">Signature</div>
+                                </td>
+                                <td class="py-3 px-3 font-bold text-noir whitespace-nowrap" th:text="'LKR ' + ${#numbers.formatDecimal(piece.price, 0, 'COMMA', 0, 'POINT')}">LKR 28,500</td>
+                                <td class="py-3 px-3 text-muted whitespace-nowrap">
+                                    <span class="font-semibold" th:classappend="${piece.lowStock or piece.availableSeats == 0} ? 'text-amber-700' : 'text-noir'" th:text="${piece.availableSeats}">12</span>/<span th:text="${piece.maxCapacity}">12</span>
+                                    <span th:if="${piece.lowStock}" class="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-900 text-[0.52rem] uppercase font-bold">Low</span>
+                                    <form th:action="@{'/admin-events/' + ${piece.id} + '/restock'}" method="post" class="inline ml-1">
+                                        <input type="hidden" name="addUnits" value="10"/>
+                                        <input type="hidden" name="notes" value="Quick +10 restock from Products table"/>
+                                        <input type="hidden" name="returnUrl" value="/admin-events"/>
+                                        <button type="submit" class="px-1.5 py-0.5 border border-[#E8E5E0] hover:border-noir text-[0.55rem] font-bold text-noir" title="Quickly add 10 units to stock">+10</button>
+                                    </form>
+                                </td>
+                                <td class="py-3 px-4 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <!-- One-click Homepage Featured Star Toggle -->
+                                        <form th:action="@{'/admin-events/' + ${piece.id} + '/featured'}" method="post" class="inline">
+                                            <input type="hidden" name="returnCategory" th:value="${activeCategoryFilter}"/>
+                                            <input type="hidden" name="returnStatus" th:value="${activeStatusFilter}"/>
+                                            <button type="submit"
+                                                    th:classappend="${piece.featured} ? 'bg-noir text-gold border-noir' : 'bg-white text-muted border-[#E8E5E0] hover:border-gold hover:text-gold-dark'"
+                                                    class="w-7 h-7 rounded-lg border flex items-center justify-center transition-colors"
+                                                    th:title="${piece.featured ? 'Remove from Homepage Featured' : 'Star as Homepage Featured'}">
+                                                <i th:class="${piece.featured ? 'fa-solid fa-star text-[0.65rem]' : 'fa-regular fa-star text-[0.65rem]'}"></i>
+                                            </button>
+                                        </form>
+                                        <!-- One-click Verify & Publish / Move to Draft -->
+                                        <form th:if="${piece.draft}" th:action="@{'/admin-events/' + ${piece.id} + '/publish'}" method="post" class="inline">
+                                            <input type="hidden" name="returnCategory" th:value="${activeCategoryFilter}"/>
+                                            <input type="hidden" name="returnStatus" th:value="${activeStatusFilter}"/>
+                                            <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-[0.6rem] uppercase tracking-wider font-bold transition-colors" title="Verify photo, price, and stock and publish as purchasable stock">
+                                                <i class="fa-solid fa-check mr-1"></i>Verify &amp; Publish
+                                            </button>
+                                        </form>
+                                        <form th:if="${piece.published}" th:action="@{'/admin-events/' + ${piece.id} + '/draft'}" method="post" class="inline">
+                                            <input type="hidden" name="returnCategory" th:value="${activeCategoryFilter}"/>
+                                            <input type="hidden" name="returnStatus" th:value="${activeStatusFilter}"/>
+                                            <button type="submit" class="px-2 py-1 border border-[#E8E5E0] text-muted hover:border-amber-400 hover:text-amber-800 text-[0.6rem] uppercase font-semibold transition-colors" title="Move back to Draft Preview">
+                                                Draft
+                                            </button>
+                                        </form>
+                                        <a th:href="@{'/admin-images?productId=' + ${piece.id}}" class="px-2 py-1 border border-noir/40 text-noir hover:bg-noir hover:text-white text-[0.6rem] uppercase font-semibold transition-colors" title="Upload &amp; Manage Images">
+                                            <i class="fa-solid fa-images"></i>
+                                        </a>
+                                        <button type="button" th:data-id="${piece.id}" th:data-name="${piece.eventName}" onclick="openVariantsModal(this.getAttribute('data-id'), this.getAttribute('data-name'))" class="px-2 py-1 border border-gold text-gold-dark hover:bg-gold hover:text-white text-[0.6rem] uppercase font-semibold transition-colors" title="Manage Colour Variants">
+                                            <i class="fa-solid fa-palette"></i>
+                                        </button>
+                                        <button type="button" th:onclick="'openEditModal(' + ${piece.id} + ')'" class="px-2.5 py-1 border border-[#E8E5E0] text-noir hover:bg-noir hover:text-white text-[0.6rem] uppercase font-semibold transition-colors" title="Edit Product">
+                                            Edit
+                                        </button>
+                                        <button type="button" th:onclick="'deleteGarment(' + ${piece.id} + ')'" class="text-red-500 hover:text-red-700 text-xs p-1" title="Delete Product">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== ADD PRODUCT MODAL ==================== -->
+    <div id="addGarmentModal" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="lunva-modal-card bg-white p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto lunva-scroll">
+            <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-3 mb-5">
+                <h3 class="font-editorial text-2xl text-noir font-medium m-0">Add Clothing Product</h3>
+                <button type="button" onclick="document.getElementById('addGarmentModal').classList.add('hidden')" class="text-muted hover:text-noir text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form th:action="@{/admin-events}" th:object="${event}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <div>
+                    <label class="dinee-label">Unique Product Name *</label>
+                    <input type="text" th:field="*{eventName}" required placeholder="e.g. Ivory Silk Tailored Shirt" class="dinee-input text-xs"/>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="dinee-label">Canonical Category *</label>
+                        <select th:field="*{eventType}" class="dinee-input text-xs bg-white">
+                            <option value="Dresses">1. Dresses</option>
+                            <option value="Tops &amp; Blouses">2. Tops &amp; Blouses</option>
+                            <option value="Trousers &amp; Pants">3. Trousers &amp; Pants</option>
+                            <option value="Denim &amp; Jeans">4. Denim &amp; Jeans</option>
+                            <option value="Co-ord Sets">5. Co-ord Sets</option>
+                            <option value="Skirts">6. Skirts</option>
+                            <option value="Shorts">7. Shorts</option>
+                            <option value="Menswear">8. Menswear</option>
+                            <option value="Basics">9. Basics</option>
+                            <option value="Accessories">10. Accessories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Division *</label>
+                        <select th:field="*{gender}" class="dinee-input text-xs bg-white">
+                            <option value="WOMEN">WOMEN</option>
+                            <option value="MEN">MEN</option>
+                            <option value="UNISEX">UNISEX</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Availability *</label>
+                        <select th:field="*{publicationStatus}" class="dinee-input text-xs bg-white">
+                            <option value="PUBLISHED">Published (Live)</option>
+                            <option value="DRAFT">Draft Preview</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="dinee-label">Selling Price (LKR) *</label>
+                        <input type="number" step="0.01" min="100" th:field="*{price}" required placeholder="19500" class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Stock Units *</label>
+                        <input type="number" min="0" th:field="*{maxCapacity}" required value="15" class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Low-Stock Alert</label>
+                        <input type="number" min="0" th:field="*{lowStockThreshold}" value="5" class="dinee-input text-xs"/>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="dinee-label">SKU (Auto if Blank)</label>
+                        <input type="text" th:field="*{sku}" placeholder="e.g. LNV-0099" class="dinee-input text-xs font-mono"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Barcode (Auto if Blank)</label>
+                        <input type="text" th:field="*{barcode}" placeholder="e.g. 890100000099" class="dinee-input text-xs font-mono"/>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="dinee-label">Available Sizes</label>
+                        <input type="text" th:field="*{availableSizes}" value="XS,S,M,L,XL" placeholder="XS,S,M,L,XL or OS" class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Available Colours</label>
+                        <input type="text" th:field="*{availableColors}" placeholder="e.g. Alabaster Ivory, Noir" class="dinee-input text-xs"/>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-ivory border border-[#E8E5E0] text-xs cursor-pointer">
+                    <input type="checkbox" th:field="*{featured}" class="accent-noir w-4 h-4"/>
+                    <span><strong class="text-noir">Feature on Homepage</strong> <span class="text-muted">— Prioritize this piece in LUNVA storefront showcases</span></span>
+                </label>
+
+                <div class="bg-ivory border border-[#E8E5E0] rounded-xl p-3.5 space-y-3">
+                    <div>
+                        <label class="dinee-label">Upload Unique Studio Photo (JPG, PNG, WEBP)</label>
+                        <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp" class="dinee-input text-xs bg-white py-1.5"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Or Paste Verified Unique Photo URL</label>
+                        <input type="text" th:field="*{imageUrl}" placeholder="https://... or leave blank to upload later in Image Studio" class="dinee-input text-xs bg-white"/>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Product Description</label>
+                    <textarea th:field="*{description}" rows="2" placeholder="Fabric composition, tailoring silhouette, and care details." class="dinee-input text-xs"></textarea>
+                </div>
+
+                <input type="hidden" name="location" value="Colombo Atelier"/>
+                <input type="hidden" name="eventDate" value="2026-10-25T10:00"/>
+                <input type="hidden" name="venue" value="LUNVA Flagship"/>
+
+                <div class="pt-3 flex gap-3">
+                    <button type="submit" class="lunva-btn lunva-btn-noir flex-1 py-3 text-xs">
+                        Save Product
+                    </button>
+                    <button type="button" onclick="document.getElementById('addGarmentModal').classList.add('hidden')" class="lunva-btn lunva-btn-outline flex-1 py-3 text-xs">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== EDIT PRODUCT MODAL ==================== -->
+    <div id="editGarmentModal" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="lunva-modal-card bg-white p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto lunva-scroll">
+            <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-3 mb-5">
+                <h3 class="font-editorial text-2xl text-noir font-medium m-0">Edit Clothing Product</h3>
+                <button type="button" onclick="document.getElementById('editGarmentModal').classList.add('hidden')" class="text-muted hover:text-noir text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form th:action="@{/admin-events/update}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <input type="hidden" id="edit-id" name="id"/>
+
+                <div>
+                    <label class="dinee-label">Unique Product Name *</label>
+                    <input type="text" id="edit-name" name="eventName" required class="dinee-input text-xs"/>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="dinee-label">Canonical Category *</label>
+                        <select id="edit-category" name="eventType" class="dinee-input text-xs bg-white">
+                            <option value="Dresses">1. Dresses</option>
+                            <option value="Tops &amp; Blouses">2. Tops &amp; Blouses</option>
+                            <option value="Trousers &amp; Pants">3. Trousers &amp; Pants</option>
+                            <option value="Denim &amp; Jeans">4. Denim &amp; Jeans</option>
+                            <option value="Co-ord Sets">5. Co-ord Sets</option>
+                            <option value="Skirts">6. Skirts</option>
+                            <option value="Shorts">7. Shorts</option>
+                            <option value="Menswear">8. Menswear</option>
+                            <option value="Basics">9. Basics</option>
+                            <option value="Accessories">10. Accessories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Division *</label>
+                        <select id="edit-gender" name="gender" class="dinee-input text-xs bg-white">
+                            <option value="WOMEN">WOMEN</option>
+                            <option value="MEN">MEN</option>
+                            <option value="UNISEX">UNISEX</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Availability *</label>
+                        <select id="edit-status" name="publicationStatus" class="dinee-input text-xs bg-white">
+                            <option value="PUBLISHED">Published (Live)</option>
+                            <option value="DRAFT">Draft Preview</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="dinee-label">Selling Price (LKR) *</label>
+                        <input type="number" step="0.01" min="100" id="edit-price" name="price" required class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Stock Units *</label>
+                        <input type="number" min="0" id="edit-stock" name="maxCapacity" required class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Low-Stock Alert</label>
+                        <input type="number" min="0" id="edit-lowstock" name="lowStockThreshold" class="dinee-input text-xs"/>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="dinee-label">SKU</label>
+                        <input type="text" id="edit-sku" name="sku" class="dinee-input text-xs font-mono"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Barcode</label>
+                        <input type="text" id="edit-barcode" name="barcode" class="dinee-input text-xs font-mono"/>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="dinee-label">Available Sizes</label>
+                        <input type="text" id="edit-sizes" name="availableSizes" placeholder="XS,S,M,L,XL" class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Available Colours</label>
+                        <input type="text" id="edit-colors" name="availableColors" placeholder="Ivory, Noir" class="dinee-input text-xs"/>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-ivory border border-[#E8E5E0] text-xs cursor-pointer">
+                    <input type="checkbox" id="edit-featured" name="featured" value="true" class="accent-noir w-4 h-4"/>
+                    <span><strong class="text-noir">Feature on Homepage</strong> <span class="text-muted">— Prioritize this piece in LUNVA storefront showcases</span></span>
+                </label>
+
+                <div class="bg-ivory border border-[#E8E5E0] rounded-xl p-3.5 space-y-3">
+                    <div>
+                        <label class="dinee-label">Upload Replacement Studio Photo (Optional)</label>
+                        <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp" class="dinee-input text-xs bg-white py-1.5"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Or Verified Unique Photo URL</label>
+                        <input type="text" id="edit-image" name="imageUrl" class="dinee-input text-xs bg-white"/>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Short Description</label>
+                    <textarea id="edit-description" name="description" rows="2" class="dinee-input text-xs"></textarea>
+                </div>
+
+                <input type="hidden" id="edit-location" name="location" value="Colombo Atelier"/>
+
+                <div class="pt-3 flex gap-3">
+                    <button type="submit" class="lunva-btn lunva-btn-noir flex-1 py-3 text-xs">
+                        Update Product
+                    </button>
+                    <button type="button" onclick="document.getElementById('editGarmentModal').classList.add('hidden')" class="lunva-btn lunva-btn-outline flex-1 py-3 text-xs">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== GARMENT VARIANTS MODAL ==================== -->
+    <div id="garmentVariantsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-[#E8E5E0] max-w-4xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl space-y-6">
+            <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4">
+                <div>
+                    <span class="text-[0.6rem] uppercase tracking-[0.2em] text-gold-dark font-bold block">Colourway &amp; Multi-Angle Studio</span>
+                    <h3 class="font-editorial text-2xl text-noir font-medium m-0">
+                        Variants for <span id="varModalGarmentName" class="text-gold-dark">Product</span>
+                    </h3>
+                </div>
+                <button type="button" onclick="closeVariantsModal()" class="text-muted hover:text-noir text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div>
+                <h4 class="text-xs uppercase tracking-[0.16em] text-noir font-bold mb-3">Active Colourways &amp; Photos</h4>
+                <div id="existingVariantsList" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-ivory border border-[#E8E5E0] p-5 space-y-4">
+                <h4 class="text-xs uppercase tracking-[0.16em] text-noir font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-gold-dark"></i>
+                    <span id="variantFormTitle">Add New Colourway</span>
+                </h4>
+
+                <form id="variantEditForm" onsubmit="saveVariant(event)" class="space-y-4">
+                    <input type="hidden" id="var-id" value=""/>
+                    <input type="hidden" id="var-eventId" value=""/>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="dinee-label">Colourway Name *</label>
+                            <input type="text" id="var-colorName" required placeholder="e.g. Emerald Forest" class="dinee-input text-xs bg-white"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Colour Hex Code *</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="var-colorPicker" value="#1B4D3E" onchange="document.getElementById('var-colorHex').value = this.value" class="w-8 h-8 rounded border border-[#E8E5E0] cursor-pointer"/>
+                                <input type="text" id="var-colorHex" required value="#1B4D3E" placeholder="#1B4D3E" onchange="document.getElementById('var-colorPicker').value = this.value" class="dinee-input text-xs font-mono bg-white"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Variant Price (LKR)</label>
+                            <input type="number" id="var-price" step="0.01" placeholder="e.g. 28500" class="dinee-input text-xs bg-white"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="dinee-label">Front View Image URL</label>
+                            <input type="url" id="var-frontUrl" placeholder="https://..." class="dinee-input text-xs bg-white"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Detail / Side Image URL</label>
+                            <input type="url" id="var-sideUrl" placeholder="https://..." class="dinee-input text-xs bg-white"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Back View Image URL</label>
+                            <input type="url" id="var-backUrl" placeholder="https://..." class="dinee-input text-xs bg-white"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                        <div>
+                            <label class="dinee-label">Stock Units</label>
+                            <input type="number" id="var-stock" value="10" min="0" class="dinee-input text-xs bg-white"/>
+                        </div>
+                        <div class="pt-4">
+                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                <input type="checkbox" id="var-isDefault" class="accent-noir w-4 h-4"/>
+                                <span class="font-semibold">Default Colourway</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex gap-3">
+                        <button type="submit" class="dinee-btn dinee-btn-noir py-2.5 px-6 text-xs font-bold">Save Colour Variant</button>
+                        <button type="button" onclick="resetVariantForm()" class="dinee-btn dinee-btn-outline py-2.5 px-4 text-xs">Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCsrfToken() {
+            const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+            return match ? decodeURIComponent(match[1]) : '';
+        }
+
+        let currentEditingEventId = null;
+
+        async function openVariantsModal(eventId, eventName) {
+            currentEditingEventId = eventId;
+            document.getElementById('var-eventId').value = eventId;
+            document.getElementById('varModalGarmentName').innerText = eventName || `Piece #${eventId}`;
+            resetVariantForm();
+            await loadGarmentVariants(eventId);
+            document.getElementById('garmentVariantsModal').classList.remove('hidden');
+        }
+        function closeVariantsModal() {
+            document.getElementById('garmentVariantsModal').classList.add('hidden');
+        }
+
+        async function loadGarmentVariants(eventId) {
+            const container = document.getElementById('existingVariantsList');
+            container.innerHTML = '<div class="text-xs text-muted py-4 text-center">Loading variants...</div>';
+            try {
+                const res = await fetch('/api/variants/dress/' + eventId);
+                if (!res.ok) { container.innerHTML = '<div class="text-xs text-red-600">Failed to load variants.</div>'; return; }
+                const variants = await res.json();
+                if (!variants.length) {
+                    container.innerHTML = '<div class="text-xs text-muted p-4 bg-white border border-[#E8E5E0] text-center">No colour variants recorded yet.</div>';
+                    return;
+                }
+                container.innerHTML = variants.map(v => `
+                    <div class="p-3 bg-white border border-[#E8E5E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-full border border-[#D9D2C7] shrink-0" style="background-color: ${v.colorHex || '#171717'}"></div>
+                            <div>
+                                <div class="text-xs font-bold text-noir flex items-center gap-2">
+                                    <span>${v.colorName || 'Variant'}</span>
+                                    ${v.isDefault ? '<span class="text-[0.55rem] bg-noir text-white px-1.5 py-0.5 uppercase tracking-wider font-semibold">Default</span>' : ''}
+                                </div>
+                                <div class="text-[0.65rem] text-muted">
+                                    Price: <span class="font-bold text-noir">LKR ${Number(v.price || 0).toLocaleString()}</span> •
+                                    Stock: <span class="font-semibold">${v.stockUnits != null ? v.stockUnits : 0}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${v.frontImageUrl ? `<img src="${v.frontImageUrl}" title="Front" class="w-7 h-9 object-cover border border-[#E8E5E0]"/>` : ''}
+                            ${v.sideImageUrl ? `<img src="${v.sideImageUrl}" title="Detail" class="w-7 h-9 object-cover border border-[#E8E5E0]"/>` : ''}
+                            ${v.backImageUrl ? `<img src="${v.backImageUrl}" title="Back" class="w-7 h-9 object-cover border border-[#E8E5E0]"/>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="populateVariantEdit(${JSON.stringify(v).replace(/"/g, '&quot;')})" class="px-2 py-1 text-[0.62rem] uppercase font-semibold border border-[#E8E5E0] hover:bg-noir hover:text-white">Edit</button>
+                            <button type="button" onclick="deleteVariant(${v.id})" class="text-red-500 hover:text-red-700 text-xs p-1"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>`).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="text-xs text-red-600">Error loading variants.</div>';
+            }
+        }
+
+        function populateVariantEdit(v) {
+            document.getElementById('var-id').value = v.id || '';
+            document.getElementById('var-colorName').value = v.colorName || '';
+            document.getElementById('var-colorHex').value = v.colorHex || '#171717';
+            document.getElementById('var-colorPicker').value = v.colorHex || '#171717';
+            document.getElementById('var-frontUrl').value = v.frontImageUrl || '';
+            document.getElementById('var-sideUrl').value = v.sideImageUrl || '';
+            document.getElementById('var-backUrl').value = v.backImageUrl || '';
+            document.getElementById('var-price').value = v.price || '';
+            document.getElementById('var-stock').value = v.stockUnits != null ? v.stockUnits : 10;
+            document.getElementById('var-isDefault').checked = !!v.isDefault;
+            document.getElementById('variantFormTitle').innerText = 'Edit Colourway: ' + (v.colorName || '');
+        }
+
+        function resetVariantForm() {
+            document.getElementById('var-id').value = '';
+            document.getElementById('var-colorName').value = '';
+            document.getElementById('var-colorHex').value = '#1B4D3E';
+            document.getElementById('var-colorPicker').value = '#1B4D3E';
+            document.getElementById('var-frontUrl').value = '';
+            document.getElementById('var-sideUrl').value = '';
+            document.getElementById('var-backUrl').value = '';
+            document.getElementById('var-price').value = '';
+            document.getElementById('var-stock').value = '10';
+            document.getElementById('var-isDefault').checked = false;
+            document.getElementById('variantFormTitle').innerText = 'Add New Colourway';
+        }
+
+        async function saveVariant(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('var-id').value;
+            const payload = {
+                id: idVal ? parseInt(idVal, 10) : null,
+                colorName: document.getElementById('var-colorName').value.trim(),
+                colorHex: document.getElementById('var-colorHex').value.trim(),
+                threeSilhouette: 'wrap_midi',
+                threeColorHex: document.getElementById('var-colorHex').value.trim(),
+                frontImageUrl: document.getElementById('var-frontUrl').value.trim() || null,
+                sideImageUrl: document.getElementById('var-sideUrl').value.trim() || null,
+                backImageUrl: document.getElementById('var-backUrl').value.trim() || null,
+                price: parseFloat(document.getElementById('var-price').value) || null,
+                stockUnits: parseInt(document.getElementById('var-stock').value, 10) || 0,
+                isDefault: document.getElementById('var-isDefault').checked,
+                isAvailable: true
+            };
+            try {
+                const res = await fetch('/api/variants/' + currentEditingEventId, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': getCsrfToken() },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) { resetVariantForm(); await loadGarmentVariants(currentEditingEventId); }
+                else { alert('Error saving variant.'); }
+            } catch (err) { alert('Connection error saving variant.'); }
+        }
+
+        async function deleteVariant(variantId) {
+            if (!confirm('Delete this colour variant?')) return;
+            const res = await fetch('/api/variants/' + variantId, {
+                method: 'DELETE',
+                headers: { 'X-XSRF-TOKEN': getCsrfToken() }
+            });
+            if (res.ok) await loadGarmentVariants(currentEditingEventId);
+        }
+
+        async function openEditModal(id) {
+            try {
+                const res = await fetch('/api/events/' + id);
+                if (!res.ok) { alert('Error loading product details.'); return; }
+                const data = await res.json();
+                document.getElementById('edit-id').value = data.id;
+                document.getElementById('edit-name').value = data.eventName || '';
+                document.getElementById('edit-category').value = data.eventType || 'Dresses';
+                document.getElementById('edit-gender').value = data.gender || 'WOMEN';
+                document.getElementById('edit-status').value = data.publicationStatus || 'PUBLISHED';
+                document.getElementById('edit-price').value = data.price || '';
+                document.getElementById('edit-stock').value = data.maxCapacity != null ? data.maxCapacity : 12;
+                document.getElementById('edit-lowstock').value = data.lowStockThreshold != null ? data.lowStockThreshold : 5;
+                document.getElementById('edit-sku').value = data.sku || '';
+                document.getElementById('edit-barcode').value = data.barcode || '';
+                document.getElementById('edit-sizes').value = data.availableSizes || 'XS,S,M,L,XL';
+                document.getElementById('edit-colors').value = data.availableColors || '';
+                document.getElementById('edit-featured').checked = !!data.featured;
+                document.getElementById('edit-location').value = data.location || 'Colombo Atelier';
+                document.getElementById('edit-image').value = data.imageUrl || '';
+                document.getElementById('edit-description').value = data.description || '';
+                document.getElementById('editGarmentModal').classList.remove('hidden');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function deleteGarment(id) {
+            if (!confirm('Are you sure you want to delete Product #' + id + '?')) return;
+            const res = await fetch('/api/events/' + id, {
+                method: 'DELETE',
+                headers: { 'X-XSRF-TOKEN': getCsrfToken() }
+            });
+            if (res.ok) location.reload();
+            else alert('Error deleting product.');
+        }
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

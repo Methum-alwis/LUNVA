@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Checkout &amp; Sri Lankan Delivery — LUNVA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta name="description" content="Secure editorial checkout and islandwide Sri Lankan courier delivery for LUNVA luxury ready-to-wear collections."/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              champagne: '#EBE5DC',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.26em',
+              'editorial': '0.16em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Thin Black Promotional Announcement Bar -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="mx-auto font-normal tracking-[0.15em] text-[0.6rem] sm:text-[0.64rem] text-white/95 truncate">
+            Secure Checkout • Free Islandwide Courier Over LKR 15,000
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+            <button type="button" onclick="openMobileMenu()" class="lg:hidden text-noir hover:text-gold-dark p-1.5 -ml-1.5 transition-colors" aria-label="Open Navigation Menu">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <a href="/cart" class="text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir transition-colors inline-flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+                <span class="hidden sm:inline">Back to Bag</span>
+            </a>
+            <a href="/events" class="hidden lg:inline text-[0.66rem] uppercase tracking-[0.16em] text-muted hover:text-noir transition-colors">Collections</a>
+        </div>
+
+        <a href="/" class="dinee-brand-wordmark group shrink-0" aria-label="LUNVA Home">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl font-medium text-noir">LUNVA</span>
+        </a>
+
+        <div class="flex items-center justify-end gap-4 sm:gap-5 flex-1 min-w-0 text-xs">
+            <a th:if="${isLoggedIn}" href="/user/profile" class="hidden sm:inline text-[0.66rem] uppercase tracking-[0.16em] font-medium text-noir hover:text-gold-dark" th:text="${user.firstName}">Account</a>
+            <a th:if="${!isLoggedIn}" href="/user/login" class="hidden sm:inline text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir">Sign In</a>
+            <a href="/cart" class="text-[0.66rem] uppercase tracking-[0.16em] font-semibold text-noir hover:text-gold-dark">Bag (<span id="checkoutBagCount">0</span>)</a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="py-10 sm:py-16 px-4 sm:px-8 lg:px-14 max-w-7xl mx-auto w-full flex-1">
+
+        <!-- ==================== STEP 6: ANIMATED ORDER CONFIRMATION SCREEN ==================== -->
+        <section id="orderSuccessSection" class="hidden max-w-3xl mx-auto py-8 sm:py-12">
+            <div class="dinee-editorial-summary-card p-8 sm:p-12 text-center">
+                <div class="dinee-confirm-pop w-16 h-16 rounded-full bg-noir text-white flex items-center justify-center text-2xl mx-auto mb-5 shadow-lg">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <span class="dinee-eyebrow mb-2">LUNVA Order Confirmed</span>
+                <h1 class="font-editorial text-3xl sm:text-5xl font-normal tracking-[0.03em] text-noir mb-2">
+                    Thank You, <span id="confirmCustomerName">Client</span>
+                </h1>
+                <p id="confirmEmailNotice" class="text-xs sm:text-sm text-muted max-w-lg mx-auto font-light leading-relaxed mb-8">
+                    Your order has been securely verified and routed to our Colombo 07 studio for inspection and presentation packaging.
+                </p>
+
+                <!-- Order Metadata Summary Grid -->
+                <div class="bg-ivory border border-[#E8E5E0] p-6 text-left mb-7 space-y-3 text-xs">
+                    <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-[#E8E5E0]">
+                        <span class="text-muted uppercase tracking-[0.16em] text-[0.62rem]">Order Reference</span>
+                        <strong id="confirmTrackingRef" class="font-mono text-sm text-noir font-semibold">LNV-XXXXXXXX</strong>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-[#E8E5E0]">
+                        <span class="text-muted uppercase tracking-[0.16em] text-[0.62rem]">Payment Method &amp; Status</span>
+                        <span class="font-medium text-noir"><span id="confirmPaymentMethod">Cash on Delivery</span> &middot; <span id="confirmPaymentStatus" class="text-gold-dark uppercase text-[0.64rem] font-semibold">PENDING</span></span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-[#E8E5E0]">
+                        <span class="text-muted uppercase tracking-[0.16em] text-[0.62rem]">Sri Lankan Delivery Address</span>
+                        <span id="confirmDestination" class="font-medium text-noir text-right">Colombo, Western Province</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-[#E8E5E0]">
+                        <span class="text-muted uppercase tracking-[0.16em] text-[0.62rem]">Delivery Estimate</span>
+                        <span id="confirmEstimatedDate" class="font-medium text-noir">1–2 Business Days</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-[#E8E5E0]">
+                        <span class="text-muted uppercase tracking-[0.16em] text-[0.62rem]">Order Fulfillment Status</span>
+                        <span id="confirmDeliveryStatus" class="font-semibold text-emerald-700">Confirmed</span>
+                    </div>
+
+                    <!-- Purchased Items Summary -->
+                    <div class="pt-1">
+                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-muted font-semibold block mb-2.5">Purchased Garments</span>
+                        <div id="confirmItemsList" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="flex justify-between items-baseline pt-4 border-t border-noir/20 text-sm font-semibold text-noir">
+                        <span class="uppercase tracking-[0.16em] text-xs">Grand Total</span>
+                        <span id="confirmGrandTotal" class="text-lg font-semibold text-noir">LKR 0.00</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+                    <a id="paymentStatusBtnLink" href="/track" class="dinee-btn dinee-btn-noir py-3.5 px-7 text-xs w-full sm:w-auto">
+                        <i class="fa-solid fa-receipt text-[0.68rem]"></i>
+                        <span>Payment Status &amp; Receipt</span>
+                    </a>
+                    <a id="trackOrderBtnLink" href="/track" class="dinee-btn dinee-btn-outline py-3.5 px-7 text-xs w-full sm:w-auto">
+                        <span>Track Delivery</span>
+                        <i class="fa-solid fa-arrow-right text-[0.62rem]"></i>
+                    </a>
+                    <a id="printInvoiceBtnLink" href="#" target="_blank" class="hidden dinee-btn dinee-btn-outline py-3.5 px-6 text-xs w-full sm:w-auto">
+                        <i class="fa-solid fa-print text-[0.65rem]"></i>
+                        <span>Print Invoice</span>
+                    </a>
+                    <a href="/events" class="text-xs uppercase tracking-[0.16em] font-semibold text-muted hover:text-noir px-4 py-2">
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== EDITORIAL MULTI-STEP /CHECKOUT WORKFLOW ==================== -->
+        <div id="checkoutWorkflowSection" data-anim="page-enter">
+
+            <!-- Title & Guest/Account Strip -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-9 border-b border-[#E8E5E0]">
+                <div>
+                    <nav class="text-[0.6rem] uppercase tracking-[0.22em] text-muted mb-2 flex items-center gap-2">
+                        <a href="/" class="hover:text-noir transition-colors">Home</a>
+                        <span>/</span>
+                        <a href="/cart" class="hover:text-noir transition-colors">Shopping Bag</a>
+                        <span>/</span>
+                        <span class="text-noir font-medium">Checkout</span>
+                    </nav>
+                    <h1 class="font-editorial text-4xl sm:text-5xl font-normal tracking-[0.03em] text-noir mb-1.5">Checkout</h1>
+                    <p class="text-xs text-muted font-light m-0" th:if="${isLoggedIn}">
+                        Signed in as <strong class="text-noir font-medium" th:text="${user.firstName + ' ' + user.lastName}">Customer</strong> — your saved Sri Lankan delivery details are ready below.
+                    </p>
+                    <p class="text-xs text-muted font-light m-0" th:if="${!isLoggedIn}">
+                        Guest Checkout enabled — or <a href="/user/login" class="text-noir font-medium underline underline-offset-4 hover:text-gold-dark">Sign In</a> to use your saved delivery address.
+                    </p>
+                </div>
+                <div class="text-[0.62rem] uppercase tracking-[0.18em] text-muted flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-gold-dark"></i>
+                    <span>Server-Verified Prices &amp; Stock</span>
+                </div>
+            </div>
+
+            <!-- Two-Column Desktop Layout (Image 2 Proportions: 7 Cols Left / 5 Cols Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+                <!-- LEFT COLUMN: Numbered Horizontal Stepper + Active Step Form -->
+                <div class="lg:col-span-7 space-y-9">
+
+                    <!-- Image 2 Style Horizontal Numbered Stepper -->
+                    <div class="dinee-checkout-stepper pt-1 pb-2" role="tablist" aria-label="Checkout Steps">
+                        <button type="button" id="stepBtn-1" onclick="goToCheckoutStep(1)" class="dinee-checkout-step-btn is-active" role="tab" aria-selected="true">
+                            <span class="dinee-checkout-step-label">Information</span>
+                            <span class="dinee-checkout-step-dot">1</span>
+                        </button>
+                        <button type="button" id="stepBtn-2" onclick="goToCheckoutStep(2)" class="dinee-checkout-step-btn" role="tab" aria-selected="false">
+                            <span class="dinee-checkout-step-label">Shipping</span>
+                            <span class="dinee-checkout-step-dot">2</span>
+                        </button>
+                        <button type="button" id="stepBtn-3" onclick="goToCheckoutStep(3)" class="dinee-checkout-step-btn" role="tab" aria-selected="false">
+                            <span class="dinee-checkout-step-label">Payment</span>
+                            <span class="dinee-checkout-step-dot">3</span>
+                        </button>
+                        <button type="button" id="stepBtn-4" onclick="goToCheckoutStep(4)" class="dinee-checkout-step-btn" role="tab" aria-selected="false">
+                            <span class="dinee-checkout-step-label">Review</span>
+                            <span class="dinee-checkout-step-dot">4</span>
+                        </button>
+                    </div>
+
+                    <!-- Global Error Banner -->
+                    <div id="checkoutErrorFeedback" class="hidden p-4 bg-red-50 border border-red-300 text-red-700 text-xs font-medium"></div>
+
+                    <!-- ==================== STEP 1: CONTACT INFORMATION & SHIPPING ADDRESS ==================== -->
+                    <div id="stepPanel-1" class="dinee-step-panel bg-white border border-[#E8E5E0] p-6 sm:p-8 space-y-8">
+                        <div>
+                            <h2 class="font-editorial text-2xl font-normal tracking-[0.03em] text-noir mb-6 pb-3 border-b border-[#E8E5E0]">Contact &amp; Delivery Address</h2>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+                                <div>
+                                    <label for="custFirstName" class="sr-only">First Name</label>
+                                    <input type="text" id="custFirstName" th:value="${user != null ? user.firstName : ''}" required placeholder="First Name*" class="dinee-line-input"/>
+                                </div>
+                                <div>
+                                    <label for="custLastName" class="sr-only">Last Name</label>
+                                    <input type="text" id="custLastName" th:value="${user != null ? user.lastName : ''}" required placeholder="Last Name*" class="dinee-line-input"/>
+                                </div>
+
+                                <div>
+                                    <label for="custEmail" class="sr-only">Email Address</label>
+                                    <input type="email" id="custEmail" th:value="${user != null ? user.email : ''}" required placeholder="Email Address*" class="dinee-line-input"/>
+                                </div>
+                                <div>
+                                    <label for="custPhone" class="sr-only">Sri Lankan Phone Number</label>
+                                    <input type="tel" id="custPhone" th:value="${user != null ? user.phoneNumber : ''}" required placeholder="Phone Number* (e.g. +94 77 123 4567)" class="dinee-line-input"/>
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label for="custAddress" class="sr-only">Street Address</label>
+                                    <input type="text" id="custAddress" th:value="${user != null ? user.address : ''}" required placeholder="Street address*" class="dinee-line-input"/>
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label for="custApartment" class="sr-only">Apartment, Suite, etc.</label>
+                                    <input type="text" id="custApartment" placeholder="Apartment, suite, landmark (optional)" class="dinee-line-input"/>
+                                </div>
+
+                                <div>
+                                    <label for="custProvince" class="block text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-0.5">Province*</label>
+                                    <select id="custProvince" onchange="onProvinceChange()" class="dinee-line-input cursor-pointer font-medium">
+                                        <option value="Western Province" selected>Western Province</option>
+                                        <option value="Central Province">Central Province</option>
+                                        <option value="Southern Province">Southern Province</option>
+                                        <option value="North Western Province">North Western Province</option>
+                                        <option value="Sabaragamuwa Province">Sabaragamuwa Province</option>
+                                        <option value="Eastern Province">Eastern Province</option>
+                                        <option value="Northern Province">Northern Province</option>
+                                        <option value="North Central Province">North Central Province</option>
+                                        <option value="Uva Province">Uva Province</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="custDistrict" class="block text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-0.5">Sri Lankan District*</label>
+                                    <select id="custDistrict" onchange="onDistrictChange()" class="dinee-line-input cursor-pointer font-medium">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="custCity" class="sr-only">City</label>
+                                    <input type="text" id="custCity" th:value="${user != null ? (user.city != null ? user.city : 'Colombo') : 'Colombo'}" required placeholder="City / Town*" class="dinee-line-input"/>
+                                </div>
+
+                                <div>
+                                    <label for="custPostalCode" class="sr-only">Postal Code</label>
+                                    <input type="text" id="custPostalCode" placeholder="Postal Code* (e.g. 00700)" class="dinee-line-input font-mono"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex justify-end">
+                            <button type="button" onclick="advanceFromStep(1)" class="dinee-btn dinee-btn-noir py-3.5 px-8 text-xs">
+                                <span>Continue to Shipping</span>
+                                <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== STEP 2: SRI LANKAN DELIVERY METHOD ==================== -->
+                    <div id="stepPanel-2" class="dinee-step-panel hidden bg-white border border-[#E8E5E0] p-6 sm:p-8 space-y-7">
+                        <div>
+                            <h2 class="font-editorial text-2xl font-normal tracking-[0.03em] text-noir mb-2">Sri Lankan Delivery Method</h2>
+                            <p class="text-xs text-muted font-light mb-6">
+                                Rates and delivery estimates are calculated dynamically from our configured Sri Lankan shipping rules for <strong id="step2DestLabel" class="text-noir font-medium">Colombo, Western Province</strong>.
+                            </p>
+
+                            <!-- Free Shipping Progress Bar -->
+                            <div class="mb-6 bg-ivory border border-[#E8E5E0] p-4 text-xs">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span id="freeDeliveryText" class="font-medium text-noir">Islandwide Sri Lankan Courier</span>
+                                    <span id="freeDeliveryRemaining" class="text-[0.64rem] uppercase tracking-[0.16em] font-semibold text-gold-dark"></span>
+                                </div>
+                                <div class="w-full bg-[#E8E5E0] h-1 overflow-hidden">
+                                    <div id="deliveryProgressBar" class="bg-noir h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Delivery Options -->
+                            <div class="space-y-3.5">
+                                <label id="deliveryCardStandard" onclick="selectDeliverySpeed('STANDARD')" class="block cursor-pointer border-[1.5px] border-noir bg-white p-5 transition-all">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="flex items-start gap-3">
+                                            <input type="radio" name="deliverySpeed" value="STANDARD" checked class="accent-noir mt-1"/>
+                                            <div>
+                                                <div class="text-xs font-bold uppercase tracking-[0.14em] text-noir">Standard Insured Islandwide Courier</div>
+                                                <p id="estimatedArrivalNotice" class="text-xs text-muted mt-1">Expected Delivery: 1-2 Business Days (Prompt Xpress / Domex)</p>
+                                                <span class="inline-block mt-2 text-[0.6rem] uppercase tracking-[0.16em] text-gold-dark font-semibold">Includes LUNVA Archival Gift Box &amp; Wax Seal</span>
+                                            </div>
+                                        </div>
+                                        <span id="standardRateBadge" class="font-mono text-xs font-bold text-noir shrink-0">LKR 350.00</span>
+                                    </div>
+                                </label>
+
+                                <label id="deliveryCardExpress" onclick="selectDeliverySpeed('EXPRESS')" class="block cursor-pointer border border-[#E8E5E0] hover:border-noir bg-white p-5 transition-all">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="flex items-start gap-3">
+                                            <input type="radio" name="deliverySpeed" value="EXPRESS" class="accent-noir mt-1"/>
+                                            <div>
+                                                <div class="text-xs font-bold uppercase tracking-[0.14em] text-noir">Priority Express Atelier Dispatch</div>
+                                                <p class="text-xs text-muted mt-1">Dedicated Next-Business-Day priority rider with SMS live window</p>
+                                                <span class="inline-block mt-2 text-[0.6rem] uppercase tracking-[0.16em] text-muted font-semibold">+ LKR 450.00 Express Handling</span>
+                                            </div>
+                                        </div>
+                                        <span id="expressRateBadge" class="font-mono text-xs font-bold text-noir shrink-0">LKR 800.00</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="mt-6">
+                                <label for="deliveryNotesInput" class="block text-[0.6rem] uppercase tracking-[0.18em] text-muted font-bold mb-1">Special Delivery Instructions (Optional)</label>
+                                <input type="text" id="deliveryNotesInput" placeholder="e.g. Ring side gate bell, leave with security concierge..." class="dinee-line-input text-xs"/>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex items-center justify-between gap-3">
+                            <button type="button" onclick="goToCheckoutStep(1)" class="text-xs uppercase tracking-[0.16em] font-semibold text-muted hover:text-noir">
+                                &larr; Back to Information
+                            </button>
+                            <button type="button" onclick="advanceFromStep(2)" class="dinee-btn dinee-btn-noir py-3.5 px-8 text-xs">
+                                <span>Continue to Payment</span>
+                                <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== STEP 3: PAYMENT METHOD ==================== -->
+                    <div id="stepPanel-3" class="dinee-step-panel hidden bg-white border border-[#E8E5E0] p-6 sm:p-8 space-y-7">
+                        <div>
+                            <h2 class="font-editorial text-2xl font-normal tracking-[0.03em] text-noir mb-2">Payment Method</h2>
+                            <p class="text-xs text-muted font-light mb-6">
+                                Choose your preferred Sri Lankan settlement option. Raw card numbers and CVVs are never collected or stored on LUNVA servers.
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                                <button type="button" onclick="selectPaymentMethod('COD')" id="tabMethodCod" class="p-4 border-[1.5px] border-noir bg-white text-left transition-all">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <i class="fa-solid fa-hand-holding-dollar text-base text-noir"></i>
+                                        <span id="iconCheckCod" class="w-4 h-4 rounded-full bg-noir text-white flex items-center justify-center text-[0.55rem]"><i class="fa-solid fa-check"></i></span>
+                                    </div>
+                                    <span class="text-xs uppercase font-bold tracking-[0.14em] text-noir block">Cash on Delivery</span>
+                                    <span class="text-[0.62rem] text-muted">LKR Cash or LankaQR</span>
+                                </button>
+
+                                <button type="button" onclick="selectPaymentMethod('BANK_TRANSFER')" id="tabMethodBank" class="p-4 border border-[#E8E5E0] hover:border-noir bg-white text-left transition-all">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <i class="fa-solid fa-building-columns text-base text-noir"></i>
+                                        <span id="iconCheckBank" class="hidden w-4 h-4 rounded-full bg-noir text-white flex items-center justify-center text-[0.55rem]"><i class="fa-solid fa-check"></i></span>
+                                    </div>
+                                    <span class="text-xs uppercase font-bold tracking-[0.14em] text-noir block">Bank Transfer</span>
+                                    <span class="text-[0.62rem] text-muted">Direct Sri Lankan Deposit</span>
+                                </button>
+
+                                <button type="button" onclick="selectPaymentMethod('CARD')" id="tabMethodCard" class="p-4 border border-[#E8E5E0] hover:border-noir bg-white text-left transition-all">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex gap-1 text-sm text-noir">
+                                            <i class="fa-brands fa-cc-visa"></i>
+                                            <i class="fa-brands fa-cc-mastercard"></i>
+                                        </div>
+                                        <span id="iconCheckCard" class="hidden w-4 h-4 rounded-full bg-noir text-white flex items-center justify-center text-[0.55rem]"><i class="fa-solid fa-check"></i></span>
+                                    </div>
+                                    <span class="text-xs uppercase font-bold tracking-[0.14em] text-noir block">Online Card (PayHere)</span>
+                                    <span class="text-[0.62rem] text-muted"
+                                          th:text="${payhereConfigured ? (payhereSandbox ? 'PayHere Sandbox Ready' : 'PayHere 3D Secure') : (cardGatewayConfigured ? 'Live 3D Secure' : 'Pending Activation')}">PayHere Status</span>
+                                </button>
+                            </div>
+
+                            <!-- Panel 1: COD -->
+                            <div id="panelCod" class="bg-white border border-[#E8E5E0] p-5 text-xs space-y-2">
+                                <div class="flex items-center gap-2 font-bold uppercase tracking-[0.14em] text-noir text-[0.68rem]">
+                                    <i class="fa-solid fa-circle-check text-emerald-700"></i>
+                                    <span>Islandwide Cash on Delivery (Payment Status: PENDING)</span>
+                                </div>
+                                <p class="text-muted leading-relaxed">
+                                    Place your order immediately and settle in Sri Lankan Rupees (LKR) cash or dynamic LankaQR upon receiving your archival box. Payment remains <strong>PENDING</strong> until collected by our courier and reconciled by LUNVA.
+                                </p>
+                            </div>
+
+                            <!-- Panel 2: Bank Transfer -->
+                            <div id="panelBankTransfer" class="hidden bg-white border border-[#E8E5E0] p-5 text-xs space-y-4">
+                                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-2.5">
+                                    <span class="font-bold uppercase tracking-[0.14em] text-noir text-[0.68rem]">Official LUNVA Bank Account</span>
+                                    <span class="text-[0.58rem] uppercase tracking-[0.16em] bg-noir text-white px-2 py-0.5 font-bold">Pending Verification</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-ivory p-3.5 border border-[#E8E5E0]">
+                                    <div><span class="text-muted block text-[0.6rem] uppercase tracking-wider">Bank</span><strong id="bankNameDisplay" th:text="${deliverySettings != null ? deliverySettings.bankName : 'Commercial Bank of Ceylon'}">Commercial Bank of Ceylon</strong></div>
+                                    <div><span class="text-muted block text-[0.6rem] uppercase tracking-wider">Account Name</span><strong id="bankAccNameDisplay" th:text="${deliverySettings != null ? deliverySettings.bankAccountName : 'LUNVA HAUTE COUTURE (PVT) LTD'}">LUNVA HAUTE COUTURE (PVT) LTD</strong></div>
+                                    <div><span class="text-muted block text-[0.6rem] uppercase tracking-wider">Account Number</span><strong id="bankAccNumberDisplay" class="font-mono text-sm text-gold-dark" th:text="${deliverySettings != null ? deliverySettings.bankAccountNumber : '800123984501'}">800123984501</strong></div>
+                                    <div><span class="text-muted block text-[0.6rem] uppercase tracking-wider">Branch</span><strong id="bankBranchDisplay" th:text="${deliverySettings != null ? deliverySettings.bankBranch : 'Colombo 07 Boutique Branch'}">Colombo 07 Boutique Branch</strong></div>
+                                </div>
+                                <div class="space-y-4 pt-1">
+                                    <div>
+                                        <label for="bankTransferRefInput" class="block text-[0.6rem] uppercase tracking-[0.18em] text-muted font-bold mb-1">Bank Transfer / CEFT Reference Number *</label>
+                                        <input type="text" id="bankTransferRefInput" placeholder="e.g. CEFT-984712 or Bank Deposit Slip Ref" class="dinee-line-input text-xs uppercase"/>
+                                    </div>
+                                    <div class="p-3.5 bg-ivory border border-dashed border-[#C7BEB2] space-y-2">
+                                        <label for="bankReceiptFileInput" class="block text-[0.6rem] uppercase tracking-[0.18em] text-noir font-bold">Upload Deposit Receipt / Transfer Screenshot (JPG, PNG, WEBP, PDF)</label>
+                                        <div class="flex flex-wrap items-center gap-3">
+                                            <input type="file" id="bankReceiptFileInput" accept=".jpg,.jpeg,.png,.webp,.pdf" onchange="uploadBankReceiptFile(this)"
+                                                   class="text-[0.7rem] text-muted file:mr-3 file:py-1.5 file:px-3 file:border file:border-noir file:bg-white file:text-noir file:text-[0.62rem] file:uppercase file:tracking-wider file:font-semibold hover:file:bg-noir hover:file:text-white cursor-pointer"/>
+                                            <span id="bankReceiptUploadSpinner" class="hidden text-gold-dark text-xs"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Uploading...</span>
+                                        </div>
+                                        <div id="bankReceiptPreviewBox" class="hidden flex items-center justify-between gap-2 p-2.5 bg-white border border-emerald-200 text-emerald-800 text-[0.7rem]">
+                                            <span class="truncate"><i class="fa-solid fa-file-circle-check mr-1.5"></i><span id="bankReceiptFileName">Receipt uploaded</span></span>
+                                            <button type="button" onclick="clearBankReceipt()" class="text-red-700 hover:underline text-[0.62rem] uppercase font-semibold shrink-0">Remove</button>
+                                        </div>
+                                        <p class="text-[0.66rem] text-muted m-0">Your payment status will remain <strong>PENDING VERIFICATION</strong> until our accounts desk confirms your bank deposit.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Panel 3: Online Payment Gateway — Official PayHere Checkout API -->
+                            <div id="panelCard" class="hidden bg-white border border-[#E8E5E0] p-5 text-xs space-y-3">
+                                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-2.5">
+                                    <span class="font-bold uppercase tracking-[0.14em] text-noir text-[0.68rem]">Official PayHere Online Card Checkout</span>
+                                    <span th:if="${payhereConfigured and payhereSandbox}" class="px-2 py-0.5 bg-amber-100 text-amber-900 text-[0.58rem] uppercase tracking-wider font-bold"><i class="fa-solid fa-flask mr-1"></i>Sandbox Mode</span>
+                                    <span th:if="${payhereConfigured and !payhereSandbox}" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[0.58rem] uppercase tracking-wider font-bold"><i class="fa-solid fa-lock mr-1"></i>Live 3D Secure</span>
+                                    <span th:if="${!payhereConfigured and cardGatewayConfigured}" class="text-[0.6rem] uppercase tracking-wider text-emerald-700 font-bold"><i class="fa-solid fa-lock mr-1"></i>Live HMAC Gateway</span>
+                                    <span th:if="${!payhereConfigured and !cardGatewayConfigured}" class="text-[0.6rem] uppercase tracking-wider text-amber-800 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>Awaiting Credentials</span>
+                                </div>
+
+                                <!-- Active PayHere Checkout API Info -->
+                                <div th:if="${payhereConfigured}" class="p-4 bg-ivory border border-[#E8E5E0] space-y-2.5 leading-relaxed">
+                                    <div class="flex items-center gap-2 text-noir font-semibold">
+                                        <i class="fa-solid fa-shield-halved text-emerald-700"></i>
+                                        <span>Encrypted PayHere Hosted Checkout (Visa, Mastercard, LankaQR &amp; Frimi)</span>
+                                    </div>
+                                    <p class="text-muted m-0">
+                                        Upon clicking <strong>Proceed to PayHere Checkout</strong> on the Review step, your browser will redirect to PayHere's hosted checkout page with a backend-signed MD5 verification hash. LUNVA never handles or stores card numbers or CVVs, and only marks your order <strong>PAID</strong> after PayHere's signed server-to-server notification is verified.
+                                    </p>
+                                    <div th:if="${payhereSandbox}" class="text-[0.66rem] text-amber-900 bg-amber-50 border border-amber-200 px-3 py-2">
+                                        <i class="fa-solid fa-circle-info mr-1"></i>Running in <strong>PayHere Sandbox</strong> mode for testing. No real funds are charged in sandbox mode.
+                                    </div>
+                                </div>
+
+                                <!-- Saved Payment Methods Selection (Signed-in Customers) -->
+                                <div th:if="${isLoggedIn}" class="p-4 bg-white border border-[#E8E5E0] space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[0.62rem] uppercase tracking-[0.16em] font-bold text-noir">Saved Payment Methods</span>
+                                        <a href="/user/profile?tab=payments" class="text-[0.62rem] uppercase tracking-[0.14em] font-semibold text-gold-dark hover:text-noir underline">
+                                            <i class="fa-solid fa-plus mr-1"></i>Add / Manage Cards
+                                        </a>
+                                    </div>
+                                    <div th:if="${savedCards != null and !#lists.isEmpty(savedCards)}" class="space-y-2">
+                                        <label th:each="sc : ${savedCards}" class="flex items-center justify-between gap-3 p-3 bg-ivory border border-[#E8E5E0] hover:border-noir cursor-pointer transition-colors">
+                                            <div class="flex items-center gap-3">
+                                                <input type="radio" name="savedCardChoice" th:value="${sc.id}" th:checked="${sc.isDefault}" th:disabled="${!payhereChargingEnabled}" class="accent-noir"/>
+                                                <i th:class="${sc.cardBrand == 'MASTERCARD'} ? 'fa-brands fa-cc-mastercard text-lg text-noir' : 'fa-brands fa-cc-visa text-lg text-noir'"></i>
+                                                <div>
+                                                    <div class="font-mono text-xs font-semibold text-noir" th:text="${sc.maskedNumber}">•••• •••• •••• 4242</div>
+                                                    <div class="text-[0.62rem] text-muted" th:text="${sc.cardBrand + ' · Exp ' + sc.formattedExpiry}">VISA · Exp 12/28</div>
+                                                </div>
+                                            </div>
+                                            <span th:if="${sc.isDefault}" class="px-2 py-0.5 bg-noir text-white text-[0.55rem] uppercase tracking-wider font-semibold">Default</span>
+                                        </label>
+                                        <p th:if="${!payhereChargingEnabled}" class="text-[0.64rem] text-muted m-0">
+                                            <i class="fa-solid fa-circle-info text-gold-dark mr-1"></i>Direct saved-card charging is disabled until PayHere Charging API authorization is active; checkout will use PayHere's 3D Secure hosted page.
+                                        </p>
+                                    </div>
+                                    <div th:if="${savedCards == null or #lists.isEmpty(savedCards)}" class="text-[0.68rem] text-muted">
+                                        No saved Visa or Mastercard on file yet. Manage saved cards in <a href="/user/profile?tab=payments" class="text-noir font-semibold underline">Payment Settings</a>.
+                                    </div>
+                                </div>
+
+                                <!-- Unconfigured Honest Notice (Never Simulates Card Payments) -->
+                                <div th:if="${!payhereConfigured and !cardGatewayConfigured}" class="p-4 bg-ivory border border-amber-200 text-amber-950 space-y-2.5 leading-relaxed">
+                                    <p class="font-semibold"><i class="fa-solid fa-circle-info text-gold-dark mr-1.5"></i>PayHere Online Card Gateway is currently awaiting merchant credentials.</p>
+                                    <p class="text-muted">LUNVA never simulates card payments and never collects or stores raw card numbers or CVVs. Please choose <strong>Cash on Delivery</strong> or <strong>Direct Bank Transfer</strong> to place your order.</p>
+                                    <div class="flex flex-wrap gap-2 pt-1">
+                                        <button type="button" onclick="selectPaymentMethod('COD')" class="px-3.5 py-2 bg-noir text-white text-[0.62rem] uppercase tracking-[0.16em] font-bold">Use Cash on Delivery</button>
+                                        <button type="button" onclick="selectPaymentMethod('BANK_TRANSFER')" class="px-3.5 py-2 border border-noir text-noir text-[0.62rem] uppercase tracking-[0.16em] font-bold">Use Bank Transfer</button>
+                                    </div>
+                                </div>
+
+                                <!-- Legacy HMAC Gateway Fallback -->
+                                <div th:if="${!payhereConfigured and cardGatewayConfigured}" class="space-y-2">
+                                    <p class="text-muted leading-relaxed">Enter the HMAC-verified confirmation token issued by your gateway session. Raw card credentials are never handled by LUNVA.</p>
+                                    <input type="text" id="gatewayTokenInput" placeholder="gw_txn_...:signature" class="dinee-line-input text-xs font-mono"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex items-center justify-between gap-3">
+                            <button type="button" onclick="goToCheckoutStep(2)" class="text-xs uppercase tracking-[0.16em] font-semibold text-muted hover:text-noir">
+                                &larr; Back to Shipping
+                            </button>
+                            <button type="button" onclick="advanceFromStep(3)" class="dinee-btn dinee-btn-noir py-3.5 px-8 text-xs">
+                                <span>Review Order</span>
+                                <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== STEP 4: ORDER REVIEW ==================== -->
+                    <div id="stepPanel-4" class="dinee-step-panel hidden bg-white border border-[#E8E5E0] p-6 sm:p-8 space-y-6">
+                        <div>
+                            <h2 class="font-editorial text-2xl font-normal tracking-[0.03em] text-noir mb-5">Review &amp; Confirm Order</h2>
+
+                            <div class="bg-ivory/60 border border-[#E8E5E0] divide-y divide-[#E8E5E0] text-xs">
+                                <div class="p-4 sm:p-5 flex items-start justify-between gap-4">
+                                    <div>
+                                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-muted font-bold block mb-1">Contact &amp; Shipping</span>
+                                        <div id="reviewContactLine" class="font-semibold text-noir"></div>
+                                        <div id="reviewAddressLine" class="text-muted mt-0.5"></div>
+                                    </div>
+                                    <button type="button" onclick="goToCheckoutStep(1)" class="text-[0.62rem] uppercase tracking-[0.16em] font-bold text-gold-dark hover:text-noir underline shrink-0">Edit</button>
+                                </div>
+
+                                <div class="p-4 sm:p-5 flex items-start justify-between gap-4">
+                                    <div>
+                                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-muted font-bold block mb-1">Sri Lankan Delivery</span>
+                                        <div id="reviewDeliveryLine" class="font-semibold text-noir"></div>
+                                        <div id="reviewNotesLine" class="text-muted mt-0.5"></div>
+                                    </div>
+                                    <button type="button" onclick="goToCheckoutStep(2)" class="text-[0.62rem] uppercase tracking-[0.16em] font-bold text-gold-dark hover:text-noir underline shrink-0">Edit</button>
+                                </div>
+
+                                <div class="p-4 sm:p-5 flex items-start justify-between gap-4">
+                                    <div>
+                                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-muted font-bold block mb-1">Payment Method</span>
+                                        <div id="reviewPaymentLine" class="font-semibold text-noir"></div>
+                                    </div>
+                                    <button type="button" onclick="goToCheckoutStep(3)" class="text-[0.62rem] uppercase tracking-[0.16em] font-bold text-gold-dark hover:text-noir underline shrink-0">Edit</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <button type="button" onclick="goToCheckoutStep(3)" class="text-xs uppercase tracking-[0.16em] font-semibold text-muted hover:text-noir">
+                                &larr; Back to Payment
+                            </button>
+                            <button type="button" id="placeOrderBtn" onclick="submitOrder()" class="dinee-btn dinee-btn-noir py-4 px-10 text-xs w-full sm:w-auto shadow-md">
+                                <span>Place Verified Order</span>
+                                <i class="fa-solid fa-lock text-[0.62rem]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Floating Editorial Order Summary + Concierge Assistance -->
+                <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+                    <div class="dinee-editorial-summary-card p-6 sm:p-8">
+                        <div class="flex items-center justify-between mb-5 pb-4 border-b border-[#E8E5E0]">
+                            <h3 class="font-editorial text-2xl font-normal tracking-[0.03em] text-noir mb-0">Order Summary</h3>
+                            <a href="/cart" class="text-[0.62rem] uppercase tracking-[0.16em] font-semibold text-muted hover:text-noir underline underline-offset-4 transition-colors">Edit Bag</a>
+                        </div>
+
+                        <!-- Real-Time Inventory Warning Box -->
+                        <div id="checkoutStockNotice" class="hidden mb-4 p-3 bg-amber-50 border border-amber-200 text-amber-900 text-[0.7rem] leading-relaxed"></div>
+
+                        <!-- Compact Editorial Items List -->
+                        <div id="checkoutItemsList" class="divide-y divide-[#E8E5E0] mb-5 max-h-64 overflow-y-auto pr-1"></div>
+
+                        <!-- Promo Voucher -->
+                        <div class="mb-5 pb-5 border-b border-[#E8E5E0]">
+                            <div class="flex items-end gap-2.5">
+                                <input type="text" id="promoCodeInput" placeholder="Promo code (e.g. LUNVA10)" class="dinee-line-input text-xs uppercase flex-1"/>
+                                <button type="button" onclick="applyPromoCode()" class="px-3.5 py-2 border border-noir text-noir hover:bg-noir hover:text-white text-[0.6rem] font-semibold uppercase tracking-[0.18em] transition-colors shrink-0">Apply</button>
+                            </div>
+                            <div id="promoFeedback" class="text-[0.65rem] font-medium mt-1.5 hidden"></div>
+                        </div>
+
+                        <!-- Totals -->
+                        <div class="space-y-2.5 text-xs mb-7">
+                            <div class="flex justify-between text-muted">
+                                <span>Subtotal</span>
+                                <span id="summarySubtotal" class="font-medium text-noir">LKR 0.00</span>
+                            </div>
+                            <div id="summaryDiscountRow" class="flex justify-between text-emerald-700 hidden">
+                                <span>Promotional Discount</span>
+                                <span id="summaryDiscount" class="font-semibold">- LKR 0.00</span>
+                            </div>
+                            <div class="flex justify-between text-muted">
+                                <div>
+                                    <span class="block">Estimated Shipping</span>
+                                    <span id="summaryShippingRule" class="text-[0.6rem] text-muted/80">Standard Courier</span>
+                                </div>
+                                <span id="summaryShipping" class="font-medium text-noir">LKR 350.00</span>
+                            </div>
+                            <div class="flex justify-between items-baseline text-sm font-semibold text-noir pt-4 border-t border-[#E8E5E0]">
+                                <span class="uppercase tracking-[0.14em] text-xs">Estimated Total</span>
+                                <span id="summaryGrandTotal" class="text-base font-semibold text-noir">LKR 0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Primary Black CTA (Synced with Active Step) -->
+                        <button type="button" id="summaryActionBtn" onclick="triggerPrimaryStepAction()" class="dinee-btn dinee-btn-noir w-full py-4">
+                            <span id="summaryActionText">Continue to Shipping</span>
+                            <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Concierge Assistance Block -->
+                    <div class="bg-white border border-[#E8E5E0] p-6 space-y-2 text-xs text-muted">
+                        <h4 class="font-editorial text-lg font-normal text-noir mb-1">Client Concierge</h4>
+                        <p class="leading-relaxed m-0">Questions about Sri Lankan delivery, sizing, or bank transfers?</p>
+                        <p class="leading-relaxed m-0">Tel: <strong class="text-noir font-medium">+94 11 268 5500</strong> or via our <a href="/contact" class="text-noir underline underline-offset-4 hover:text-gold-dark">Contact Salon</a>.</p>
+                        <p class="leading-relaxed text-[0.7rem] m-0">Available 7 days a week, 9:00 AM – 9:00 PM IST.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Black Footer -->
+    <footer class="dinee-footer" data-anim="footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span class="text-white/35 mx-1.5">|</span> <span class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/cart" class="hover:text-white transition-colors">Bag</a>
+                <a href="/track" class="hover:text-white transition-colors">Track Order</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button type="button" onclick="closeMobileMenu()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shop All Collections</a>
+                    <div class="dinee-mobile-nav-group grid grid-cols-2 gap-y-2.5 gap-x-3 py-3 border-b border-[#F0EDE8] text-[0.7rem] font-normal normal-case tracking-normal text-muted">
+                        <a href="/events?category=Dresses" class="hover:text-noir">Dresses</a>
+                        <a href="/events?category=Tops+%26+Blouses" class="hover:text-noir">Tops &amp; Blouses</a>
+                        <a href="/events?category=Trousers+%26+Pants" class="hover:text-noir">Trousers &amp; Pants</a>
+                        <a href="/events?category=Denim+%26+Jeans" class="hover:text-noir">Denim &amp; Jeans</a>
+                        <a href="/events?category=Co-ord+Sets" class="hover:text-noir">Co-ord Sets</a>
+                        <a href="/events?category=Skirts" class="hover:text-noir">Skirts</a>
+                        <a href="/events?category=Shorts" class="hover:text-noir">Shorts</a>
+                        <a href="/events?category=Menswear" class="hover:text-noir">Menswear</a>
+                        <a href="/events?category=Basics" class="hover:text-noir">Basics</a>
+                        <a href="/events?category=Accessories" class="hover:text-noir">Accessories</a>
+                    </div>
+                    <a href="/cart" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shopping Bag</a>
+                    <a href="/track" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Track Order</a>
+                    <a href="/contact" class="block py-2.5 text-noir hover:text-gold-dark">Contact Us</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a th:if="${!isLoggedIn}" href="/user/login" class="dinee-btn dinee-btn-noir w-full text-center">Sign In / Register</a>
+                <a th:if="${isLoggedIn}" href="/user/profile" class="dinee-btn dinee-btn-outline w-full text-center">My Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury PayHere Secure Redirect Overlay -->
+    <div id="payhereRedirectOverlay" class="fixed inset-0 bg-noir/85 backdrop-blur-sm z-[3000] hidden flex items-center justify-center p-6 text-center text-white">
+        <div class="max-w-md space-y-4">
+            <div class="w-14 h-14 rounded-full border border-gold/50 text-gold flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-lock fa-fade"></i>
+            </div>
+            <div class="font-wordmark text-xl tracking-[0.34em]">LUNVA</div>
+            <h2 class="font-editorial text-3xl font-normal text-white">Redirecting to PayHere</h2>
+            <p class="text-xs text-white/75 leading-relaxed">
+                Transferring your server-signed LKR order payload to PayHere's hosted checkout page. Please do not refresh or close this window.
+            </p>
+            <div class="text-[0.64rem] uppercase tracking-[0.22em] text-gold pt-2">
+                <i class="fa-solid fa-spinner fa-spin mr-2"></i>Securing Session...
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Checkout Controller -->
+    <script th:inline="javascript">
+        const PAYHERE_CONFIGURED = /*[[${payhereConfigured}]]*/ false;
+        const PAYHERE_SANDBOX = /*[[${payhereSandbox}]]*/ true;
+        const CARD_GATEWAY_CONFIGURED = /*[[${cardGatewayConfigured}]]*/ false;
+        const COD_ENABLED = /*[[${deliverySettings != null ? deliverySettings.codEnabled : true}]]*/ true;
+        const BANK_ENABLED = /*[[${deliverySettings != null ? deliverySettings.bankTransferEnabled : true}]]*/ true;
+        let uploadedReceiptUrl = '';
+        let uploadedReceiptName = '';
+        const PROVINCE_DISTRICTS = {
+            "Western Province": ["Colombo", "Gampaha", "Kalutara"],
+            "Central Province": ["Kandy", "Matale", "Nuwara Eliya"],
+            "Southern Province": ["Galle", "Matara", "Hambantota"],
+            "North Western Province": ["Kurunegala", "Puttalam"],
+            "Sabaragamuwa Province": ["Ratnapura", "Kegalle"],
+            "Eastern Province": ["Trincomalee", "Batticaloa", "Ampara"],
+            "Northern Province": ["Jaffna", "Kilinochchi", "Mannar", "Vavuniya", "Mullaitivu"],
+            "North Central Province": ["Anuradhapura", "Polonnaruwa"],
+            "Uva Province": ["Badulla", "Monaragala"]
+        };
+
+        const DISTRICT_POSTAL_CODES = {
+            "Colombo": "00700", "Gampaha": "11000", "Kalutara": "12000",
+            "Kandy": "20000", "Matale": "21000", "Nuwara Eliya": "22200",
+            "Galle": "80000", "Matara": "81000", "Hambantota": "82000",
+            "Kurunegala": "60000", "Puttalam": "61300",
+            "Ratnapura": "70000", "Kegalle": "71000",
+            "Trincomalee": "31000", "Batticaloa": "30000", "Ampara": "32000",
+            "Jaffna": "40000", "Kilinochchi": "44000", "Mannar": "41000", "Vavuniya": "43000", "Mullaitivu": "42000",
+            "Anuradhapura": "50000", "Polonnaruwa": "51000",
+            "Badulla": "90000", "Monaragala": "91000"
+        };
+
+        const FALLBACK_IMG = '/images/lunva-image-required.svg';
+        let cart = JSON.parse(localStorage.getItem('dinee_cart') || '[]');
+        let activeStep = 1;
+        let selectedPaymentMethod = 'COD';
+        let selectedDeliverySpeed = 'STANDARD';
+        let discountAmount = 0;
+        let appliedCouponCode = localStorage.getItem('dinee_active_coupon') || '';
+        let baseDeliveryFee = 350;
+        let currentDeliveryFee = 350;
+        let currentEstimatedDate = "1-2 Business Days";
+        let freeThreshold = 15000;
+        let isSubmittingOrder = false;
+
+        // Unique per-checkout idempotency key to prevent duplicate orders/payments
+        let checkoutRequestId = 'REQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+
+        function fmtLkr(val) {
+            return 'LKR ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function showErr(msg) {
+            const box = document.getElementById('checkoutErrorFeedback');
+            if (!box) return;
+            box.innerText = msg;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function clearErr() {
+            document.getElementById('checkoutErrorFeedback')?.classList.add('hidden');
+        }
+
+        function initDistricts() {
+            const prov = document.getElementById('custProvince')?.value || "Western Province";
+            const distSelect = document.getElementById('custDistrict');
+            const districts = PROVINCE_DISTRICTS[prov] || ["Colombo"];
+            if (distSelect) {
+                distSelect.innerHTML = districts.map(d => `<option value="${d}">${d}</option>`).join('');
+            }
+            const postCode = document.getElementById('custPostalCode');
+            if (postCode && (!postCode.value || postCode.value.trim() === '')) {
+                postCode.value = DISTRICT_POSTAL_CODES[districts[0]] || "00700";
+            }
+        }
+
+        function onProvinceChange() {
+            initDistricts();
+            recalculateDelivery();
+        }
+
+        function onDistrictChange() {
+            const dist = document.getElementById('custDistrict')?.value || "Colombo";
+            const postCode = document.getElementById('custPostalCode');
+            if (postCode) postCode.value = DISTRICT_POSTAL_CODES[dist] || "";
+            recalculateDelivery();
+        }
+
+        function selectDeliverySpeed(speed) {
+            selectedDeliverySpeed = speed;
+            const stdCard = document.getElementById('deliveryCardStandard');
+            const expCard = document.getElementById('deliveryCardExpress');
+            if (speed === 'EXPRESS') {
+                expCard.className = 'block cursor-pointer border-[1.5px] border-noir bg-white p-5 transition-all';
+                stdCard.className = 'block cursor-pointer border border-[#E8E5E0] hover:border-noir bg-white p-5 transition-all';
+                currentDeliveryFee = baseDeliveryFee + 450;
+            } else {
+                stdCard.className = 'block cursor-pointer border-[1.5px] border-noir bg-white p-5 transition-all';
+                expCard.className = 'block cursor-pointer border border-[#E8E5E0] hover:border-noir bg-white p-5 transition-all';
+                currentDeliveryFee = baseDeliveryFee;
+            }
+            const subtotal = cart.reduce((acc, i) => acc + (Number(i.price || 0) * (i.quantity || 1)), 0);
+            calculateTotals(subtotal);
+        }
+
+        function validateStep1() {
+            const fn = document.getElementById('custFirstName')?.value.trim();
+            const ln = document.getElementById('custLastName')?.value.trim();
+            const email = document.getElementById('custEmail')?.value.trim();
+            const phone = document.getElementById('custPhone')?.value.trim();
+            const address = document.getElementById('custAddress')?.value.trim();
+            const city = document.getElementById('custCity')?.value.trim();
+
+            if (!fn || !ln || !email || !phone || !address || !city) {
+                showErr("Please complete all required contact and Sri Lankan shipping fields marked with *.");
+                return false;
+            }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                showErr("Please enter a valid email address for order confirmation.");
+                return false;
+            }
+            return true;
+        }
+
+        async function uploadBankReceiptFile(input) {
+            clearErr();
+            const file = input && input.files ? input.files[0] : null;
+            if (!file) return;
+            const spinner = document.getElementById('bankReceiptUploadSpinner');
+            spinner?.classList.remove('hidden');
+            try {
+                const fd = new FormData();
+                fd.append('file', file);
+                const res = await fetch('/api/payments/upload-receipt', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showErr(data.message || 'Could not upload receipt file.');
+                    input.value = '';
+                    return;
+                }
+                uploadedReceiptUrl = data.receiptFileUrl || '';
+                uploadedReceiptName = file.name;
+                document.getElementById('bankReceiptFileName').innerText = file.name + ' — Attached';
+                document.getElementById('bankReceiptPreviewBox')?.classList.remove('hidden');
+            } catch (e) {
+                showErr('Network error uploading receipt slip. Please try again.');
+                input.value = '';
+            } finally {
+                spinner?.classList.add('hidden');
+            }
+        }
+
+        function clearBankReceipt() {
+            uploadedReceiptUrl = '';
+            uploadedReceiptName = '';
+            const inp = document.getElementById('bankReceiptFileInput');
+            if (inp) inp.value = '';
+            document.getElementById('bankReceiptPreviewBox')?.classList.add('hidden');
+        }
+
+        function validateStep3() {
+            if (selectedPaymentMethod === 'BANK_TRANSFER') {
+                const ref = document.getElementById('bankTransferRefInput')?.value.trim() || '';
+                if (!ref && !uploadedReceiptUrl) {
+                    showErr("Please enter your Bank Transfer / CEFT Reference Number or upload your deposit receipt slip.");
+                    return false;
+                }
+            }
+            if (selectedPaymentMethod === 'CARD') {
+                if (PAYHERE_CONFIGURED) {
+                    return true; // PayHere Checkout API redirects securely on Review confirmation
+                }
+                const gwInput = document.getElementById('gatewayTokenInput');
+                if (!gwInput) {
+                    showErr("Online card payment (PayHere) is currently awaiting merchant credentials. Please choose Cash on Delivery or Direct Bank Transfer.");
+                    return false;
+                }
+                if (!gwInput.value.trim()) {
+                    showErr("Please provide your verified payment gateway confirmation reference.");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function advanceFromStep(step) {
+            clearErr();
+            if (step === 1 && !validateStep1()) return;
+            if (step === 3 && !validateStep3()) return;
+            goToCheckoutStep(step + 1);
+        }
+
+        function goToCheckoutStep(targetStep) {
+            clearErr();
+            if (targetStep > 1 && !validateStep1()) return;
+            if (targetStep > 3 && !validateStep3()) return;
+
+            activeStep = targetStep;
+            for (let i = 1; i <= 4; i++) {
+                const panel = document.getElementById(`stepPanel-${i}`);
+                panel?.classList.toggle('hidden', i !== targetStep);
+                if (i === targetStep && panel && window.DineeAnim && typeof window.DineeAnim.revealPanel === 'function') {
+                    window.DineeAnim.revealPanel(panel);
+                }
+                const btn = document.getElementById(`stepBtn-${i}`);
+                if (btn) {
+                    btn.classList.toggle('is-active', i === targetStep);
+                    btn.classList.toggle('is-complete', i < targetStep);
+                    btn.setAttribute('aria-selected', i === targetStep ? 'true' : 'false');
+                    const dot = btn.querySelector('.dinee-checkout-step-dot');
+                    if (dot) dot.innerHTML = i < targetStep ? '<i class="fa-solid fa-check text-[0.55rem]"></i>' : String(i);
+                }
+            }
+
+            if (targetStep === 2) {
+                const dist = document.getElementById('custDistrict')?.value || 'Colombo';
+                const prov = document.getElementById('custProvince')?.value || 'Western Province';
+                const lbl = document.getElementById('step2DestLabel');
+                if (lbl) lbl.innerText = `${dist}, ${prov}`;
+                recalculateDelivery();
+            }
+
+            if (targetStep === 4) {
+                populateReviewPanel();
+            }
+
+            const actionText = document.getElementById('summaryActionText');
+            if (actionText) {
+                if (targetStep === 1) actionText.innerText = 'Continue to Shipping';
+                else if (targetStep === 2) actionText.innerText = 'Continue to Payment';
+                else if (targetStep === 3) actionText.innerText = 'Review Order';
+                else actionText.innerText = 'Place Order';
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function triggerPrimaryStepAction() {
+            if (activeStep < 4) advanceFromStep(activeStep);
+            else submitOrder();
+        }
+
+        function populateReviewPanel() {
+            const fullName = `${document.getElementById('custFirstName')?.value.trim()} ${document.getElementById('custLastName')?.value.trim()}`.trim();
+            const email = document.getElementById('custEmail')?.value.trim();
+            const phone = document.getElementById('custPhone')?.value.trim();
+            const addr = document.getElementById('custAddress')?.value.trim();
+            const apt = document.getElementById('custApartment')?.value.trim();
+            const city = document.getElementById('custCity')?.value.trim();
+            const dist = document.getElementById('custDistrict')?.value.trim();
+            const prov = document.getElementById('custProvince')?.value.trim();
+            const post = document.getElementById('custPostalCode')?.value.trim();
+            const notes = document.getElementById('deliveryNotesInput')?.value.trim();
+
+            document.getElementById('reviewContactLine').innerText = `${fullName} · ${email} · ${phone}`;
+            document.getElementById('reviewAddressLine').innerText = `${addr}${apt ? ', ' + apt : ''}, ${city}, ${dist}, ${prov}${post ? ' ' + post : ''}`;
+            document.getElementById('reviewDeliveryLine').innerText = selectedDeliverySpeed === 'EXPRESS'
+                ? `Priority Express Atelier Dispatch (${fmtLkr(currentDeliveryFee)}) · Next Business Day`
+                : `Standard Insured Islandwide Courier (${currentDeliveryFee === 0 ? 'Complimentary' : fmtLkr(currentDeliveryFee)}) · ${currentEstimatedDate}`;
+            document.getElementById('reviewNotesLine').innerText = notes ? `Note: ${notes}` : 'Standard LUNVA Archival Gift Box + Wax Seal';
+
+            const bankRefVal = document.getElementById('bankTransferRefInput')?.value.trim() || '';
+            const bankDetail = bankRefVal
+                ? ('Ref: ' + bankRefVal + (uploadedReceiptUrl ? ' + Deposit Slip Attached' : ''))
+                : (uploadedReceiptUrl ? ('Deposit Slip: ' + uploadedReceiptName) : 'Pending Reference');
+            const payMap = {
+                'COD': 'Cash on Delivery (Payment Status: PENDING until collected)',
+                'BANK_TRANSFER': 'Direct Bank Transfer (' + bankDetail + ') — PENDING VERIFICATION',
+                'CARD': PAYHERE_CONFIGURED
+                    ? ('PayHere Online Card Checkout (' + (PAYHERE_SANDBOX ? 'Sandbox' : 'Live 3D Secure') + ' Redirect)')
+                    : 'Encrypted Online Payment Gateway'
+            };
+            document.getElementById('reviewPaymentLine').innerText = payMap[selectedPaymentMethod] || selectedPaymentMethod;
+
+            const pBtn = document.getElementById('placeOrderBtn');
+            if (pBtn) {
+                pBtn.innerHTML = (selectedPaymentMethod === 'CARD' && PAYHERE_CONFIGURED)
+                    ? `<span>Proceed to PayHere Checkout</span><i class="fa-solid fa-lock text-[0.62rem]"></i>`
+                    : `<span>Place Verified Order</span><i class="fa-solid fa-lock text-[0.62rem]"></i>`;
+            }
+        }
+
+        function renderCheckoutItemsOnly() {
+            const container = document.getElementById('checkoutItemsList');
+            const totalPieces = cart.reduce((acc, i) => acc + (i.quantity || 1), 0);
+            const countEl = document.getElementById('checkoutBagCount');
+            if (countEl) countEl.innerText = totalPieces;
+
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="py-6 text-center text-muted text-xs">Your shopping bag is empty. <a href="/events" class="text-noir font-semibold underline">Explore Collections</a></div>`;
+                const pBtn = document.getElementById('placeOrderBtn');
+                const sBtn = document.getElementById('summaryActionBtn');
+                if (pBtn) pBtn.disabled = true;
+                if (sBtn) sBtn.disabled = true;
+                baseDeliveryFee = 0;
+                currentDeliveryFee = 0;
+                calculateTotals(0);
+                return false;
+            }
+
+            const pBtn = document.getElementById('placeOrderBtn');
+            const sBtn = document.getElementById('summaryActionBtn');
+            if (pBtn) pBtn.disabled = false;
+            if (sBtn) sBtn.disabled = false;
+
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="flex items-center gap-3.5 py-3">
+                    <img src="${item.image || FALLBACK_IMG}" alt="${item.name}" class="w-14 aspect-[3/4] object-cover object-top border border-[#E8E5E0] bg-ivory shrink-0"/>
+                    <div class="flex-1 min-w-0 text-xs">
+                        <h4 class="font-sans font-medium text-noir truncate m-0">${item.name}</h4>
+                        <div class="text-[0.64rem] text-muted mt-0.5">${item.size || 'M'} &middot; ${item.color || 'Signature'}</div>
+                        <div class="flex items-center justify-between mt-1.5">
+                            <span class="font-semibold text-noir">${fmtLkr(Number(item.price || 0) * (item.quantity || 1))}</span>
+                            <div class="inline-flex items-center border border-[#E8E5E0]">
+                                <button type="button" onclick="changeCheckoutQty(${idx}, -1)" class="w-5 h-5 hover:bg-noir hover:text-white text-[0.62rem] font-semibold flex items-center justify-center transition-colors">&minus;</button>
+                                <span class="text-[0.68rem] font-semibold min-w-[20px] text-center">${item.quantity || 1}</span>
+                                <button type="button" onclick="changeCheckoutQty(${idx}, 1)" class="w-5 h-5 hover:bg-noir hover:text-white text-[0.62rem] font-semibold flex items-center justify-center transition-colors">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            return true;
+        }
+
+        function renderCheckoutItems() {
+            if (!renderCheckoutItemsOnly()) return;
+            recalculateDelivery();
+            validateCheckoutStock();
+        }
+
+        function validateCheckoutStock() {
+            const box = document.getElementById('checkoutStockNotice');
+            if (!box || cart.length === 0) {
+                if (box) box.classList.add('hidden');
+                return;
+            }
+            fetch('/api/cart/validate-and-suggest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart })
+            })
+            .then(r => r.json())
+            .then(data => {
+                // Hydrate authoritative catalog prices, images & variantIds before submission
+                if (Array.isArray(data.hydratedItems) && data.hydratedItems.length > 0) {
+                    let changed = false;
+                    const byKey = new Map(data.hydratedItems.map(h => [`${h.id}|${(h.color || '').toLowerCase()}`, h]));
+                    cart = cart.map(item => {
+                        const match = byKey.get(`${item.id}|${(item.color || '').toLowerCase()}`) || data.hydratedItems.find(h => String(h.id) === String(item.id));
+                        if (!match) return item;
+                        const nextImg = match.image || FALLBACK_IMG;
+                        const nextPrice = Number(match.price != null ? match.price : item.price) || 0;
+                        if (item.image !== nextImg || Number(item.price) !== nextPrice || (match.variantId && item.variantId !== match.variantId)) {
+                            changed = true;
+                            return { ...item, name: match.name || item.name, price: nextPrice, image: nextImg, variantId: match.variantId || item.variantId || null };
+                        }
+                        return item;
+                    });
+                    if (changed) {
+                        localStorage.setItem('dinee_cart', JSON.stringify(cart));
+                        renderCheckoutItemsOnly();
+                        recalculateDelivery();
+                    }
+                }
+                if (data.warnings && data.warnings.length > 0) {
+                    box.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation mr-1"></i>Inventory Check:</strong><br/>` + data.warnings.join('<br/>');
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
+            })
+            .catch(() => {});
+        }
+
+        function changeCheckoutQty(idx, delta) {
+            if (!cart[idx]) return;
+            cart[idx].quantity = (cart[idx].quantity || 1) + delta;
+            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            renderCheckoutItems();
+        }
+
+        function recalculateDelivery() {
+            const subtotal = cart.reduce((acc, i) => acc + (Number(i.price || 0) * (i.quantity || 1)), 0);
+            const prov = document.getElementById('custProvince')?.value || "Western Province";
+            const dist = document.getElementById('custDistrict')?.value || "Colombo";
+
+            fetch(`/api/delivery/calculate?province=${encodeURIComponent(prov)}&district=${encodeURIComponent(dist)}&subtotal=${subtotal}`)
+                .then(res => res.json())
+                .then(data => {
+                    baseDeliveryFee = Number(data.fee || 0);
+                    currentDeliveryFee = selectedDeliverySpeed === 'EXPRESS' ? baseDeliveryFee + 450 : baseDeliveryFee;
+                    currentEstimatedDate = data.estimatedDeliveryDate || '1-2 Business Days';
+                    freeThreshold = Number(data.freeThreshold || 15000);
+
+                    if (data.bankName) document.getElementById('bankNameDisplay').innerText = data.bankName;
+                    if (data.bankAccountName) document.getElementById('bankAccNameDisplay').innerText = data.bankAccountName;
+                    if (data.bankAccountNumber) document.getElementById('bankAccNumberDisplay').innerText = data.bankAccountNumber;
+                    if (data.bankBranch) document.getElementById('bankBranchDisplay').innerText = data.bankBranch;
+
+                    const stdBadge = document.getElementById('standardRateBadge');
+                    const expBadge = document.getElementById('expressRateBadge');
+                    if (stdBadge) stdBadge.innerText = baseDeliveryFee === 0 ? 'COMPLIMENTARY' : fmtLkr(baseDeliveryFee);
+                    if (expBadge) expBadge.innerText = fmtLkr(baseDeliveryFee + 450);
+
+                    const etaEl = document.getElementById('estimatedArrivalNotice');
+                    if (etaEl) etaEl.innerText = `Expected Delivery: ${currentEstimatedDate} (Prompt Xpress / Domex)`;
+
+                    const pct = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+                    const pBar = document.getElementById('deliveryProgressBar');
+                    if (pBar) pBar.style.width = pct + '%';
+                    if (subtotal >= freeThreshold) {
+                        document.getElementById('freeDeliveryText').innerText = "Complimentary Standard Islandwide Courier Unlocked!";
+                        document.getElementById('freeDeliveryRemaining').innerText = "FREE COURIER";
+                    } else {
+                        document.getElementById('freeDeliveryText').innerText = `Add ${fmtLkr(freeThreshold - subtotal)} for complimentary courier`;
+                        document.getElementById('freeDeliveryRemaining').innerText = `${pct}%`;
+                    }
+
+                    calculateTotals(subtotal);
+                })
+                .catch(() => {
+                    const isWestern = prov.toLowerCase().includes('western');
+                    baseDeliveryFee = subtotal >= 15000 ? 0 : (isWestern ? 350 : 550);
+                    currentDeliveryFee = selectedDeliverySpeed === 'EXPRESS' ? baseDeliveryFee + 450 : baseDeliveryFee;
+                    calculateTotals(subtotal);
+                });
+        }
+
+        function calculateTotals(subtotal) {
+            const grandTotal = Math.max(0, subtotal - discountAmount + currentDeliveryFee);
+            document.getElementById('summarySubtotal').innerText = fmtLkr(subtotal);
+            document.getElementById('summaryShipping').innerText = currentDeliveryFee === 0 ? 'Complimentary' : fmtLkr(currentDeliveryFee);
+            document.getElementById('summaryShippingRule').innerText = selectedDeliverySpeed === 'EXPRESS'
+                ? 'Priority Express Courier'
+                : (currentDeliveryFee === 0 ? 'Free Shipping (Over LKR 15,000)' : 'Standard Sri Lankan Courier');
+            document.getElementById('summaryGrandTotal').innerText = fmtLkr(grandTotal);
+
+            const dRow = document.getElementById('summaryDiscountRow');
+            if (discountAmount > 0) {
+                dRow.classList.remove('hidden');
+                document.getElementById('summaryDiscount').innerText = '- ' + fmtLkr(discountAmount);
+            } else {
+                dRow.classList.add('hidden');
+            }
+        }
+
+        function applyPromoCode(silent = false) {
+            const input = document.getElementById('promoCodeInput');
+            const fb = document.getElementById('promoFeedback');
+            const code = input ? input.value.trim() : '';
+            if (!code) return;
+            const subtotal = cart.reduce((acc, i) => acc + (Number(i.price || 0) * (i.quantity || 1)), 0);
+
+            fetch(`/api/coupons/validate?code=${encodeURIComponent(code)}&subtotal=${subtotal}`)
+                .then(res => res.json())
+                .then(data => {
+                    fb.classList.remove('hidden');
+                    if (data.valid) {
+                        fb.className = "text-[0.65rem] font-semibold mt-1.5 text-emerald-700";
+                        fb.innerText = `${data.message} Saved ${fmtLkr(data.discountAmount)}`;
+                        discountAmount = Number(data.discountAmount || 0);
+                        appliedCouponCode = code;
+                        localStorage.setItem('dinee_active_coupon', code);
+                    } else {
+                        fb.className = "text-[0.65rem] font-semibold mt-1.5 text-red-600";
+                        fb.innerText = data.message || "Invalid coupon code.";
+                        discountAmount = 0;
+                        appliedCouponCode = '';
+                        localStorage.removeItem('dinee_active_coupon');
+                    }
+                    calculateTotals(subtotal);
+                })
+                .catch(() => {
+                    if (!silent) {
+                        fb.classList.remove('hidden');
+                        fb.className = "text-[0.65rem] font-semibold mt-1.5 text-red-600";
+                        fb.innerText = "Error verifying promo voucher.";
+                    }
+                });
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            const tabs = { COD: 'tabMethodCod', BANK_TRANSFER: 'tabMethodBank', CARD: 'tabMethodCard' };
+            const checks = { COD: 'iconCheckCod', BANK_TRANSFER: 'iconCheckBank', CARD: 'iconCheckCard' };
+            const panels = { COD: 'panelCod', BANK_TRANSFER: 'panelBankTransfer', CARD: 'panelCard' };
+
+            Object.keys(tabs).forEach(k => {
+                const isActive = k === method;
+                const tEl = document.getElementById(tabs[k]);
+                if (tEl) {
+                    tEl.className = isActive
+                        ? 'p-4 border-[1.5px] border-noir bg-white text-left transition-all shadow-sm'
+                        : 'p-4 border border-[#E8E5E0] hover:border-noir bg-white text-left transition-all';
+                }
+                document.getElementById(checks[k])?.classList.toggle('hidden', !isActive);
+                document.getElementById(panels[k])?.classList.toggle('hidden', !isActive);
+            });
+            clearErr();
+        }
+
+        function submitOrder() {
+            clearErr();
+            if (isSubmittingOrder) return;
+            if (cart.length === 0) {
+                showErr("Your shopping bag is empty.");
+                return;
+            }
+            if (!validateStep1() || !validateStep3()) return;
+
+            const firstName = document.getElementById('custFirstName').value.trim();
+            const lastName = document.getElementById('custLastName').value.trim();
+            const fullName = `${firstName} ${lastName}`.trim();
+            const email = document.getElementById('custEmail').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const street = document.getElementById('custAddress').value.trim();
+            const apt = document.getElementById('custApartment')?.value.trim();
+            const address = apt ? `${street}, ${apt}` : street;
+            const province = document.getElementById('custProvince').value.trim();
+            const district = document.getElementById('custDistrict').value.trim();
+            const city = document.getElementById('custCity').value.trim();
+            const postalCode = document.getElementById('custPostalCode')?.value.trim() || '';
+            const deliveryNotes = document.getElementById('deliveryNotesInput')?.value.trim() || '';
+
+            let effectivePaymentMethod = selectedPaymentMethod;
+            let paymentRef = 'CASH_ON_DELIVERY';
+            if (selectedPaymentMethod === 'BANK_TRANSFER') {
+                paymentRef = document.getElementById('bankTransferRefInput')?.value.trim() || '';
+            } else if (selectedPaymentMethod === 'CARD') {
+                if (PAYHERE_CONFIGURED) {
+                    effectivePaymentMethod = 'PAYHERE_CARD';
+                    paymentRef = '';
+                } else {
+                    paymentRef = document.getElementById('gatewayTokenInput')?.value.trim() || '';
+                }
+            }
+
+            isSubmittingOrder = true;
+            const btn = document.getElementById('placeOrderBtn');
+            const sumBtn = document.getElementById('summaryActionBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Verifying &amp; Placing Order...`; }
+            if (sumBtn) { sumBtn.disabled = true; }
+
+            const purchasedSnapshot = cart.map(i => ({ ...i }));
+            const payload = {
+                clientRequestId: checkoutRequestId,
+                fullName,
+                email,
+                phone,
+                address,
+                province,
+                district,
+                city,
+                postalCode,
+                deliverySpeed: selectedDeliverySpeed,
+                paymentMethod: effectivePaymentMethod,
+                paymentReference: paymentRef,
+                receiptFileUrl: selectedPaymentMethod === 'BANK_TRANSFER' ? uploadedReceiptUrl : '',
+                couponCode: appliedCouponCode,
+                notes: deliveryNotes,
+                items: cart.map(i => ({
+                    id: i.id,
+                    variantId: i.variantId || null,
+                    name: i.name,
+                    price: i.price,
+                    quantity: i.quantity || 1,
+                    size: i.size || 'M',
+                    color: i.color || 'Signature'
+                }))
+            };
+
+            fetch('/api/checkout/place-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                isSubmittingOrder = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = `<span>Place Verified Order</span><i class="fa-solid fa-lock text-[0.62rem]"></i>`; }
+                if (sumBtn) { sumBtn.disabled = false; }
+
+                if (data.success) {
+                    localStorage.removeItem('dinee_cart');
+                    localStorage.removeItem('dinee_active_coupon');
+                    cart = [];
+                    document.getElementById('checkoutBagCount').innerText = '0';
+
+                    // Official PayHere Hosted Checkout Redirect (POST form signed by backend)
+                    if (data.requiresRedirect && data.payhereCheckoutUrl && data.payhereParams) {
+                        document.getElementById('payhereRedirectOverlay')?.classList.remove('hidden');
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = data.payhereCheckoutUrl;
+                        Object.entries(data.payhereParams).forEach(([k, v]) => {
+                            const hidden = document.createElement('input');
+                            hidden.type = 'hidden';
+                            hidden.name = k;
+                            hidden.value = v != null ? String(v) : '';
+                            form.appendChild(hidden);
+                        });
+                        document.body.appendChild(form);
+                        form.submit();
+                        return;
+                    }
+
+                    document.getElementById('checkoutWorkflowSection').classList.add('hidden');
+                    document.getElementById('orderSuccessSection').classList.remove('hidden');
+
+                    const trackingRef = data.orderReference || data.trackingNumber || ('LNV-' + (data.primaryBookingId || 'CONFIRMED'));
+                    document.getElementById('confirmTrackingRef').innerText = trackingRef;
+                    document.getElementById('confirmCustomerName').innerText = fullName;
+                    document.getElementById('confirmDestination').innerText = `${address}, ${city}, ${district} (${province})`;
+                    document.getElementById('confirmEstimatedDate').innerText = selectedDeliverySpeed === 'EXPRESS' ? 'Priority Express (Next Business Day)' : currentEstimatedDate;
+                    document.getElementById('confirmGrandTotal').innerText = fmtLkr(data.grandTotal);
+                    document.getElementById('confirmDeliveryStatus').innerText = data.deliveryStatus || 'Confirmed';
+                    document.getElementById('confirmPaymentMethod').innerText = effectivePaymentMethod === 'COD' ? 'Cash on Delivery' : (effectivePaymentMethod === 'BANK_TRANSFER' ? 'Direct Bank Transfer' : 'Online Card Payment');
+                    document.getElementById('confirmPaymentStatus').innerText = data.paymentStatus || 'PENDING';
+                    document.getElementById('confirmEmailNotice').innerText = `Confirmation details for ${email}: ${data.message || 'Your acquisition has been verified with LUNVA Maison Atelier.'}`;
+                    document.getElementById('trackOrderBtnLink').href = `/track?ref=${encodeURIComponent(trackingRef)}`;
+                    const psLink = document.getElementById('paymentStatusBtnLink');
+                    if (psLink) psLink.href = `/payment/status/${encodeURIComponent(trackingRef)}`;
+                    const printLink = document.getElementById('printInvoiceBtnLink');
+                    if (printLink && data.paymentId) {
+                        printLink.href = `/payment/success/${data.paymentId}`;
+                        printLink.classList.remove('hidden');
+                    }
+
+                    const itemsEl = document.getElementById('confirmItemsList');
+                    if (itemsEl) {
+                        itemsEl.innerHTML = purchasedSnapshot.map(item => `
+                            <div class="flex items-center justify-between gap-3 py-2 border-b border-[#E8E5E0] last:border-b-0">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${item.image || FALLBACK_IMG}" alt="${item.name}" class="w-10 h-12 object-cover object-top border border-[#E8E5E0]"/>
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-noir truncate">${item.name}</div>
+                                        <div class="text-[0.62rem] text-muted">Qty ${item.quantity || 1} &middot; Size ${item.size || 'M'} &middot; ${item.color || 'Signature'}</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono font-semibold text-noir shrink-0">${fmtLkr(Number(item.price || 0) * (item.quantity || 1))}</span>
+                            </div>
+                        `).join('');
+                    }
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    showErr(data.message || "Unable to complete checkout. Please review your details.");
+                }
+            })
+            .catch(() => {
+                isSubmittingOrder = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = `<span>Place Verified Order</span><i class="fa-solid fa-lock text-[0.62rem]"></i>`; }
+                if (sumBtn) { sumBtn.disabled = false; }
+                showErr("Network error communicating with LUNVA checkout. Please retry safely — duplicate orders are automatically prevented.");
+            });
+        }
+
+        function openMobileMenu() {
+            const ov = document.getElementById('mobileDrawerOverlay');
+            const dr = document.getElementById('mobileDrawer');
+            ov?.classList.remove('opacity-0', 'pointer-events-none');
+            dr?.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            const ov = document.getElementById('mobileDrawerOverlay');
+            const dr = document.getElementById('mobileDrawer');
+            ov?.classList.add('opacity-0', 'pointer-events-none');
+            dr?.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('mobileDrawerOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'mobileDrawerOverlay') closeMobileMenu();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDistricts();
+            renderCheckoutItems();
+            if (appliedCouponCode) {
+                const promoInput = document.getElementById('promoCodeInput');
+                if (promoInput) promoInput.value = appliedCouponCode;
+                applyPromoCode(true);
+            }
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Website Banners &amp; Collections — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF', ivory: '#F7F5F1', muted: '#777777', gold: '#B99A75', 'gold-dark': '#967856' },
+            fontFamily: { editorial: ['Cormorant Garamond', 'serif'], wordmark: ['Cinzel', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans min-h-screen flex">
+    <aside th:replace="~{fragments/admin-nav :: sidebar('banners')}"></aside>
+
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('banners')}"></div>
+
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.26em] text-gold-dark font-semibold block">Storefront Merchandising</span>
+                <h1 class="font-editorial text-2xl text-noir font-normal m-0">Website Banners &amp; Editorial Collections</h1>
+            </div>
+            <a href="/" target="_blank" class="lunva-btn lunva-btn-outline text-[0.62rem] py-2 px-4">
+                <i class="fa-solid fa-eye"></i>Preview Live Homepage
+            </a>
+        </header>
+
+        <main class="lunva-admin-main p-6 sm:p-8 space-y-6 flex-1 max-w-6xl w-full">
+            <div th:if="${success}" class="p-4 bg-white border border-noir text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-400 text-red-700 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div th:each="b : ${banners}" class="bg-white border border-[#E8E5E0] shadow-sm grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                    <div class="lg:col-span-4 bg-ivory relative min-h-[220px]">
+                        <img th:src="${b.imageUrl}" th:alt="${b.title}" class="w-full h-full object-cover object-top absolute inset-0"/>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 bg-noir/85 text-white text-[0.56rem] uppercase tracking-[0.2em] font-semibold" th:text="${b.slotKey}">HERO_PRIMARY</span>
+                        <span class="absolute top-3 right-3 px-2 py-0.5 text-[0.56rem] uppercase tracking-wider font-bold"
+                              th:classappend="${b.isActive} ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-muted'"
+                              th:text="${b.isActive ? 'ACTIVE' : 'PAUSED'}">ACTIVE</span>
+                    </div>
+                    <form th:action="@{/admin-banners/save}" method="POST" class="lg:col-span-8 p-6 space-y-4">
+                        <input type="hidden" name="id" th:value="${b.id}"/>
+                        <input type="hidden" name="slotKey" th:value="${b.slotKey}"/>
+                        <input type="hidden" name="displayOrder" th:value="${b.displayOrder}"/>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="dinee-label">Editorial Eyebrow</label>
+                                <input type="text" name="eyebrow" th:value="${b.eyebrow}" class="dinee-input text-xs"/>
+                            </div>
+                            <div>
+                                <label class="dinee-label">Headline Title *</label>
+                                <input type="text" name="title" th:value="${b.title}" required class="dinee-input text-xs"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Subtitle / Story Copy</label>
+                            <textarea name="subtitle" rows="2" class="dinee-input text-xs" th:text="${b.subtitle}"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="dinee-label">Button Label</label>
+                                <input type="text" name="ctaLabel" th:value="${b.ctaLabel}" class="dinee-input text-xs"/>
+                            </div>
+                            <div>
+                                <label class="dinee-label">Target URL</label>
+                                <input type="text" name="ctaUrl" th:value="${b.ctaUrl}" class="dinee-input text-xs"/>
+                            </div>
+                            <div>
+                                <label class="dinee-label">Featured Collection</label>
+                                <select name="collectionCategory" class="dinee-input text-xs bg-white">
+                                    <option value="All" th:selected="${b.collectionCategory == 'All'}">All Collections</option>
+                                    <option th:each="c : ${canonicalCategories}" th:value="${c}" th:text="${c}" th:selected="${b.collectionCategory == c}">Dresses</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Banner Photography URL</label>
+                            <input type="text" name="imageUrl" th:value="${b.imageUrl}" class="dinee-input text-xs font-mono"/>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0EDE8]">
+                            <button type="submit" class="dinee-btn dinee-btn-noir py-2 px-5 text-[0.62rem]">Save Banner Changes</button>
+                            <button type="submit" th:formaction="@{'/admin-banners/' + ${b.id} + '/toggle'}"
+                                    class="dinee-btn dinee-btn-outline py-2 px-4 text-[0.62rem]"
+                                    th:text="${b.isActive ? 'Pause Banner' : 'Activate Banner'}">Toggle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Cashier Point of Sale — LUNVA Retail</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script th:src="@{/js/lunva-dashboard.js}" src="/js/lunva-dashboard.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF',
+              ivory: '#F7F5F1', 'ivory-soft': '#F2EFE9', muted: '#726D66',
+              gold: '#B99A75', 'gold-dark': '#967856', hairline: '#E8E4DC'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+        @media print {
+            body * { visibility: hidden !important; }
+            #printableReceiptArea, #printableReceiptArea * { visibility: visible !important; }
+            #printableReceiptArea {
+                position: fixed !important; left: 0 !important; top: 0 !important;
+                width: 80mm !important; max-width: 100% !important; margin: 0 !important;
+                padding: 8mm !important; background: #FFFFFF !important; color: #171717 !important;
+                box-shadow: none !important; border: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="lunva-pos-body bg-ivory text-noir font-sans min-h-screen flex flex-col">
+
+    <!-- ==================== LUXURY TOP POS COMMAND BAR ==================== -->
+    <header class="lunva-topbar px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+            <a href="/pos" class="flex items-center gap-2.5 group">
+                <span class="font-wordmark text-xl tracking-[0.34em] text-noir font-medium group-hover:text-gold-dark transition-colors">LUNVA</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-noir text-gold text-[0.54rem] uppercase tracking-[0.22em] font-bold border border-gold/40">POS</span>
+            </a>
+
+            <div class="hidden sm:block h-5 w-px bg-[#E8E4DC]"></div>
+
+            <!-- Cashier Identity Pill -->
+            <div class="hidden sm:flex items-center gap-2 bg-ivory border border-[#E8E4DC] rounded-full pl-1.5 pr-3 py-1 text-xs">
+                <span class="w-6 h-6 rounded-full bg-noir text-gold text-[0.62rem] font-bold flex items-center justify-center"
+                      th:text="${staff != null and staff.firstName != null and !staff.firstName.isEmpty() ? #strings.toUpperCase(#strings.substring(staff.firstName, 0, 1)) : 'C'}">C</span>
+                <strong class="text-noir font-semibold text-[0.72rem]" th:text="${staff.fullName}">Cashier</strong>
+                <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#E8E4DC] text-[0.52rem] uppercase tracking-wider text-gold-dark font-bold"
+                      th:text="${isAdmin ? 'ADMIN' : 'CASHIER'}">CASHIER</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Live Shift & Daily Sales Pill -->
+            <button type="button" id="shiftStatusPill" onclick="openShiftModal()"
+                    class="px-3.5 py-1.5 rounded-full text-[0.64rem] uppercase tracking-[0.12em] font-semibold border transition-all flex items-center gap-2 shadow-xs">
+                <span id="shiftDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="shiftPillLabel">Checking Shift...</span>
+            </button>
+
+            <button type="button" onclick="openSalesHistoryModal()"
+                    class="px-3.5 py-1.5 rounded-xl bg-white border border-[#E8E4DC] hover:border-noir text-[0.64rem] uppercase tracking-[0.12em] font-semibold text-noir transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-gold-dark"></i>
+                <span class="hidden sm:inline">Sales &amp; Returns</span>
+            </button>
+
+            <button type="button" onclick="document.getElementById('shortcutsModal').classList.remove('hidden')"
+                    title="Keyboard Shortcuts"
+                    class="w-8 h-8 rounded-xl bg-white border border-[#E8E4DC] hover:border-noir text-muted hover:text-noir flex items-center justify-center transition-colors">
+                <i class="fa-regular fa-keyboard text-xs"></i>
+            </button>
+
+            <a th:if="${isAdmin}" href="/admin-dashboard"
+               class="px-3.5 py-1.5 rounded-xl bg-ivory border border-gold/60 hover:bg-noir hover:text-white text-[0.64rem] uppercase tracking-[0.12em] font-semibold text-noir transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-gauge-high text-gold-dark"></i>Admin
+            </a>
+
+            <a href="/user/logout"
+               class="px-3 py-1.5 rounded-xl text-[0.64rem] uppercase tracking-[0.12em] text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors font-semibold">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i><span class="hidden sm:inline">Sign Out</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Floating Luxury POS Toast -->
+    <div id="posToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-2xl bg-noir text-white text-xs tracking-wide shadow-2xl hidden flex items-center gap-2.5 border border-gold/50">
+        <i id="posToastIcon" class="fa-solid fa-circle-check text-gold"></i>
+        <span id="posToastMsg">Ready</span>
+    </div>
+
+    <!-- ==================== MAIN 2-COLUMN SPLIT POS WORKSPACE ==================== -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
+
+        <!-- LEFT COLUMN: Scanner, MEN/WOMEN Filter, Departments & Visual Clothing Grid -->
+        <section class="lg:col-span-7 xl:col-span-8 p-4 sm:p-5 flex flex-col gap-4">
+
+            <!-- Search, Barcode Scanner & Filter Console -->
+            <div class="lunva-card p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-barcode absolute left-4 top-1/2 -translate-y-1/2 text-gold-dark text-sm"></i>
+                        <input type="text" id="posSearchInput" autocomplete="off"
+                               placeholder="Scan barcode, enter SKU (LNV-0004) or search garment..."
+                               class="w-full pl-11 pr-24 py-2.5 rounded-xl bg-ivory border border-[#E8E4DC] focus:bg-white focus:border-noir outline-none text-xs text-noir transition-colors"/>
+                        <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                            <button type="button" onclick="clearPosSearch()" id="clearSearchBtn"
+                                    class="hidden px-2 py-0.5 rounded-lg bg-white border border-[#E8E4DC] text-[0.58rem] uppercase tracking-wider text-muted hover:text-noir font-semibold">
+                                Clear
+                            </button>
+                            <kbd class="hidden md:inline-block px-1.5 py-0.5 text-[0.55rem] font-mono bg-white border border-[#E8E4DC] rounded text-muted">F2</kbd>
+                        </div>
+                    </div>
+
+                    <!-- MEN / WOMEN / UNISEX Pill Switcher -->
+                    <div class="lunva-pill-tabs shrink-0" id="genderFilterBar">
+                        <button type="button" onclick="setGenderFilter('ALL', this)" class="gender-btn lunva-pill-tab is-active">All</button>
+                        <button type="button" onclick="setGenderFilter('WOMEN', this)" class="gender-btn lunva-pill-tab">Women</button>
+                        <button type="button" onclick="setGenderFilter('MEN', this)" class="gender-btn lunva-pill-tab">Men</button>
+                        <button type="button" onclick="setGenderFilter('UNISEX', this)" class="gender-btn lunva-pill-tab">Unisex</button>
+                    </div>
+                </div>
+
+                <!-- 10-Department Chips + Live Item Counter -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[0.62rem] uppercase tracking-[0.1em]" id="categoryFilterBar">
+                        <button type="button" onclick="setCategoryFilter('ALL', this)"
+                                class="cat-btn px-3.5 py-1.5 rounded-full bg-noir text-white font-semibold shrink-0 transition-colors">All Depts</button>
+                        <button th:each="c : ${categories}" type="button"
+                                th:data-cat="${c.name}"
+                                onclick="setCategoryFilter(this.getAttribute('data-cat'), this)"
+                                class="cat-btn px-3.5 py-1.5 rounded-full bg-ivory border border-[#E8E4DC] text-muted hover:text-noir hover:border-noir shrink-0 transition-colors font-medium"
+                                th:text="${c.name}">Dresses</button>
+                    </div>
+                    <span id="posCatalogCount" class="hidden sm:inline-block text-[0.62rem] text-muted font-mono whitespace-nowrap shrink-0">— items</span>
+                </div>
+            </div>
+
+            <!-- Shift Closed Alert Banner -->
+            <div id="shiftClosedAlert" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-cash-register text-sm"></i>
+                    </span>
+                    <div>
+                        <strong class="block text-noir">Register Shift Not Opened</strong>
+                        <span class="text-amber-900">Open your register shift with an opening cash drawer float to ring in-store sales.</span>
+                    </div>
+                </div>
+                <button type="button" onclick="openShiftModal()" class="lunva-btn lunva-btn-noir text-[0.62rem] py-2 px-4">Open Shift Now</button>
+            </div>
+
+            <!-- Visual Clothing Product Grid -->
+            <div id="posProductGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 pb-6">
+                <!-- Initial Shimmer Skeletons -->
+                <div class="lunva-skeleton aspect-[3/4.4]"></div>
+                <div class="lunva-skeleton aspect-[3/4.4]"></div>
+                <div class="lunva-skeleton aspect-[3/4.4]"></div>
+                <div class="lunva-skeleton aspect-[3/4.4]"></div>
+                <div class="lunva-skeleton aspect-[3/4.4] hidden sm:block"></div>
+                <div class="lunva-skeleton aspect-[3/4.4] hidden sm:block"></div>
+                <div class="lunva-skeleton aspect-[3/4.4] hidden xl:block"></div>
+                <div class="lunva-skeleton aspect-[3/4.4] hidden xl:block"></div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Sticky Luxury Billing & Checkout Panel -->
+        <aside class="lg:col-span-5 xl:col-span-4 bg-white border-t lg:border-t-0 lg:border-l border-[#E8E4DC] flex flex-col lg:sticky lg:top-[58px] lg:h-[calc(100vh-58px)] shadow-sm">
+            <!-- Cart Header + Walk-In Client Inputs -->
+            <div class="p-4 sm:p-5 border-b border-[#EFECE5] space-y-3 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div>
+                            <span class="text-[0.56rem] uppercase tracking-[0.24em] text-gold-dark font-semibold block">Active Billing Terminal</span>
+                            <h2 class="font-editorial text-2xl text-noir font-medium m-0 leading-tight flex items-center gap-2">
+                                Current Bill
+                                <span id="posCartCount" class="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-noir text-gold font-sans text-[0.68rem] font-bold">0</span>
+                            </h2>
+                        </div>
+                    </div>
+                    <button type="button" onclick="clearPosCart()"
+                            class="px-2.5 py-1 rounded-lg text-[0.62rem] uppercase tracking-[0.12em] font-semibold text-muted hover:text-red-700 hover:bg-red-50 transition-colors">
+                        <i class="fa-regular fa-trash-can mr-1"></i>Clear
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-3 top-1/2 -translate-y-1/2 text-muted text-[0.68rem]"></i>
+                        <input type="text" id="posCustomerName" placeholder="Walk-In Client"
+                               class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-ivory border border-[#E8E4DC] focus:bg-white focus:border-noir text-xs outline-none transition-colors"/>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-muted text-[0.65rem]"></i>
+                        <input type="text" id="posCustomerPhone" placeholder="Phone (Optional)"
+                               class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-ivory border border-[#E8E4DC] focus:bg-white focus:border-noir text-xs outline-none transition-colors"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Cart Items -->
+            <div id="posCartItems" class="flex-1 overflow-y-auto lunva-scroll p-3.5 sm:p-4 space-y-2.5 bg-[#FAF8F5]">
+                <div class="h-full min-h-[150px] flex flex-col items-center justify-center text-center text-xs text-muted px-6">
+                    <span class="w-12 h-12 rounded-2xl bg-white border border-[#E8E4DC] flex items-center justify-center mb-3 text-gold-dark shadow-xs">
+                        <i class="fa-solid fa-bag-shopping text-lg"></i>
+                    </span>
+                    <strong class="text-noir font-medium">Ready to Ring Up</strong>
+                    <span class="mt-0.5">Scan a garment barcode (<kbd class="px-1 bg-white border rounded text-[0.6rem]">F2</kbd>) or tap any piece on the left.</span>
+                </div>
+            </div>
+
+            <!-- Pinned Bottom Totals, Discounts & Payment Terminal -->
+            <div class="p-4 sm:p-5 border-t border-[#E8E4DC] bg-white space-y-3 shrink-0 shadow-[0_-8px_24px_-16px_rgba(23,23,23,0.12)]">
+                <!-- Coupon + Discount % -->
+                <div class="grid grid-cols-12 gap-2 items-center">
+                    <div class="col-span-7 flex gap-1.5">
+                        <input type="text" id="posCouponInput" placeholder="Promo Code (LUNVA10)"
+                               class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-ivory border border-[#E8E4DC] focus:bg-white focus:border-noir text-[0.7rem] uppercase outline-none"/>
+                        <button type="button" onclick="applyPosCoupon()"
+                                class="px-3 py-1.5 rounded-xl bg-noir hover:bg-charcoal text-white text-[0.6rem] uppercase tracking-wider font-semibold transition-colors">Apply</button>
+                    </div>
+                    <div class="col-span-5 flex items-center gap-1.5">
+                        <label for="posManualDiscount" class="text-[0.58rem] uppercase tracking-wider text-muted font-semibold whitespace-nowrap">Disc %</label>
+                        <input type="number" id="posManualDiscount" min="0" max="90" step="1" value="0" oninput="recalcPosTotals()"
+                               class="w-full px-2.5 py-1.5 rounded-xl bg-ivory border border-[#E8E4DC] focus:bg-white focus:border-noir text-xs text-right font-mono font-semibold outline-none"/>
+                    </div>
+                </div>
+                <div id="posCouponFeedback" class="text-[0.66rem] hidden"></div>
+
+                <!-- Admin Manager Override (auto-shows for cashiers above limit) -->
+                <div id="discountMgrAuthBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2 text-xs">
+                    <div class="text-[0.62rem] font-bold uppercase tracking-wider text-amber-900">
+                        <i class="fa-solid fa-key mr-1"></i>Admin Override Required (Discount &gt; <span id="maxCashierDiscLbl">10</span>%)
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="email" id="discMgrEmail" placeholder="Admin Email" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs"/>
+                        <input type="password" id="discMgrPass" placeholder="Admin Password" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs"/>
+                    </div>
+                </div>
+
+                <!-- Totals Ledger -->
+                <div class="space-y-1 text-xs pt-2 border-t border-[#EFECE5]">
+                    <div class="flex justify-between text-muted">
+                        <span>Subtotal</span>
+                        <span id="posSubtotal" class="font-mono text-noir font-medium">LKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-700" id="posDiscountRow">
+                        <span>Discount</span>
+                        <span id="posDiscount" class="font-mono font-medium">- LKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-muted" id="posTaxRow" th:if="${settings.taxRatePercent > 0}">
+                        <span>Tax (<span th:text="${settings.taxRatePercent}">0</span>%)</span>
+                        <span id="posTax" class="font-mono">LKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-baseline pt-2 border-t border-noir/15 text-noir">
+                        <span class="uppercase tracking-[0.16em] text-[0.65rem] font-bold">Total Payable</span>
+                        <span id="posGrandTotal" class="font-mono text-xl font-bold tracking-tight">LKR 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div class="grid grid-cols-2 gap-2 text-[0.64rem] uppercase tracking-[0.12em]">
+                    <button type="button" id="payTabCash" onclick="setPosPaymentMethod('CASH')"
+                            class="py-2.5 rounded-xl border border-noir bg-noir text-white font-semibold flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-money-bill-wave text-gold"></i> Cash
+                    </button>
+                    <button type="button" id="payTabCard" onclick="setPosPaymentMethod(POS_TERMINAL_ENABLED ? 'TERMINAL' : 'CARD')"
+                            class="py-2.5 rounded-xl border border-[#E8E4DC] bg-white text-muted hover:text-noir hover:border-noir font-semibold flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-credit-card"></i> Card Terminal (EDC)
+                    </button>
+                </div>
+
+                <!-- Cash Tender + Quick Notes + Live Change -->
+                <div id="posCashSection" class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <label for="posCashTendered" class="text-[0.6rem] uppercase tracking-[0.12em] text-muted font-semibold whitespace-nowrap">Tendered (LKR)</label>
+                        <input type="number" id="posCashTendered" step="50" min="0" oninput="updateChangeDisplay()" placeholder="0.00"
+                               class="flex-1 px-3 py-2 rounded-xl bg-ivory border border-[#E8E4DC] focus:bg-white focus:border-noir outline-none text-right font-mono text-sm font-bold text-noir"/>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 text-[0.62rem]">
+                        <button type="button" onclick="tenderExact()" title="Exact Cash (F4)"
+                                class="py-1.5 rounded-lg bg-noir/5 border border-noir/20 hover:bg-noir hover:text-white font-bold transition-colors">Exact</button>
+                        <button type="button" onclick="tenderAmount(5000)" class="py-1.5 rounded-lg bg-ivory border border-[#E8E4DC] hover:border-noir font-mono font-semibold transition-colors">5k</button>
+                        <button type="button" onclick="tenderAmount(10000)" class="py-1.5 rounded-lg bg-ivory border border-[#E8E4DC] hover:border-noir font-mono font-semibold transition-colors">10k</button>
+                        <button type="button" onclick="tenderAmount(20000)" class="py-1.5 rounded-lg bg-ivory border border-[#E8E4DC] hover:border-noir font-mono font-semibold transition-colors">20k</button>
+                        <button type="button" onclick="tenderAmount(50000)" class="py-1.5 rounded-lg bg-ivory border border-[#E8E4DC] hover:border-noir font-mono font-semibold transition-colors">50k</button>
+                    </div>
+                    <div class="flex justify-between items-center px-3.5 py-2 rounded-xl bg-ivory border border-[#E8E4DC] text-xs">
+                        <span class="uppercase tracking-[0.14em] text-[0.6rem] text-muted font-semibold">Change Due</span>
+                        <strong id="posChangeDue" class="font-mono text-sm text-emerald-700">LKR 0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Externally Verified Physical Card Terminal (EDC) Section -->
+                <div id="posCardSection" class="hidden space-y-2.5 text-xs">
+                    <div th:if="${posCardTerminalEnabled}" class="p-3 rounded-xl bg-ivory border border-[#E8E4DC] space-y-2.5">
+                        <div class="flex items-center justify-between text-[0.6rem] uppercase tracking-[0.14em] font-bold text-noir">
+                            <span><i class="fa-solid fa-terminal text-gold-dark mr-1"></i>External Card Terminal (EDC)</span>
+                            <span class="text-emerald-700">No Raw PAN/CVV</span>
+                        </div>
+                        <div>
+                            <label for="posTerminalRef" class="text-[0.58rem] uppercase tracking-[0.14em] text-muted font-semibold block mb-1">Terminal Approval / RRN Reference *</label>
+                            <input type="text" id="posTerminalRef" autocomplete="off" placeholder="e.g. EDC-482910 or AUTH-99312"
+                                   class="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E4DC] focus:border-noir outline-none font-mono text-xs uppercase"/>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="posCardNetwork" class="text-[0.56rem] uppercase tracking-[0.14em] text-muted font-semibold block mb-1">Network (Optional)</label>
+                                <select id="posCardNetwork" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#E8E4DC] text-xs">
+                                    <option value="VISA">Visa</option>
+                                    <option value="MASTERCARD">Mastercard</option>
+                                    <option value="AMEX">Amex</option>
+                                    <option value="LANKAQR">LankaQR</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="posCardLast4" class="text-[0.56rem] uppercase tracking-[0.14em] text-muted font-semibold block mb-1">Last 4 Digits (Opt.)</label>
+                                <input type="text" id="posCardLast4" maxlength="4" inputmode="numeric" placeholder="4242"
+                                       class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#E8E4DC] font-mono text-xs"/>
+                            </div>
+                        </div>
+                        <p class="text-[0.64rem] text-muted m-0 leading-relaxed">
+                            Swipe/tap on the physical bank EDC machine first and enter its printed approval code. <strong>Never enter full card numbers or CVV.</strong>
+                        </p>
+                    </div>
+                    <div th:if="${!posCardTerminalEnabled and !cardGatewayConfigured}" class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[0.7rem] leading-relaxed">
+                        <strong class="block mb-0.5"><i class="fa-solid fa-shield-halved mr-1"></i>Card Terminal Disabled</strong>
+                        External Card Terminal acceptance is currently disabled by Admin Settings. Complete this sale using <strong>Cash</strong>.
+                    </div>
+                    <div th:if="${!posCardTerminalEnabled and cardGatewayConfigured}" class="space-y-1.5">
+                        <label class="text-[0.6rem] uppercase tracking-[0.14em] text-muted font-semibold block">Verified Terminal Authorization Token *</label>
+                        <input type="text" id="posTerminalToken" placeholder="txn_id:hmac_signature" class="w-full px-3 py-2 rounded-xl bg-ivory border border-[#E8E4DC] font-mono text-xs"/>
+                    </div>
+                </div>
+
+                <!-- Checkout Error Banner -->
+                <div id="posCheckoutError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-medium"></div>
+
+                <!-- Complete Sale Primary CTA -->
+                <button type="button" id="completeSaleBtn" onclick="submitPosSale()"
+                        class="lunva-btn lunva-btn-noir w-full py-3.5 text-xs font-semibold tracking-[0.16em] justify-between px-5">
+                    <span><i class="fa-solid fa-check-double text-gold mr-2"></i>Complete Sale &amp; Issue Receipt</span>
+                    <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[0.55rem] font-mono bg-white/15 text-white/90 rounded">F8</kbd>
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== QUICK VARIANT / SIZE PICKER MODAL ==================== -->
+    <div id="posVariantModal" class="fixed inset-0 bg-noir/50 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div class="lunva-modal-card bg-white p-6 max-w-md w-full space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-[#EFECE5] pb-3.5">
+                <div class="flex items-center gap-3.5">
+                    <img id="vmImg" src="" alt="" class="w-14 h-[72px] rounded-xl object-cover object-top border border-[#E8E4DC] bg-ivory shrink-0"/>
+                    <div>
+                        <span id="vmSku" class="font-mono text-[0.6rem] text-gold-dark font-semibold block">LNV-0001</span>
+                        <h3 id="vmName" class="font-editorial text-xl text-noir font-medium m-0 leading-snug">Product</h3>
+                        <div id="vmPrice" class="text-sm font-bold font-mono text-noir mt-1">LKR 0.00</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeVariantModal()" class="w-8 h-8 rounded-lg hover:bg-ivory text-muted hover:text-noir flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="vmColorWrap" class="space-y-2">
+                <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold block">Select Colour</span>
+                <div id="vmColors" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="space-y-2">
+                <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold block">Select Size</span>
+                <div id="vmSizes" class="flex flex-wrap gap-2"></div>
+            </div>
+            <button type="button" onclick="confirmVariantAdd()" class="lunva-btn lunva-btn-noir w-full py-3 text-xs">
+                <i class="fa-solid fa-plus text-gold"></i>Add to Billing Cart <span class="text-white/50 text-[0.58rem] ml-1">(Enter)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== PAYMENT CONFIRMATION & PRINTABLE RECEIPT MODAL ==================== -->
+    <div id="receiptModal" class="fixed inset-0 bg-noir/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="lunva-modal-card bg-white max-w-md w-full overflow-hidden my-auto">
+            <!-- Animated Payment Confirmation Header (Not Printed) -->
+            <div class="px-6 pt-5 pb-4 bg-emerald-50/75 border-b border-emerald-200/80 text-center no-print">
+                <div class="pos-payment-check-ring mx-auto mb-2.5">
+                    <i class="fa-solid fa-check text-emerald-600 text-2xl"></i>
+                </div>
+                <div class="text-[0.58rem] uppercase tracking-[0.24em] text-emerald-800 font-bold">Payment Verified &amp; Stock Synced</div>
+                <div class="font-editorial text-2xl text-noir font-medium mt-0.5">Transaction Completed</div>
+            </div>
+
+            <!-- Printable 80mm Receipt Area -->
+            <div id="printableReceiptArea" class="p-6 text-xs text-noir space-y-4">
+                <div class="text-center border-b border-[#171717] pb-4">
+                    <div class="font-wordmark text-2xl tracking-[0.34em] font-medium">LUNVA</div>
+                    <div id="rcpStoreName" class="text-[0.62rem] uppercase tracking-[0.2em] text-gold-dark font-semibold mt-1">LUNVA Flagship Atelier</div>
+                    <div id="rcpStoreAddr" class="text-[0.66rem] text-muted mt-0.5">Colombo 07, Sri Lanka</div>
+                    <div id="rcpStorePhone" class="text-[0.66rem] text-muted">+94 11 268 5500</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-y-1 text-[0.68rem] border-b border-dashed border-[#D4CFC7] pb-3">
+                    <span class="text-muted">Receipt No:</span><strong id="rcpNumber" class="text-right font-mono">POS-XXXX</strong>
+                    <span class="text-muted">Transaction Ref:</span><span id="rcpTxnId" class="text-right font-mono text-[0.62rem]">POSTXN</span>
+                    <span class="text-muted">Date &amp; Time:</span><span id="rcpDate" class="text-right"></span>
+                    <span class="text-muted">Cashier:</span><span id="rcpCashier" class="text-right"></span>
+                    <span class="text-muted">Client:</span><span id="rcpClient" class="text-right"></span>
+                </div>
+
+                <div id="rcpItemsList" class="space-y-2 border-b border-dashed border-[#D4CFC7] pb-3"></div>
+
+                <div class="space-y-1 text-[0.72rem]">
+                    <div class="flex justify-between"><span class="text-muted">Subtotal</span><span id="rcpSub" class="font-mono"></span></div>
+                    <div class="flex justify-between text-emerald-700" id="rcpDiscRow"><span>Discount</span><span id="rcpDisc" class="font-mono"></span></div>
+                    <div class="flex justify-between" id="rcpTaxRow"><span class="text-muted">Tax</span><span id="rcpTax" class="font-mono"></span></div>
+                    <div class="flex justify-between font-bold text-sm pt-2 border-t border-[#171717]"><span>TOTAL PAID</span><span id="rcpTotal" class="font-mono"></span></div>
+                    <div class="flex justify-between text-[0.68rem] pt-1"><span class="text-muted">Payment Method</span><strong id="rcpMethod"></strong></div>
+                    <div class="flex justify-between text-[0.68rem] hidden" id="rcpTermRefRow"><span class="text-muted">Terminal Approval Ref</span><strong id="rcpTermRef" class="font-mono text-noir"></strong></div>
+                    <div class="flex justify-between text-[0.68rem]" id="rcpCashRow"><span class="text-muted">Cash Tendered</span><span id="rcpTendered" class="font-mono"></span></div>
+                    <div class="flex justify-between text-[0.68rem]" id="rcpChangeRow"><span class="text-muted">Change Returned</span><strong id="rcpChange" class="font-mono text-emerald-700"></strong></div>
+                </div>
+
+                <div id="rcpFooter" class="pt-3 border-t border-[#EFECE5] text-center text-[0.64rem] text-muted leading-relaxed"></div>
+            </div>
+
+            <div class="p-4 bg-ivory border-t border-[#EFECE5] flex flex-wrap gap-2 no-print">
+                <button type="button" onclick="window.print()" class="lunva-btn lunva-btn-noir flex-1 py-2.5 text-[0.64rem]">
+                    <i class="fa-solid fa-print text-gold"></i>Print Receipt
+                </button>
+                <button type="button" onclick="downloadReceiptHtml()" class="lunva-btn lunva-btn-outline flex-1 py-2.5 text-[0.64rem]">
+                    <i class="fa-solid fa-download"></i>Download
+                </button>
+                <button type="button" onclick="closeReceiptModal()" class="px-4 py-2.5 rounded-xl text-[0.64rem] uppercase tracking-wider font-semibold text-muted hover:text-noir hover:bg-white">New Sale</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SHIFT MANAGEMENT & DAILY SUMMARY MODAL ==================== -->
+    <div id="shiftModal" class="fixed inset-0 bg-noir/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="lunva-modal-card bg-white p-6 max-w-lg w-full space-y-5">
+            <div class="flex items-center justify-between border-b border-[#EFECE5] pb-3.5">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold-dark font-semibold block">Cashier Shift &amp; Daily Summary</span>
+                    <h3 id="shiftModalHeading" class="font-editorial text-2xl text-noir font-medium m-0">Manage Register Shift</h3>
+                </div>
+                <button type="button" onclick="closeShiftModal()" class="w-8 h-8 rounded-lg hover:bg-ivory text-muted hover:text-noir flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="openShiftPane" class="space-y-4 hidden">
+                <div>
+                    <label class="dinee-label">Register Terminal Name</label>
+                    <input type="text" id="openRegisterName" value="LUNVA Main POS Terminal 01" class="dinee-input text-xs rounded-xl"/>
+                </div>
+                <div>
+                    <label class="dinee-label">Opening Cash Drawer Float (LKR) *</label>
+                    <input type="number" id="openCashFloat" value="25000" min="0" step="100" class="dinee-input text-sm font-mono font-bold rounded-xl"/>
+                </div>
+                <div>
+                    <label class="dinee-label">Opening Notes (Optional)</label>
+                    <input type="text" id="openShiftNotes" placeholder="Morning shift handover float verified" class="dinee-input text-xs rounded-xl"/>
+                </div>
+                <button type="button" onclick="submitOpenShift()" class="lunva-btn lunva-btn-noir w-full py-3 text-xs">Open Cashier Shift</button>
+            </div>
+
+            <div id="closeShiftPane" class="space-y-4 hidden">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-ivory border border-[#E8E4DC]">
+                        <span class="text-[0.56rem] uppercase tracking-wider text-muted block">Opening Float</span>
+                        <strong id="shOpening" class="font-mono text-noir mt-0.5 block">LKR 0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-[#E8E4DC]">
+                        <span class="text-[0.56rem] uppercase tracking-wider text-muted block">Gross Sales</span>
+                        <strong id="shSales" class="font-mono text-noir mt-0.5 block">LKR 0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-[#E8E4DC]">
+                        <span class="text-[0.56rem] uppercase tracking-wider text-muted block">Transactions</span>
+                        <strong id="shTxns" class="font-mono text-noir mt-0.5 block">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-[#E8E4DC]">
+                        <span class="text-[0.56rem] uppercase tracking-wider text-muted block">Cash Sales</span>
+                        <strong id="shCashSales" class="font-mono text-emerald-700 mt-0.5 block">LKR 0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-[#E8E4DC]">
+                        <span class="text-[0.56rem] uppercase tracking-wider text-muted block">Card Terminal Sales</span>
+                        <strong id="shCardSales" class="font-mono text-noir mt-0.5 block">LKR 0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-[#E8E4DC]">
+                        <span class="text-[0.56rem] uppercase tracking-wider text-muted block">Refunds</span>
+                        <strong id="shRefunds" class="font-mono text-red-700 mt-0.5 block">LKR 0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-noir text-white col-span-2 sm:col-span-3 flex items-center justify-between">
+                        <span class="text-[0.6rem] uppercase tracking-wider text-white/75">Expected Cash in Drawer</span>
+                        <strong id="shExpectedCash" class="font-mono text-base text-gold">LKR 0</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Actual Counted Closing Cash in Drawer (LKR)</label>
+                    <input type="number" id="closeCountedCash" min="0" step="50" class="dinee-input text-sm font-mono font-bold rounded-xl"/>
+                </div>
+                <div>
+                    <label class="dinee-label">Closing Reconciliation Note</label>
+                    <input type="text" id="closeShiftNotes" placeholder="End-of-day cash count verified" class="dinee-input text-xs rounded-xl"/>
+                </div>
+                <button type="button" onclick="submitCloseShift()" class="lunva-btn lunva-btn-noir w-full py-3 text-xs">Close Shift &amp; Finalize Summary</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SHIFT SALES HISTORY & RETURNS MODAL ==================== -->
+    <div id="salesHistoryModal" class="fixed inset-0 bg-noir/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="lunva-modal-card bg-white max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="p-5 border-b border-[#EFECE5] flex items-center justify-between">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold-dark font-semibold block">Shift Transaction Ledger</span>
+                    <h3 class="font-editorial text-2xl text-noir font-medium m-0">Completed Sales &amp; Authorized Returns</h3>
+                </div>
+                <button type="button" onclick="closeSalesHistoryModal()" class="w-8 h-8 rounded-lg hover:bg-ivory text-muted hover:text-noir flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="salesHistoryBody" class="p-5 overflow-y-auto lunva-scroll flex-1 space-y-3 bg-[#FAF8F5]"></div>
+        </div>
+    </div>
+
+    <!-- ==================== AUTHORIZED RETURN / REFUND MODAL ==================== -->
+    <div id="refundAuthModal" class="fixed inset-0 bg-noir/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="lunva-modal-card bg-white p-6 max-w-md w-full space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFECE5] pb-3">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-red-700 font-semibold block">Authorized Return &amp; Stock Restoration</span>
+                    <h3 class="font-editorial text-xl text-noir font-medium m-0">Refund Receipt <span id="refReceiptLabel" class="font-mono"></span></h3>
+                </div>
+                <button type="button" onclick="closeRefundModal()" class="w-8 h-8 rounded-lg hover:bg-ivory text-muted hover:text-noir flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="hidden" id="refReceiptNumber"/>
+            <div>
+                <label class="dinee-label">Return / Refund Reason *</label>
+                <input type="text" id="refReason" placeholder="e.g. Size exchange or customer return within 14 days" class="dinee-input text-xs rounded-xl"/>
+            </div>
+            <div id="refManagerFields" class="space-y-2.5 p-3.5 rounded-xl bg-ivory border border-[#E8E4DC]">
+                <div class="text-[0.62rem] uppercase tracking-wider font-semibold text-noir">
+                    <i class="fa-solid fa-user-shield mr-1 text-gold-dark"></i>Admin Manager Authorization Required
+                </div>
+                <input type="email" id="refMgrEmail" placeholder="Admin Email (e.g. admin@lunva.lk)" class="dinee-input text-xs bg-white rounded-xl"/>
+                <input type="password" id="refMgrPassword" placeholder="Admin Password" class="dinee-input text-xs bg-white rounded-xl"/>
+            </div>
+            <div id="refError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs"></div>
+            <div class="flex gap-2">
+                <button type="button" onclick="submitAuthorizedRefund()" class="lunva-btn lunva-btn-noir flex-1 py-2.5 text-xs">Confirm Refund &amp; Restore Stock</button>
+                <button type="button" onclick="closeRefundModal()" class="lunva-btn lunva-btn-outline px-4 py-2.5 text-xs">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== KEYBOARD SHORTCUTS GUIDE MODAL ==================== -->
+    <div id="shortcutsModal" class="fixed inset-0 bg-noir/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="lunva-modal-card bg-white p-6 max-w-sm w-full space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFECE5] pb-3">
+                <h3 class="font-editorial text-2xl text-noir font-medium m-0">POS Fast Keys</h3>
+                <button type="button" onclick="document.getElementById('shortcutsModal').classList.add('hidden')" class="w-8 h-8 rounded-lg hover:bg-ivory text-muted hover:text-noir flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between py-1.5 border-b border-[#F1EEE8]"><span class="text-muted">Focus Barcode / Product Search</span><kbd class="px-2 py-0.5 bg-ivory border rounded font-mono font-bold">F2</kbd></div>
+                <div class="flex items-center justify-between py-1.5 border-b border-[#F1EEE8]"><span class="text-muted">Fill Exact Cash Amount</span><kbd class="px-2 py-0.5 bg-ivory border rounded font-mono font-bold">F4</kbd></div>
+                <div class="flex items-center justify-between py-1.5 border-b border-[#F1EEE8]"><span class="text-muted">Complete Sale &amp; Issue Receipt</span><kbd class="px-2 py-0.5 bg-ivory border rounded font-mono font-bold">F8 / Ctrl+Enter</kbd></div>
+                <div class="flex items-center justify-between py-1.5 border-b border-[#F1EEE8]"><span class="text-muted">Quick-Add Variant in Picker</span><kbd class="px-2 py-0.5 bg-ivory border rounded font-mono font-bold">Enter</kbd></div>
+                <div class="flex items-center justify-between py-1.5"><span class="text-muted">Close Any Open Modal</span><kbd class="px-2 py-0.5 bg-ivory border rounded font-mono font-bold">Esc</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const IS_ADMIN = /*[[${isAdmin}]]*/ false;
+        const CARD_CONFIGURED = /*[[${cardGatewayConfigured}]]*/ false;
+        const POS_TERMINAL_ENABLED = /*[[${posCardTerminalEnabled}]]*/ true;
+        let MAX_CASHIER_DISCOUNT = /*[[${settings.cashierMaxDiscountPercent}]]*/ 10.0;
+        let TAX_RATE = /*[[${settings.taxRatePercent}]]*/ 0.0;
+
+        let posProducts = [];
+        let posCart = [];
+        let activeShift = null;
+        let activeGender = 'ALL';
+        let activeCategory = 'ALL';
+        let activePaymentMethod = 'CASH';
+        let appliedCoupon = null;
+        let currentReceiptData = null;
+        let shiftTransactionsCache = [];
+        let modalProduct = null;
+        let modalSelectedVariant = null;
+        let modalSelectedSize = 'M';
+        let lastPoppedIndex = -1;
+        let currentClientRequestId = 'POSREQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+
+        function fmtLkr(val) {
+            return 'LKR ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('posToast');
+            document.getElementById('posToastMsg').innerText = msg;
+            document.getElementById('posToastIcon').className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-gold';
+            t.classList.remove('hidden');
+            clearTimeout(window._posToastTimer);
+            window._posToastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        function flashProductCard(productId) {
+            const card = document.querySelector(`.pos-product-card[data-product-id="${productId}"]`);
+            if (!card) return;
+            card.classList.remove('pos-added-flash');
+            void card.offsetWidth;
+            card.classList.add('pos-added-flash');
+            setTimeout(() => card.classList.remove('pos-added-flash'), 220);
+        }
+
+        async function refreshShiftState() {
+            try {
+                const res = await fetch('/api/pos/shift/active');
+                if (!res.ok) return;
+                const data = await res.json();
+                activeShift = data.activeShift || null;
+                MAX_CASHIER_DISCOUNT = Number(data.cashierMaxDiscountPercent || 10);
+                TAX_RATE = Number(data.taxRatePercent || 0);
+                document.getElementById('maxCashierDiscLbl').innerText = MAX_CASHIER_DISCOUNT;
+
+                const pill = document.getElementById('shiftStatusPill');
+                const dot = document.getElementById('shiftDot');
+                const lbl = document.getElementById('shiftPillLabel');
+                const banner = document.getElementById('shiftClosedAlert');
+
+                if (activeShift) {
+                    pill.className = 'px-3.5 py-1.5 rounded-full text-[0.64rem] uppercase tracking-[0.12em] font-semibold border border-emerald-300 bg-emerald-50 text-emerald-900 flex items-center gap-2 transition-all';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    lbl.innerText = `Shift #${activeShift.id} • ${fmtLkr(activeShift.totalSalesAmount)} (${activeShift.transactionCount || 0})`;
+                    banner.classList.add('hidden');
+                } else {
+                    pill.className = 'px-3.5 py-1.5 rounded-full text-[0.64rem] uppercase tracking-[0.12em] font-semibold border border-amber-400 bg-amber-50 text-amber-950 flex items-center gap-2 transition-all';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                    lbl.innerText = 'Shift Closed — Open Register';
+                    banner.classList.remove('hidden');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        let searchTimer = null;
+        async function fetchPosProducts(isScannerEnter = false) {
+            const q = document.getElementById('posSearchInput').value.trim();
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+            try {
+                const url = `/api/pos/products?q=${encodeURIComponent(q)}&gender=${encodeURIComponent(activeGender)}&category=${encodeURIComponent(activeCategory)}`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                posProducts = await res.json();
+                renderPosProducts();
+
+                if (isScannerEnter && posProducts.length > 0) {
+                    const exact = posProducts.find(p => p.exactBarcodeMatch) || (posProducts.length === 1 ? posProducts[0] : null);
+                    if (exact) {
+                        if (exact.availableStock <= 0) {
+                            showToast(`'${exact.name}' is currently out of stock.`, true);
+                        } else {
+                            quickAddProduct(exact);
+                            document.getElementById('posSearchInput').value = '';
+                            document.getElementById('clearSearchBtn').classList.add('hidden');
+                            fetchPosProducts(false);
+                        }
+                    } else {
+                        showToast(`No exact SKU/barcode match for '${q}'.`, true);
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function renderPosProducts() {
+            const grid = document.getElementById('posProductGrid');
+            const cntEl = document.getElementById('posCatalogCount');
+            if (cntEl) cntEl.textContent = `${posProducts.length} ${posProducts.length === 1 ? 'item' : 'items'}`;
+
+            if (!posProducts.length) {
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-xs text-muted lunva-card">
+                    <i class="fa-solid fa-magnifying-glass text-xl text-muted/35 mb-2 block"></i>
+                    No matching published garments found.
+                </div>`;
+                return;
+            }
+            grid.innerHTML = posProducts.map(p => {
+                const out = p.availableStock <= 0;
+                const low = p.isLowStock;
+                const swatches = (p.variants || []).slice(0, 4).map(v =>
+                    `<span class="w-2.5 h-2.5 rounded-full border border-[#CFCAC2] inline-block" style="background:${esc(v.colorHex || '#171717')}" title="${esc(v.colorName)}"></span>`
+                ).join('');
+                return `
+                    <article data-product-id="${p.id}" class="pos-product-card flex flex-col justify-between ${out ? 'is-soldout opacity-55' : ''}">
+                        <div class="relative aspect-[3/4] bg-ivory overflow-hidden ${out ? 'cursor-not-allowed' : 'cursor-pointer'}" onclick="${out ? '' : `handleProductCardClick(${p.id})`}">
+                            <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"
+                                 onerror="this.src='/images/lunva-image-required.svg';"
+                                 class="w-full h-full object-cover object-top transition-transform duration-300 hover:scale-[1.03]"/>
+                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/95 text-noir text-[0.54rem] font-mono font-bold border border-[#E8E4DC] shadow-xs">${esc(p.sku)}</span>
+                            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[0.52rem] uppercase font-bold shadow-xs ${out ? 'bg-red-700 text-white' : (low ? 'bg-amber-500 text-white' : 'bg-noir/85 text-white')}">
+                                ${out ? 'SOLD OUT' : (p.availableStock + ' LEFT')}
+                            </span>
+                            <span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full bg-noir/75 backdrop-blur-xs text-white text-[0.5rem] uppercase tracking-wider font-semibold">${esc(p.gender)}</span>
+                        </div>
+                        <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
+                            <div>
+                                <div class="text-[0.56rem] uppercase tracking-[0.14em] text-gold-dark font-semibold">${esc(p.category)}</div>
+                                <h4 class="text-xs font-semibold text-noir line-clamp-1 m-0 mt-0.5" title="${esc(p.name)}">${esc(p.name)}</h4>
+                                <div class="flex items-center justify-between mt-1.5">
+                                    <span class="text-xs font-bold font-mono text-noir">${fmtLkr(p.price)}</span>
+                                    <span class="flex items-center gap-1">${swatches}</span>
+                                </div>
+                            </div>
+                            <button type="button" ${out ? 'disabled' : ''} onclick="handleProductCardClick(${p.id})"
+                                    class="w-full py-2 rounded-xl text-[0.6rem] uppercase tracking-[0.14em] font-semibold transition-colors ${out ? 'bg-ivory text-muted cursor-not-allowed' : 'bg-noir text-white hover:bg-gold-dark active:scale-[0.98]'}">
+                                ${out ? 'Out of Stock' : '+ Add to Bill'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function handleProductCardClick(productId) {
+            const p = posProducts.find(x => x.id === productId);
+            if (!p || p.availableStock <= 0) return;
+            const hasMultipleChoices = (p.variants && p.variants.length > 1) || (p.sizes && p.sizes.length > 1);
+            if (!hasMultipleChoices) {
+                quickAddProduct(p);
+                return;
+            }
+            openVariantModal(p);
+        }
+
+        function openVariantModal(p) {
+            modalProduct = p;
+            modalSelectedVariant = (p.variants && p.variants.length) ? (p.variants.find(v => v.isDefault) || p.variants[0]) : null;
+            modalSelectedSize = (p.sizes && p.sizes.length) ? p.sizes[0] : 'M';
+
+            document.getElementById('vmImg').src = modalSelectedVariant ? modalSelectedVariant.imageUrl : p.image;
+            document.getElementById('vmSku').innerText = `${p.sku} • Barcode: ${p.barcode || '—'}`;
+            document.getElementById('vmName').innerText = p.name;
+            document.getElementById('vmPrice').innerText = fmtLkr(modalSelectedVariant ? modalSelectedVariant.price : p.price);
+
+            const cWrap = document.getElementById('vmColorWrap');
+            const cDiv = document.getElementById('vmColors');
+            if (p.variants && p.variants.length) {
+                cWrap.classList.remove('hidden');
+                cDiv.innerHTML = p.variants.map((v, idx) => `
+                    <button type="button" onclick="pickModalVariant(${idx})"
+                            class="vm-color-btn px-3 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 transition-colors ${v === modalSelectedVariant ? 'border-noir bg-ivory font-semibold' : 'border-[#E8E4DC] bg-white hover:border-noir'}">
+                        <span class="w-3 h-3 rounded-full border border-[#CFCAC2]" style="background:${esc(v.colorHex || '#171717')}"></span>
+                        <span>${esc(v.colorName)} (${v.stockUnits})</span>
+                    </button>
+                `).join('');
+            } else {
+                cWrap.classList.add('hidden');
+            }
+
+            const sDiv = document.getElementById('vmSizes');
+            sDiv.innerHTML = (p.sizes || ['M']).map(sz => `
+                <button type="button" onclick="pickModalSize('${esc(sz)}', this)"
+                        class="vm-size-btn px-4 py-2 rounded-xl border text-xs uppercase font-semibold transition-colors ${sz === modalSelectedSize ? 'border-noir bg-noir text-white' : 'border-[#E8E4DC] bg-white text-noir hover:border-noir'}">
+                    ${esc(sz)}
+                </button>
+            `).join('');
+
+            document.getElementById('posVariantModal').classList.remove('hidden');
+        }
+
+        function pickModalVariant(idx) {
+            if (!modalProduct || !modalProduct.variants[idx]) return;
+            modalSelectedVariant = modalProduct.variants[idx];
+            document.getElementById('vmImg').src = modalSelectedVariant.imageUrl || modalProduct.image;
+            document.getElementById('vmPrice').innerText = fmtLkr(modalSelectedVariant.price || modalProduct.price);
+            document.querySelectorAll('.vm-color-btn').forEach((b, i) => {
+                b.className = 'vm-color-btn px-3 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 transition-colors ' + (i === idx ? 'border-noir bg-ivory font-semibold' : 'border-[#E8E4DC] bg-white hover:border-noir');
+            });
+        }
+
+        function pickModalSize(sz, btn) {
+            modalSelectedSize = sz;
+            document.querySelectorAll('.vm-size-btn').forEach(b => {
+                b.className = 'vm-size-btn px-4 py-2 rounded-xl border text-xs uppercase font-semibold transition-colors border-[#E8E4DC] bg-white text-noir hover:border-noir';
+            });
+            btn.className = 'vm-size-btn px-4 py-2 rounded-xl border text-xs uppercase font-semibold transition-colors border-noir bg-noir text-white';
+        }
+
+        function closeVariantModal() {
+            document.getElementById('posVariantModal').classList.add('hidden');
+        }
+
+        function confirmVariantAdd() {
+            if (!modalProduct) return;
+            addItemToPosCart(modalProduct, modalSelectedVariant, modalSelectedSize);
+            closeVariantModal();
+        }
+
+        function quickAddProduct(p) {
+            const defVar = (p.variants && p.variants.length) ? (p.variants.find(v => v.isDefault) || p.variants[0]) : null;
+            const defSize = (p.sizes && p.sizes.length) ? p.sizes[0] : 'M';
+            addItemToPosCart(p, defVar, defSize);
+        }
+
+        function addItemToPosCart(p, variant, size) {
+            const color = variant ? variant.colorName : 'Signature';
+            const variantId = variant ? variant.id : null;
+            const unitPrice = variant && variant.price ? Number(variant.price) : Number(p.price || 0);
+            const maxStock = variant && variant.stockUnits != null ? Math.min(p.availableStock, variant.stockUnits) : p.availableStock;
+            if (maxStock <= 0) {
+                showToast(`'${p.name}' (${color}) is out of stock.`, true);
+                return;
+            }
+            const existingIdx = posCart.findIndex(i => i.productId === p.id && i.size === size && i.color === color);
+            if (existingIdx >= 0) {
+                if (posCart[existingIdx].quantity + 1 > maxStock) {
+                    showToast(`Only ${maxStock} units left in stock for '${p.name}'.`, true);
+                    return;
+                }
+                posCart[existingIdx].quantity += 1;
+                lastPoppedIndex = existingIdx;
+            } else {
+                posCart.push({
+                    productId: p.id,
+                    variantId,
+                    sku: p.sku,
+                    name: p.name,
+                    image: (variant && variant.imageUrl) ? variant.imageUrl : p.image,
+                    size,
+                    color,
+                    unitPrice,
+                    maxStock,
+                    quantity: 1
+                });
+                lastPoppedIndex = posCart.length - 1;
+            }
+            currentClientRequestId = 'POSREQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            flashProductCard(p.id);
+            renderPosCart(true);
+            showToast(`Added ${p.name} (${size} / ${color})`);
+        }
+
+        function stepPosQty(idx, delta) {
+            const item = posCart[idx];
+            if (!item) return;
+            const next = item.quantity + delta;
+            if (next <= 0) {
+                posCart.splice(idx, 1);
+                lastPoppedIndex = -1;
+            } else if (next > item.maxStock) {
+                showToast(`Maximum available stock reached (${item.maxStock}).`, true);
+                return;
+            } else {
+                item.quantity = next;
+                lastPoppedIndex = idx;
+            }
+            renderPosCart(true);
+        }
+
+        function removePosItem(idx) {
+            posCart.splice(idx, 1);
+            lastPoppedIndex = -1;
+            renderPosCart(false);
+        }
+
+        function clearPosCart() {
+            posCart = [];
+            appliedCoupon = null;
+            lastPoppedIndex = -1;
+            document.getElementById('posCouponInput').value = '';
+            document.getElementById('posCouponFeedback').classList.add('hidden');
+            document.getElementById('posManualDiscount').value = '0';
+            renderPosCart(false);
+        }
+
+        function renderPosCart(animateBump = false) {
+            const div = document.getElementById('posCartItems');
+            const countEl = document.getElementById('posCartCount');
+            const count = posCart.reduce((acc, i) => acc + i.quantity, 0);
+            countEl.innerText = count;
+            if (animateBump) {
+                countEl.classList.remove('pos-badge-bump');
+                void countEl.offsetWidth;
+                countEl.classList.add('pos-badge-bump');
+            }
+
+            if (!posCart.length) {
+                div.innerHTML = `<div class="h-full min-h-[150px] flex flex-col items-center justify-center text-center text-xs text-muted px-6">
+                    <span class="w-12 h-12 rounded-2xl bg-white border border-[#E8E4DC] flex items-center justify-center mb-3 text-gold-dark shadow-xs">
+                        <i class="fa-solid fa-bag-shopping text-lg"></i>
+                    </span>
+                    <strong class="text-noir font-medium">Ready to Ring Up</strong>
+                    <span class="mt-0.5">Scan a garment barcode (<kbd class="px-1 bg-white border rounded text-[0.6rem]">F2</kbd>) or tap any piece on the left.</span>
+                </div>`;
+                recalcPosTotals();
+                return;
+            }
+
+            div.innerHTML = posCart.map((item, idx) => `
+                <div class="pos-cart-row ${idx === lastPoppedIndex ? 'pos-item-pop' : ''} p-2.5 flex items-center gap-3">
+                    <img src="${esc(item.image)}" alt="" class="w-11 h-14 rounded-xl object-cover object-top border border-[#E8E4DC] bg-ivory shrink-0"/>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-semibold text-noir truncate">${esc(item.name)}</div>
+                        <div class="text-[0.62rem] text-muted mt-0.5">${esc(item.sku)} &bull; ${esc(item.size)} &bull; ${esc(item.color)}</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <div class="inline-flex items-center rounded-xl border border-[#E8E4DC] bg-ivory overflow-hidden">
+                                <button type="button" onclick="stepPosQty(${idx}, -1)" aria-label="Decrease quantity"
+                                        class="w-7 h-7 text-xs font-bold hover:bg-noir hover:text-white transition-colors">&minus;</button>
+                                <span class="px-2.5 text-xs font-mono font-bold text-noir">${item.quantity}</span>
+                                <button type="button" onclick="stepPosQty(${idx}, 1)" aria-label="Increase quantity"
+                                        class="w-7 h-7 text-xs font-bold hover:bg-noir hover:text-white transition-colors">+</button>
+                            </div>
+                            <span class="font-mono text-xs font-bold text-noir">${fmtLkr(item.unitPrice * item.quantity)}</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removePosItem(${idx})" title="Remove item"
+                            class="w-7 h-7 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 flex items-center justify-center transition-colors shrink-0">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+            lastPoppedIndex = -1;
+            recalcPosTotals();
+        }
+
+        function getComputedTotals() {
+            const subtotal = posCart.reduce((acc, i) => acc + (i.unitPrice * i.quantity), 0);
+            const manualPct = Math.max(0, Math.min(90, parseFloat(document.getElementById('posManualDiscount').value || '0') || 0));
+            const manualDisc = Math.round((subtotal * manualPct / 100) * 100) / 100;
+            const couponDisc = appliedCoupon ? Number(appliedCoupon.discountAmount || 0) : 0;
+            const totalDiscount = Math.min(subtotal, manualDisc + couponDisc);
+            const taxable = Math.max(0, subtotal - totalDiscount);
+            const tax = TAX_RATE > 0 ? Math.round((taxable * TAX_RATE / 100) * 100) / 100 : 0;
+            const grandTotal = Math.round((taxable + tax) * 100) / 100;
+            return { subtotal, manualPct, totalDiscount, tax, grandTotal };
+        }
+
+        function recalcPosTotals() {
+            const t = getComputedTotals();
+            document.getElementById('posSubtotal').innerText = fmtLkr(t.subtotal);
+            document.getElementById('posDiscount').innerText = '- ' + fmtLkr(t.totalDiscount);
+            const taxEl = document.getElementById('posTax');
+            if (taxEl) taxEl.innerText = fmtLkr(t.tax);
+            document.getElementById('posGrandTotal').innerText = fmtLkr(t.grandTotal);
+
+            const needsMgr = !IS_ADMIN && t.manualPct > MAX_CASHIER_DISCOUNT;
+            document.getElementById('discountMgrAuthBox').classList.toggle('hidden', !needsMgr);
+
+            updateChangeDisplay();
+        }
+
+        function updateChangeDisplay() {
+            const t = getComputedTotals();
+            const tendered = parseFloat(document.getElementById('posCashTendered').value || '0') || 0;
+            const change = tendered - t.grandTotal;
+            const el = document.getElementById('posChangeDue');
+            if (t.grandTotal <= 0) {
+                el.innerText = fmtLkr(0);
+                el.className = 'font-mono text-sm text-muted';
+            } else if (change < -0.005) {
+                el.innerText = 'Short ' + fmtLkr(Math.abs(change));
+                el.className = 'font-mono text-sm text-red-700 font-bold';
+            } else {
+                el.innerText = fmtLkr(Math.max(0, change));
+                el.className = 'font-mono text-sm text-emerald-700 font-bold';
+            }
+        }
+
+        function tenderExact() {
+            const t = getComputedTotals();
+            document.getElementById('posCashTendered').value = t.grandTotal.toFixed(2);
+            updateChangeDisplay();
+        }
+
+        function tenderAmount(amt) {
+            document.getElementById('posCashTendered').value = amt;
+            updateChangeDisplay();
+        }
+
+        async function applyPosCoupon() {
+            const code = document.getElementById('posCouponInput').value.trim().toUpperCase();
+            const fb = document.getElementById('posCouponFeedback');
+            if (!code) { appliedCoupon = null; fb.classList.add('hidden'); recalcPosTotals(); return; }
+            const t = getComputedTotals();
+            try {
+                const res = await fetch(`/api/coupons/validate?code=${encodeURIComponent(code)}&subtotal=${t.subtotal}`);
+                const data = await res.json();
+                fb.classList.remove('hidden');
+                if (data.valid) {
+                    appliedCoupon = { code: data.code, discountAmount: data.discountAmount };
+                    fb.className = 'text-[0.66rem] text-emerald-700 font-semibold';
+                    fb.innerText = `Applied ${data.code}: -${fmtLkr(data.discountAmount)}`;
+                } else {
+                    appliedCoupon = null;
+                    fb.className = 'text-[0.66rem] text-red-700 font-medium';
+                    fb.innerText = data.message || 'Invalid coupon code.';
+                }
+                recalcPosTotals();
+            } catch (e) { console.error(e); }
+        }
+
+        function setPosPaymentMethod(method) {
+            activePaymentMethod = method;
+            const cBtn = document.getElementById('payTabCash');
+            const kBtn = document.getElementById('payTabCard');
+            if (method === 'CASH') {
+                cBtn.className = 'py-2.5 rounded-xl border border-noir bg-noir text-white font-semibold flex items-center justify-center gap-1.5 transition-all';
+                kBtn.className = 'py-2.5 rounded-xl border border-[#E8E4DC] bg-white text-muted hover:text-noir hover:border-noir font-semibold flex items-center justify-center gap-1.5 transition-all';
+                document.getElementById('posCashSection').classList.remove('hidden');
+                document.getElementById('posCardSection').classList.add('hidden');
+            } else {
+                kBtn.className = 'py-2.5 rounded-xl border border-noir bg-noir text-white font-semibold flex items-center justify-center gap-1.5 transition-all';
+                cBtn.className = 'py-2.5 rounded-xl border border-[#E8E4DC] bg-white text-muted hover:text-noir hover:border-noir font-semibold flex items-center justify-center gap-1.5 transition-all';
+                document.getElementById('posCardSection').classList.remove('hidden');
+                document.getElementById('posCashSection').classList.add('hidden');
+            }
+        }
+
+        async function submitPosSale() {
+            const errEl = document.getElementById('posCheckoutError');
+            errEl.classList.add('hidden');
+
+            if (!activeShift) {
+                errEl.innerText = 'Please open your cashier shift first.';
+                errEl.classList.remove('hidden');
+                openShiftModal();
+                return;
+            }
+            if (!posCart.length) {
+                errEl.innerText = 'Add at least one garment to the billing cart.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const totals = getComputedTotals();
+            const payload = {
+                clientRequestId: currentClientRequestId,
+                paymentMethod: activePaymentMethod,
+                customerName: document.getElementById('posCustomerName').value.trim() || 'Walk-In Client',
+                customerPhone: document.getElementById('posCustomerPhone').value.trim(),
+                couponCode: appliedCoupon ? appliedCoupon.code : '',
+                manualDiscountPercent: totals.manualPct,
+                managerEmail: document.getElementById('discMgrEmail')?.value || '',
+                managerPassword: document.getElementById('discMgrPass')?.value || '',
+                cashTendered: activePaymentMethod === 'CASH'
+                    ? (parseFloat(document.getElementById('posCashTendered').value || '0') || totals.grandTotal)
+                    : null,
+                terminalReference: activePaymentMethod === 'TERMINAL' ? (document.getElementById('posTerminalRef')?.value.trim() || '') : '',
+                cardNetwork: activePaymentMethod === 'TERMINAL' ? (document.getElementById('posCardNetwork')?.value || '') : '',
+                cardLast4: activePaymentMethod === 'TERMINAL' ? (document.getElementById('posCardLast4')?.value.trim() || '') : '',
+                paymentReference: activePaymentMethod === 'CARD' ? (document.getElementById('posTerminalToken')?.value || '') : '',
+                items: posCart.map(i => ({
+                    productId: i.productId,
+                    variantId: i.variantId,
+                    size: i.size,
+                    color: i.color,
+                    quantity: i.quantity
+                }))
+            };
+
+            const btn = document.getElementById('completeSaleBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin text-gold mr-2"></i>Processing Sale...</span>';
+            try {
+                const res = await fetch('/api/pos/sale', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    errEl.innerText = data.message || 'Could not complete POS sale.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                showReceiptModal(data);
+                clearPosCart();
+                document.getElementById('posCustomerName').value = '';
+                document.getElementById('posCustomerPhone').value = '';
+                document.getElementById('posCashTendered').value = '';
+                const trInp = document.getElementById('posTerminalRef');
+                if (trInp) trInp.value = '';
+                const l4Inp = document.getElementById('posCardLast4');
+                if (l4Inp) l4Inp.value = '';
+                document.getElementById('discMgrEmail').value = '';
+                document.getElementById('discMgrPass').value = '';
+                await refreshShiftState();
+                await fetchPosProducts(false);
+                showToast(`Sale ${data.receiptNumber} completed!`);
+            } catch (e) {
+                errEl.innerText = 'Network error communicating with POS server.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span><i class="fa-solid fa-check-double text-gold mr-2"></i>Complete Sale &amp; Issue Receipt</span><kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[0.55rem] font-mono bg-white/15 text-white/90 rounded">F8</kbd>';
+            }
+        }
+
+        function showReceiptModal(rcp) {
+            currentReceiptData = rcp;
+            document.getElementById('rcpStoreName').innerText = rcp.storeName || 'LUNVA Flagship Atelier';
+            document.getElementById('rcpStoreAddr').innerText = rcp.storeAddress || 'Colombo 07, Sri Lanka';
+            document.getElementById('rcpStorePhone').innerText = rcp.storePhone || '+94 11 268 5500';
+            document.getElementById('rcpNumber').innerText = rcp.receiptNumber;
+            document.getElementById('rcpTxnId').innerText = rcp.transactionId || '—';
+            document.getElementById('rcpDate').innerText = rcp.saleTimestamp ? new Date(rcp.saleTimestamp).toLocaleString() : new Date().toLocaleString();
+            document.getElementById('rcpCashier').innerText = rcp.cashierName || 'Cashier';
+            document.getElementById('rcpClient').innerText = rcp.customerName || 'Walk-In Client';
+
+            document.getElementById('rcpItemsList').innerHTML = (rcp.items || []).map(it => `
+                <div class="flex justify-between gap-2">
+                    <div>
+                        <div class="font-medium text-noir">${esc(it.name)}</div>
+                        <div class="text-[0.62rem] text-muted">${esc(it.sku)} &bull; ${esc(it.size)} / ${esc(it.color)} &times; ${it.quantity}</div>
+                    </div>
+                    <div class="font-mono font-semibold shrink-0">${fmtLkr(it.lineTotal)}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('rcpSub').innerText = fmtLkr(rcp.subtotal);
+            document.getElementById('rcpDisc').innerText = '- ' + fmtLkr(rcp.discountAmount || 0);
+            document.getElementById('rcpDiscRow').classList.toggle('hidden', !(rcp.discountAmount > 0));
+            document.getElementById('rcpTax').innerText = fmtLkr(rcp.taxAmount || 0);
+            document.getElementById('rcpTaxRow').classList.toggle('hidden', !(rcp.taxAmount > 0));
+            document.getElementById('rcpTotal').innerText = fmtLkr(rcp.grandTotal);
+            const methodLbl = rcp.paymentMethod === 'POS_CARD_TERMINAL'
+                ? ('Card Terminal' + (rcp.cardSummary ? ' (' + rcp.cardSummary + ')' : ''))
+                : (rcp.paymentMethod === 'POS_CASH' ? 'Cash (POS)' : (rcp.paymentMethod || 'CASH'));
+            document.getElementById('rcpMethod').innerText = methodLbl;
+
+            const termRow = document.getElementById('rcpTermRefRow');
+            if (termRow) {
+                const hasRef = !!(rcp.terminalReference && String(rcp.terminalReference).trim());
+                termRow.classList.toggle('hidden', !hasRef);
+                if (hasRef) document.getElementById('rcpTermRef').innerText = rcp.terminalReference;
+            }
+
+            const isCash = (rcp.paymentMethod || 'CASH') === 'CASH' || rcp.paymentMethod === 'POS_CASH';
+            document.getElementById('rcpCashRow').classList.toggle('hidden', !isCash);
+            document.getElementById('rcpChangeRow').classList.toggle('hidden', !isCash);
+            document.getElementById('rcpTendered').innerText = fmtLkr(rcp.cashTendered || rcp.grandTotal);
+            document.getElementById('rcpChange').innerText = fmtLkr(rcp.changeGiven || 0);
+            document.getElementById('rcpFooter').innerText = rcp.receiptFooter || 'Thank you for shopping at LUNVA — Defined by Elegance.';
+
+            document.getElementById('receiptModal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receiptModal').classList.add('hidden');
+            document.getElementById('posSearchInput')?.focus();
+        }
+
+        function downloadReceiptHtml() {
+            if (!currentReceiptData) return;
+            const body = document.getElementById('printableReceiptArea').innerHTML;
+            const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/><title>Receipt ${currentReceiptData.receiptNumber} — LUNVA</title><style>body{font-family:sans-serif;max-width:360px;margin:20px auto;color:#171717;font-size:12px;} .flex{display:flex;justify-content:space-between;} .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;} .text-center{text-align:center;} .text-right{text-align:right;}</style></head><body>${body}</body></html>`;
+            const blob = new Blob([html], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `LUNVA-Receipt-${currentReceiptData.receiptNumber}.html`;
+            a.click();
+        }
+
+        function openShiftModal() {
+            if (activeShift) {
+                document.getElementById('shiftModalHeading').innerText = `Active Shift #${activeShift.id} — Daily Summary`;
+                document.getElementById('openShiftPane').classList.add('hidden');
+                document.getElementById('closeShiftPane').classList.remove('hidden');
+                document.getElementById('shOpening').innerText = fmtLkr(activeShift.openingCash);
+                document.getElementById('shSales').innerText = fmtLkr(activeShift.totalSalesAmount);
+                document.getElementById('shTxns').innerText = activeShift.transactionCount;
+                document.getElementById('shCashSales').innerText = fmtLkr(activeShift.cashSalesAmount);
+                const shCard = document.getElementById('shCardSales');
+                if (shCard) shCard.innerText = fmtLkr(activeShift.cardSalesAmount || 0);
+                document.getElementById('shRefunds').innerText = fmtLkr(activeShift.refundsAmount);
+                const exp = Number(activeShift.openingCash || 0) + Number(activeShift.cashSalesAmount || 0) - Number(activeShift.refundsAmount || 0);
+                document.getElementById('shExpectedCash').innerText = fmtLkr(exp);
+                document.getElementById('closeCountedCash').value = exp.toFixed(2);
+            } else {
+                document.getElementById('shiftModalHeading').innerText = 'Open New Cashier Shift';
+                document.getElementById('closeShiftPane').classList.add('hidden');
+                document.getElementById('openShiftPane').classList.remove('hidden');
+            }
+            document.getElementById('shiftModal').classList.remove('hidden');
+        }
+        function closeShiftModal() { document.getElementById('shiftModal').classList.add('hidden'); }
+
+        async function submitOpenShift() {
+            const res = await fetch('/api/pos/shift/open', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    openingCash: parseFloat(document.getElementById('openCashFloat').value || '0') || 0,
+                    registerName: document.getElementById('openRegisterName').value.trim(),
+                    notes: document.getElementById('openShiftNotes').value.trim()
+                })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                await refreshShiftState();
+                closeShiftModal();
+                showToast(data.message || 'Shift opened!');
+            } else {
+                showToast(data.message || 'Failed to open shift.', true);
+            }
+        }
+
+        async function submitCloseShift() {
+            const res = await fetch('/api/pos/shift/close', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    closingCash: parseFloat(document.getElementById('closeCountedCash').value || '0') || 0,
+                    notes: document.getElementById('closeShiftNotes').value.trim()
+                })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                await refreshShiftState();
+                closeShiftModal();
+                showToast(data.message || 'Shift closed cleanly.');
+            } else {
+                showToast(data.message || 'Failed to close shift.', true);
+            }
+        }
+
+        async function openSalesHistoryModal() {
+            document.getElementById('salesHistoryModal').classList.remove('hidden');
+            const body = document.getElementById('salesHistoryBody');
+            body.innerHTML = `<div class="space-y-2.5"><div class="lunva-skeleton h-16 w-full"></div><div class="lunva-skeleton h-16 w-full"></div></div>`;
+            try {
+                const res = await fetch('/api/pos/transactions');
+                shiftTransactionsCache = await res.json();
+                if (!shiftTransactionsCache.length) {
+                    body.innerHTML = `<div class="py-12 text-center text-xs text-muted lunva-card">No completed POS sales in this shift yet.</div>`;
+                    return;
+                }
+                body.innerHTML = shiftTransactionsCache.map((tx, idx) => `
+                    <div class="lunva-card p-4 flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <strong class="font-mono text-noir">${esc(tx.receiptNumber)}</strong>
+                                <span class="px-2.5 py-0.5 rounded-full text-[0.56rem] uppercase font-bold ${tx.refunded ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">
+                                    ${tx.refunded ? 'REFUNDED' : tx.paymentMethod}
+                                </span>
+                                <span class="text-muted text-[0.65rem]">${tx.saleTimestamp ? new Date(tx.saleTimestamp).toLocaleString() : ''}</span>
+                            </div>
+                            <div class="text-noir font-semibold">${esc(tx.customerName)} &bull; ${(tx.items || []).length} line(s)</div>
+                            <div class="text-[0.66rem] text-muted">${(tx.items || []).map(i => `${esc(i.name)} (${esc(i.size)}/${esc(i.color)} ×${i.quantity})`).join(', ')}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="text-right mr-2">
+                                <div class="font-mono font-bold text-sm text-noir">${fmtLkr(tx.grandTotal)}</div>
+                                <div class="text-[0.6rem] text-muted">${esc(tx.cashierName)}</div>
+                            </div>
+                            <button type="button" onclick="reprintTx(${idx})" class="px-3 py-1.5 rounded-xl border border-[#E8E4DC] hover:border-noir text-[0.62rem] uppercase tracking-wider font-semibold transition-colors">
+                                <i class="fa-solid fa-print mr-1"></i>Receipt
+                            </button>
+                            ${tx.refunded ? '' : `
+                                <button type="button" onclick="openRefundModal('${esc(tx.receiptNumber)}')" class="px-3 py-1.5 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 text-[0.62rem] uppercase tracking-wider font-semibold transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Refund
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                body.innerHTML = `<div class="py-10 text-center text-xs text-red-700">Failed to load shift sales.</div>`;
+            }
+        }
+        function closeSalesHistoryModal() { document.getElementById('salesHistoryModal').classList.add('hidden'); }
+        function reprintTx(idx) {
+            if (shiftTransactionsCache[idx]) {
+                closeSalesHistoryModal();
+                showReceiptModal(shiftTransactionsCache[idx]);
+            }
+        }
+
+        function openRefundModal(receiptNo) {
+            document.getElementById('refReceiptNumber').value = receiptNo;
+            document.getElementById('refReceiptLabel').innerText = receiptNo;
+            document.getElementById('refReason').value = '';
+            document.getElementById('refMgrEmail').value = '';
+            document.getElementById('refMgrPassword').value = '';
+            document.getElementById('refError').classList.add('hidden');
+            document.getElementById('refManagerFields').classList.toggle('hidden', IS_ADMIN);
+            document.getElementById('refundAuthModal').classList.remove('hidden');
+        }
+        function closeRefundModal() { document.getElementById('refundAuthModal').classList.add('hidden'); }
+
+        async function submitAuthorizedRefund() {
+            const errEl = document.getElementById('refError');
+            errEl.classList.add('hidden');
+            const res = await fetch('/api/pos/refund', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    receiptNumber: document.getElementById('refReceiptNumber').value,
+                    reason: document.getElementById('refReason').value.trim(),
+                    managerEmail: document.getElementById('refMgrEmail').value.trim(),
+                    managerPassword: document.getElementById('refMgrPassword').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                errEl.innerText = data.message || 'Refund authorization failed.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            closeRefundModal();
+            showToast(data.message || 'Refund processed & stock restored.');
+            await refreshShiftState();
+            await fetchPosProducts(false);
+            openSalesHistoryModal();
+        }
+
+        function setGenderFilter(g, btn) {
+            activeGender = g;
+            document.querySelectorAll('#genderFilterBar .gender-btn').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            fetchPosProducts(false);
+        }
+
+        function setCategoryFilter(c, btn) {
+            activeCategory = c;
+            document.querySelectorAll('#categoryFilterBar .cat-btn').forEach(b => {
+                b.className = 'cat-btn px-3.5 py-1.5 rounded-full bg-ivory border border-[#E8E4DC] text-muted hover:text-noir hover:border-noir shrink-0 transition-colors font-medium';
+            });
+            btn.className = 'cat-btn px-3.5 py-1.5 rounded-full bg-noir text-white font-semibold shrink-0 transition-colors';
+            fetchPosProducts(false);
+        }
+
+        function clearPosSearch() {
+            document.getElementById('posSearchInput').value = '';
+            fetchPosProducts(false);
+            document.getElementById('posSearchInput').focus();
+        }
+
+        // Fast Keyboard & Barcode Scanner Event Listeners
+        document.getElementById('posSearchInput').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => fetchPosProducts(false), 140);
+        });
+        document.getElementById('posSearchInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(searchTimer);
+                fetchPosProducts(true);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F2') {
+                e.preventDefault();
+                const s = document.getElementById('posSearchInput');
+                if (s) { s.focus(); s.select(); }
+            } else if (e.key === 'F4') {
+                e.preventDefault();
+                if (activePaymentMethod === 'CASH') tenderExact();
+            } else if (e.key === 'F8' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
+                e.preventDefault();
+                if (!document.getElementById('completeSaleBtn').disabled && posCart.length > 0) {
+                    submitPosSale();
+                }
+            } else if (e.key === 'Enter' && !document.getElementById('posVariantModal').classList.contains('hidden')) {
+                e.preventDefault();
+                confirmVariantAdd();
+            } else if (e.key === 'Escape') {
+                closeVariantModal();
+                closeReceiptModal();
+                closeShiftModal();
+                closeSalesHistoryModal();
+                closeRefundModal();
+                document.getElementById('shortcutsModal')?.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await refreshShiftState();
+            await fetchPosProducts(false);
+            document.getElementById('posSearchInput')?.focus();
+        });
+    </script>
+</body>
+</html>

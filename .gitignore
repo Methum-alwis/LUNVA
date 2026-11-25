@@ -1,0 +1,43 @@
+# Build output
+target/
+out/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local config overrides
+application-local.properties
+.env
+.env.*
+!.env.example
+
+# Local backups, uploads & secrets
+backups/
+uploads/
+*.sql.bak
+*.dump
+*.pem
+*.key
+*.p12
+*.jks
+
+# Dependencies, JVM crash dumps & temp files
+node_modules/
+hs_err_pid*
+*.hprof
+*.tmp
+*.swp
+*.bak

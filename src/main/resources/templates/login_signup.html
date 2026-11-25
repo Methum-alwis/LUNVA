@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Account Access — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta name="description" content="Sign in or create your LUNVA client account for saved Sri Lankan delivery addresses, wishlist sync, and live order tracking."/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              champagne: '#EBE5DC',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.26em',
+              'editorial': '0.16em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Announcement Bar -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="dinee-ticker-rotator mx-auto">
+            <span id="dineeAnnouncementText"
+                  data-messages="Complimentary Islandwide Courier on Orders Over LKR 15,000|10% Off First Orders Over LKR 10,000 — Code: LUNVA10|Complimentary 14-Day Size Exchanges Islandwide"
+                  class="dinee-ticker-slide text-[0.58rem] sm:text-[0.64rem] font-normal tracking-[0.16em] text-white/95">
+                Complimentary Islandwide Courier on Orders Over LKR 15,000
+            </span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+            <button type="button" onclick="openMobileMenu()" class="lg:hidden text-noir hover:text-gold-dark p-1.5 -ml-1.5 transition-colors" aria-label="Open Navigation Menu">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <a href="/" class="dinee-brand-wordmark">
+                <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl text-noir font-medium">LUNVA</span>
+            </a>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+            <a href="/" class="dinee-nav-link">Home</a>
+            <a href="/events" class="dinee-nav-link">Collections</a>
+            <a href="/events?category=New Arrivals" class="dinee-nav-link">New Arrivals</a>
+            <a href="/track" class="dinee-nav-link">Track Order</a>
+            <a href="/contact" class="dinee-nav-link">Contact</a>
+        </nav>
+
+        <div class="flex items-center justify-end gap-4 flex-1 min-w-0">
+            <a href="/cart" class="text-[0.66rem] font-medium tracking-[0.16em] uppercase text-muted hover:text-noir transition-colors">
+                Bag (<span id="authBagCount">0</span>)
+            </a>
+            <a href="/events" class="hidden sm:inline-flex items-center gap-1.5 text-[0.66rem] font-medium tracking-[0.16em] uppercase text-noir hover:text-gold-dark transition-colors">
+                <span>Store</span>
+                <i class="fa-solid fa-arrow-right-long text-[0.6rem]"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Editorial Split / Centered Client Access Workspace -->
+    <main class="relative flex-1 flex items-center justify-center py-12 sm:py-18 px-4 sm:px-8">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E8E5E0] shadow-[0_22px_54px_rgba(23,23,23,0.06)] overflow-hidden" data-anim="page-enter">
+
+            <!-- Left Editorial Campaign Panel (Desktop) -->
+            <div class="hidden lg:flex lg:col-span-5 relative bg-noir text-white flex-col justify-between p-10 overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1000&q=85"
+                     alt="LUNVA Editorial Atelier"
+                     class="absolute inset-0 w-full h-full object-cover object-center opacity-45"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-noir/90 via-noir/40 to-noir/35"></div>
+
+                <div class="relative z-10">
+                    <span class="text-[0.58rem] uppercase tracking-[0.3em] text-gold font-semibold block mb-2">LUNVA Client Salon</span>
+                    <span class="font-wordmark text-xl tracking-[0.32em] text-white">LUNVA</span>
+                </div>
+
+                <div class="relative z-10 space-y-4">
+                    <h2 class="font-editorial text-4xl font-normal text-white leading-[1.08] m-0">
+                        Defined by<br/><em class="italic">Quiet Elegance.</em>
+                    </h2>
+                    <p class="text-xs text-white/75 font-light leading-relaxed m-0">
+                        Save your Sri Lankan delivery address, keep your wishlist synchronized, and monitor every order from Colombo 07 dispatch to doorstep arrival.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-x-5 gap-y-2 text-[0.58rem] uppercase tracking-[0.2em] text-gold">
+                        <span>• Saved Addresses</span>
+                        <span>• Order History</span>
+                        <span>• 14-Day Exchanges</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Architectural Auth Card -->
+            <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+                <div class="mb-7">
+                    <span class="dinee-eyebrow mb-1.5">Client Access</span>
+                    <h1 id="authHeadline" class="font-editorial text-3xl sm:text-4xl font-normal tracking-[0.03em] text-noir m-0">Welcome Back</h1>
+                </div>
+
+                <!-- Flash Alerts -->
+                <div th:if="${successMessage}" id="successMessage" class="mb-5 p-3.5 bg-ivory border border-noir text-noir text-xs flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-check text-emerald-700 text-sm"></i>
+                    <span th:text="${successMessage}"></span>
+                </div>
+                <div th:if="${errorMessage}" id="errorMessage" class="mb-5 p-3.5 bg-red-50 border border-red-300 text-red-700 text-xs flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation text-sm"></i>
+                    <span th:text="${errorMessage}"></span>
+                </div>
+
+                <!-- 3-Tab Editorial Bar -->
+                <div class="grid grid-cols-3 border-b border-[#E8E5E0] mb-7">
+                    <button type="button" id="login-tab" onclick="switchAuthTab('login')"
+                            class="pb-3.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-noir border-b-2 border-noir transition-colors">
+                        Sign In
+                    </button>
+                    <button type="button" id="signup-tab" onclick="switchAuthTab('register')"
+                            class="pb-3.5 text-center text-[0.66rem] font-medium uppercase tracking-[0.18em] text-muted hover:text-noir border-b-2 border-transparent transition-colors">
+                        Create Account
+                    </button>
+                    <button type="button" id="reset-tab" onclick="switchAuthTab('reset')"
+                            class="pb-3.5 text-center text-[0.66rem] font-medium uppercase tracking-[0.18em] text-muted hover:text-noir border-b-2 border-transparent transition-colors">
+                        Reset Pass
+                    </button>
+                </div>
+
+                <!-- 1. LOGIN FORM -->
+                <form id="login-form" th:action="@{/user/login}" th:object="${loginUser}" method="POST" class="space-y-5">
+                    <div>
+                        <label for="login-email" class="dinee-label">Email Address *</label>
+                        <input type="email" id="login-email" th:field="*{email}" required
+                               placeholder="you@example.com"
+                               class="dinee-line-input"/>
+                    </div>
+                    <div>
+                        <label for="login-password" class="dinee-label">Password *</label>
+                        <input type="password" id="login-password" th:field="*{password}" required
+                               placeholder="Enter your password"
+                               class="dinee-line-input"/>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pt-1 text-xs">
+                        <label class="flex items-center gap-2 cursor-pointer text-muted hover:text-noir">
+                            <input type="checkbox" id="rememberMeCheck" class="accent-noir w-3.5 h-3.5"/>
+                            <span>Remember email</span>
+                        </label>
+                        <button type="button" onclick="switchAuthTab('reset')" class="text-muted hover:text-noir underline underline-offset-4 transition-colors text-xs">
+                            Forgot password?
+                        </button>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="dinee-btn dinee-btn-noir w-full py-4">
+                            <span>Sign In</span>
+                            <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#E8E5E0] flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                        <span>New to LUNVA?</span>
+                        <button type="button" onclick="switchAuthTab('register')" class="text-noir font-semibold uppercase tracking-[0.16em] text-[0.66rem] border-b border-noir pb-0.5 hover:text-gold-dark hover:border-gold-dark transition-colors">
+                            Create Account
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 2. REGISTER FORM -->
+                <form id="signup-form" th:action="@{/user/register}" th:object="${user}" method="POST" class="space-y-4 hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="signup-firstname" class="dinee-label">First Name *</label>
+                            <input type="text" id="signup-firstname" th:field="*{firstName}" required
+                                   placeholder="Amaya"
+                                   class="dinee-line-input"/>
+                            <div th:if="${#fields.hasErrors('firstName')}" class="text-red-600 text-[0.64rem] mt-1">
+                                <span th:errors="*{firstName}"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="signup-lastname" class="dinee-label">Last Name *</label>
+                            <input type="text" id="signup-lastname" th:field="*{lastName}" required
+                                   placeholder="Perera"
+                                   class="dinee-line-input"/>
+                            <div th:if="${#fields.hasErrors('lastName')}" class="text-red-600 text-[0.64rem] mt-1">
+                                <span th:errors="*{lastName}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="signup-email" class="dinee-label">Email Address *</label>
+                        <input type="email" id="signup-email" th:field="*{email}" required
+                               placeholder="amaya@example.com"
+                               class="dinee-line-input"/>
+                        <div th:if="${#fields.hasErrors('email')}" class="text-red-600 text-[0.64rem] mt-1">
+                            <span th:errors="*{email}"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="signup-password" class="dinee-label">Password *</label>
+                            <input type="password" id="signup-password" th:field="*{password}" required
+                                   placeholder="Min. 6 characters"
+                                   class="dinee-line-input"/>
+                            <div th:if="${#fields.hasErrors('password')}" class="text-red-600 text-[0.64rem] mt-1">
+                                <span th:errors="*{password}"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="confirm-password" class="dinee-label">Confirm Password *</label>
+                            <input type="password" id="confirm-password" name="confirmPassword" required
+                                   placeholder="Repeat password"
+                                   class="dinee-line-input"/>
+                        </div>
+                    </div>
+
+                    <p class="text-[0.68rem] text-muted font-light leading-relaxed m-0">
+                        Enjoy faster Sri Lankan checkout, saved delivery addresses, wishlist syncing, and full order history.
+                    </p>
+
+                    <div class="pt-2">
+                        <button type="submit" class="dinee-btn dinee-btn-noir w-full py-4">
+                            <span>Create Client Account</span>
+                            <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#E8E5E0] flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                        <span>Already registered?</span>
+                        <button type="button" onclick="switchAuthTab('login')" class="text-noir font-semibold uppercase tracking-[0.16em] text-[0.66rem] border-b border-noir pb-0.5 hover:text-gold-dark hover:border-gold-dark transition-colors">
+                            Sign In
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 3. RESET PASSWORD PANEL -->
+                <form id="reset-form" onsubmit="handleResetRequest(event)" class="space-y-5 hidden">
+                    <p class="text-xs text-muted leading-relaxed font-light m-0">
+                        Enter your registered LUNVA account email below and our Colombo concierge will log your recovery request and verify your credentials.
+                    </p>
+                    <div>
+                        <label for="reset-email" class="dinee-label">Registered Email Address *</label>
+                        <input type="email" id="reset-email" required placeholder="you@example.com" class="dinee-line-input"/>
+                    </div>
+                    <div id="resetFeedback" class="hidden p-3.5 bg-ivory border border-[#E8E5E0] text-xs text-noir leading-relaxed"></div>
+                    <button type="submit" class="dinee-btn dinee-btn-noir w-full py-4">
+                        <span>Request Password Reset</span>
+                    </button>
+                    <div class="pt-4 border-t border-[#E8E5E0] text-xs text-muted">
+                        Remembered your password?
+                        <button type="button" onclick="switchAuthTab('login')" class="text-noir font-semibold uppercase tracking-[0.14em] text-[0.66rem] border-b border-noir ml-1.5 hover:text-gold-dark">
+                            Back to Sign In
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Guest & Admin Utility Links -->
+                <div class="mt-7 pt-5 border-t border-[#F0EDE8] flex flex-wrap items-center justify-between gap-3 text-[0.64rem] text-muted uppercase tracking-[0.16em]">
+                    <a href="/checkout" class="hover:text-noir underline underline-offset-4 transition-colors">Continue as Guest</a>
+                    <a href="/admin" class="hover:text-noir transition-colors">Admin Portal</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Black Footer -->
+    <footer class="dinee-footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span class="text-white/35 mx-1.5">|</span> <span class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/" class="hover:text-white transition-colors">Home</a>
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+                <a href="/track" class="hover:text-white transition-colors">Track Order</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button type="button" onclick="closeMobileMenu()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shop All Collections</a>
+                    <div class="dinee-mobile-nav-group grid grid-cols-2 gap-y-2.5 gap-x-3 py-3 border-b border-[#F0EDE8] text-[0.7rem] font-normal normal-case tracking-normal text-muted">
+                        <a href="/events?category=Dresses" class="hover:text-noir">Dresses</a>
+                        <a href="/events?category=Tops+%26+Blouses" class="hover:text-noir">Tops &amp; Blouses</a>
+                        <a href="/events?category=Trousers+%26+Pants" class="hover:text-noir">Trousers &amp; Pants</a>
+                        <a href="/events?category=Denim+%26+Jeans" class="hover:text-noir">Denim &amp; Jeans</a>
+                        <a href="/events?category=Co-ord+Sets" class="hover:text-noir">Co-ord Sets</a>
+                        <a href="/events?category=Skirts" class="hover:text-noir">Skirts</a>
+                        <a href="/events?category=Shorts" class="hover:text-noir">Shorts</a>
+                        <a href="/events?category=Menswear" class="hover:text-noir">Menswear</a>
+                        <a href="/events?category=Basics" class="hover:text-noir">Basics</a>
+                        <a href="/events?category=Accessories" class="hover:text-noir">Accessories</a>
+                    </div>
+                    <a href="/cart" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shopping Bag</a>
+                    <a href="/track" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Track Order</a>
+                    <a href="/contact" class="block py-2.5 text-noir hover:text-gold-dark">Contact Us</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a href="/checkout" class="dinee-btn dinee-btn-outline w-full text-center">Guest Checkout</a>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const INITIAL_SHOW_REGISTER = /*[[${showRegister != null ? showRegister : false}]]*/ false;
+        /*]]>*/
+
+        function openMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('mobileDrawerOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'mobileDrawerOverlay') closeMobileMenu();
+        });
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const resetForm = document.getElementById('reset-form');
+            const loginTab = document.getElementById('login-tab');
+            const signupTab = document.getElementById('signup-tab');
+            const resetTab = document.getElementById('reset-tab');
+            const headline = document.getElementById('authHeadline');
+
+            [loginForm, signupForm, resetForm].forEach(f => f?.classList.add('hidden'));
+            [loginTab, signupTab, resetTab].forEach(t => {
+                if (t) t.className = "pb-3.5 text-center text-[0.66rem] font-medium uppercase tracking-[0.18em] text-muted hover:text-noir border-b-2 border-transparent transition-colors";
+            });
+
+            let activePanel = loginForm;
+            if (tab === 'register') {
+                activePanel = signupForm;
+                signupTab.className = "pb-3.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-noir border-b-2 border-noir transition-colors";
+                if (headline) headline.innerText = 'Create Account';
+            } else if (tab === 'reset') {
+                activePanel = resetForm;
+                resetTab.className = "pb-3.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-noir border-b-2 border-noir transition-colors";
+                if (headline) headline.innerText = 'Account Recovery';
+            } else {
+                activePanel = loginForm;
+                loginTab.className = "pb-3.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-noir border-b-2 border-noir transition-colors";
+                if (headline) headline.innerText = 'Welcome Back';
+            }
+            activePanel?.classList.remove('hidden');
+            if (window.DineeAnim && typeof window.DineeAnim.revealPanel === 'function') {
+                window.DineeAnim.revealPanel(activePanel);
+            }
+        }
+
+        async function handleResetRequest(e) {
+            e.preventDefault();
+            const email = document.getElementById('reset-email')?.value.trim();
+            const fb = document.getElementById('resetFeedback');
+            if (!email || !fb) return;
+
+            fb.className = 'p-3.5 bg-ivory border border-[#E8E5E0] text-xs text-muted leading-relaxed';
+            fb.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Logging recovery request with LUNVA Concierge...';
+            fb.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/user/password-reset-request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    fb.className = 'p-3.5 bg-ivory border border-noir text-xs text-noir leading-relaxed';
+                    fb.innerHTML = `<i class="fa-solid fa-circle-check text-gold-dark mr-1.5"></i>${data.message}`;
+                } else {
+                    fb.className = 'p-3.5 bg-red-50 border border-red-300 text-xs text-red-700 leading-relaxed';
+                    fb.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i>${data.message || 'Unable to process recovery request.'}`;
+                }
+            } catch (err) {
+                fb.className = 'p-3.5 bg-red-50 border border-red-300 text-xs text-red-700 leading-relaxed';
+                fb.innerText = 'Network error contacting LUNVA Concierge. Please try again.';
+            }
+        }
+
+        document.getElementById('confirm-password')?.addEventListener('input', function () {
+            const pass = document.getElementById('signup-password').value;
+            this.setCustomValidity(this.value !== pass ? 'Passwords do not match' : '');
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (INITIAL_SHOW_REGISTER) switchAuthTab('register');
+            try {
+                const c = JSON.parse(localStorage.getItem('dinee_cart') || '[]');
+                const cnt = c.reduce((acc, i) => acc + (i.quantity || 1), 0);
+                const el = document.getElementById('authBagCount');
+                if (el) el.innerText = cnt;
+            } catch (_) {}
+
+            const savedEmail = localStorage.getItem('dinee_remember_email');
+            const emailInput = document.getElementById('login-email');
+            const remCheck = document.getElementById('rememberMeCheck');
+            if (savedEmail && emailInput && !emailInput.value) {
+                emailInput.value = savedEmail;
+                if (remCheck) remCheck.checked = true;
+            }
+            document.getElementById('login-form')?.addEventListener('submit', () => {
+                if (remCheck?.checked && emailInput?.value) {
+                    localStorage.setItem('dinee_remember_email', emailInput.value.trim());
+                } else {
+                    localStorage.removeItem('dinee_remember_email');
+                }
+            });
+        });
+
+        setTimeout(() => {
+            ['successMessage', 'errorMessage'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+        }, 5500);
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+</body>
+</html>

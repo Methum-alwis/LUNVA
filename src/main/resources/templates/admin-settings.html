@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Store &amp; POS Settings — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF', ivory: '#F7F5F1', muted: '#777777', gold: '#B99A75', 'gold-dark': '#967856' },
+            fontFamily: { editorial: ['Cormorant Garamond', 'serif'], wordmark: ['Cinzel', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans min-h-screen flex">
+    <aside th:replace="~{fragments/admin-nav :: sidebar('settings')}"></aside>
+
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('settings')}"></div>
+
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.26em] text-gold-dark font-semibold block">System Configuration</span>
+                <h1 class="font-editorial text-2xl text-noir font-normal m-0">Secure Admin &amp; POS Settings</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1.5 rounded-full text-[0.6rem] uppercase tracking-[0.18em] font-semibold border"
+                      th:classappend="${payhereConfigured} ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'">
+                    <i class="fa-solid fa-credit-card mr-1.5"></i>
+                    <span th:text="${payhereConfigured ? ('PayHere ' + payhereMode + ' Active') : 'PayHere Awaiting Credentials'}">PayHere Status</span>
+                </span>
+                <span class="px-3 py-1.5 rounded-full text-[0.6rem] uppercase tracking-[0.18em] font-semibold border"
+                      th:classappend="${cardGatewayConfigured} ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-ivory border-[#E8E5E0] text-muted'">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i>
+                    <span th:text="${cardGatewayConfigured ? 'HMAC Gateway Active' : 'No Raw Card Storage'}">Status</span>
+                </span>
+            </div>
+        </header>
+
+        <main class="lunva-admin-main p-6 sm:p-8 flex-1 max-w-5xl w-full space-y-6">
+            <div th:if="${success}" class="p-4 bg-white border border-noir text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-400 text-red-700 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/admin-settings/save}" th:object="${settings}" method="POST" class="space-y-6">
+                <!-- 1. Flagship Store Profile -->
+                <section class="bg-white border border-[#E8E5E0] p-6 shadow-sm space-y-4">
+                    <h2 class="font-editorial text-xl text-noir font-normal m-0 pb-3 border-b border-[#E8E5E0]">1. LUNVA Flagship Identity &amp; POS Receipt Header</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="dinee-label">Store Name</label>
+                            <input type="text" th:field="*{storeName}" required class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Concierge Email</label>
+                            <input type="email" th:field="*{storeEmail}" required class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Store Phone</label>
+                            <input type="text" th:field="*{storePhone}" class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Flagship Address</label>
+                            <input type="text" th:field="*{storeAddress}" class="dinee-input text-xs"/>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="dinee-label">POS Printed Receipt Footer Message</label>
+                        <textarea th:field="*{posReceiptFooter}" rows="2" class="dinee-input text-xs"></textarea>
+                    </div>
+                </section>
+
+                <!-- 2. POS Authorization & Inventory Controls -->
+                <section class="bg-white border border-[#E8E5E0] p-6 shadow-sm space-y-4">
+                    <h2 class="font-editorial text-xl text-noir font-normal m-0 pb-3 border-b border-[#E8E5E0]">2. POS Governance, Tax &amp; Stock Alerts</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="dinee-label">Cashier Max Self-Authorized Discount (%)</label>
+                            <input type="number" step="0.5" min="0" max="50" th:field="*{cashierMaxDiscountPercent}" class="dinee-input text-xs"/>
+                            <p class="text-[0.64rem] text-muted mt-1">Higher discounts require live Admin authorization in POS.</p>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Default Low-Stock Alert Threshold</label>
+                            <input type="number" min="0" max="100" th:field="*{lowStockAlertThreshold}" class="dinee-input text-xs"/>
+                            <p class="text-[0.64rem] text-muted mt-1">Highlights garments on Dashboard &amp; POS below this count.</p>
+                        </div>
+                        <div>
+                            <label class="dinee-label">POS VAT / Tax Rate (%)</label>
+                            <input type="number" step="0.5" min="0" max="50" th:field="*{taxRatePercent}" class="dinee-input text-xs"/>
+                            <p class="text-[0.64rem] text-muted mt-1">Set 0 for tax-inclusive Sri Lankan retail LKR pricing.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Courier Delivery & Bank Settlement -->
+                <section class="bg-white border border-[#E8E5E0] p-6 shadow-sm space-y-4">
+                    <h2 class="font-editorial text-xl text-noir font-normal m-0 pb-3 border-b border-[#E8E5E0]">3. Online Courier Delivery &amp; Official Bank Account</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="dinee-label">Western Province Fee (LKR)</label>
+                            <input type="number" step="10" th:field="*{westernProvinceFee}" class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Outstation Fee (LKR)</label>
+                            <input type="number" step="10" th:field="*{outstationFee}" class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Free Shipping Threshold (LKR)</label>
+                            <input type="number" step="100" th:field="*{freeDeliveryThreshold}" class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Bank Name</label>
+                            <input type="text" th:field="*{bankName}" class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Bank Account Name</label>
+                            <input type="text" th:field="*{bankAccountName}" class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Bank Account Number</label>
+                            <input type="text" th:field="*{bankAccountNumber}" class="dinee-input text-xs font-mono"/>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="dinee-label">Bank Branch</label>
+                            <input type="text" th:field="*{bankBranch}" class="dinee-input text-xs"/>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-6 pt-2">
+                        <label class="flex items-center gap-2 text-xs cursor-pointer">
+                            <input type="checkbox" th:field="*{codEnabled}" class="accent-noir w-4 h-4"/>
+                            <span>Enable Cash on Delivery (COD) for Online Store</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs cursor-pointer">
+                            <input type="checkbox" th:field="*{bankTransferEnabled}" class="accent-noir w-4 h-4"/>
+                            <span>Enable Direct Bank Transfer</span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 4. Payment Gateway Configuration (PayHere & Cashier Card Terminal) -->
+                <section class="bg-white border border-[#E8E5E0] p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E8E5E0]">
+                        <h2 class="font-editorial text-xl text-noir font-normal m-0">4. Payment Gateways — PayHere Checkout API &amp; POS Card Terminal</h2>
+                        <a href="/admin-pay" class="text-[0.64rem] uppercase tracking-[0.16em] text-gold-dark hover:text-noir font-semibold underline">Open Payments Ledger &rarr;</a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="dinee-label">PayHere Environment Mode</label>
+                            <select th:field="*{payhereMode}" class="dinee-input text-xs">
+                                <option value="SANDBOX">SANDBOX (sandbox.payhere.lk — Testing)</option>
+                                <option value="LIVE">LIVE (www.payhere.lk — Production)</option>
+                            </select>
+                            <p class="text-[0.64rem] text-muted mt-1">Always test thoroughly in SANDBOX before switching to LIVE.</p>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Public Callback Base URL (notify_url / return_url)</label>
+                            <input type="url" th:field="*{payhereBaseUrl}" placeholder="https://yourdomain.lk or http://localhost:8080" class="dinee-input text-xs font-mono"/>
+                            <p class="text-[0.64rem] text-muted mt-1">Used to build signed PayHere return, cancel, and server-side IPN notify URLs.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-6">
+                        <label class="flex items-center gap-2 text-xs cursor-pointer">
+                            <input type="checkbox" th:field="*{payhereEnabled}" class="accent-noir w-4 h-4"/>
+                            <span>Enable PayHere Online Card Checkout (when env credentials are present)</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs cursor-pointer">
+                            <input type="checkbox" th:field="*{posCardTerminalEnabled}" class="accent-noir w-4 h-4"/>
+                            <span>Enable Externally Verified Card Terminal (EDC) on Cashier POS</span>
+                        </label>
+                    </div>
+
+                    <!-- Read-Only Environment Verification Strip (NEVER exposes secrets) -->
+                    <div class="p-4 bg-ivory border border-[#E8E5E0] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-wider text-muted block">PayHere Merchant ID (Env)</span>
+                            <strong class="font-mono text-noir" th:text="${payhereMaskedMerchantId}">Not Configured</strong>
+                        </div>
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-wider text-muted block">Merchant Secret Status</span>
+                            <strong th:classappend="${payhereHasCredentials} ? 'text-emerald-700' : 'text-amber-800'"
+                                    th:text="${payhereHasCredentials ? 'Loaded from Server Env (Hidden)' : 'Missing PAYHERE_MERCHANT_SECRET'}">Hidden</strong>
+                        </div>
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-wider text-muted block">Server IPN Notify Endpoint</span>
+                            <span class="font-mono text-[0.66rem] text-noir break-all" th:text="${payhereNotifyUrl}">/api/payments/payhere/notify</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Payment Security Compliance Notice -->
+                <div class="p-4 bg-white border border-[#E8E5E0] text-xs text-muted flex items-start gap-3">
+                    <i class="fa-solid fa-lock text-gold-dark mt-0.5"></i>
+                    <div>
+                        <strong class="text-noir">Hosted Gateway Only (No Raw Card Storage):</strong> LUNVA never stores card numbers, expiry dates, or CVVs and never simulates card settlements. Merchant credentials are never saved in MySQL — set server environment variables <code class="bg-ivory px-1.5 py-0.5 text-noir">PAYHERE_MERCHANT_ID</code> and <code class="bg-ivory px-1.5 py-0.5 text-noir">PAYHERE_MERCHANT_SECRET</code> (plus optional <code class="bg-ivory px-1.5 py-0.5 text-noir">PAYHERE_MODE</code> / <code class="bg-ivory px-1.5 py-0.5 text-noir">PAYHERE_PUBLIC_BASE_URL</code>) to activate PayHere Checkout.
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="dinee-btn dinee-btn-noir px-8 py-3 text-xs">Save All Settings</button>
+                </div>
+            </form>
+        </main>
+    </div>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

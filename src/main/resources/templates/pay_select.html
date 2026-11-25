@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Track Order &amp; Delivery — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta name="description" content="Track live Sri Lankan courier delivery and fulfillment milestones for your LUNVA orders."/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              champagne: '#EBE5DC',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.26em',
+              'editorial': '0.16em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Announcement Bar -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="dinee-ticker-rotator mx-auto">
+            <span id="dineeAnnouncementText"
+                  data-messages="Islandwide Sri Lankan Courier Tracking|Complimentary Islandwide Courier on Orders Over LKR 15,000|Complimentary 14-Day Size Exchanges"
+                  class="dinee-ticker-slide text-[0.58rem] sm:text-[0.64rem] font-normal tracking-[0.16em] text-white/95">
+                Islandwide Sri Lankan Courier Tracking
+            </span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/contact" class="hover:text-white transition-colors">CONCIERGE</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+            <button type="button" onclick="openMobileMenu()" class="lg:hidden text-noir hover:text-gold-dark p-1.5 -ml-1.5 transition-colors" aria-label="Open Navigation Menu">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <a href="/" class="hidden sm:inline-flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir transition-colors">
+                <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+                <span>Home</span>
+            </a>
+            <a href="/events" class="hidden lg:inline text-[0.66rem] uppercase tracking-[0.16em] text-muted hover:text-noir transition-colors">Collections</a>
+        </div>
+
+        <a href="/" class="dinee-brand-wordmark shrink-0" aria-label="LUNVA Home">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl text-noir font-medium">LUNVA</span>
+        </a>
+
+        <div class="flex items-center justify-end gap-4 sm:gap-5 flex-1 min-w-0">
+            <a href="/cart" class="text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir transition-colors">Bag</a>
+            <a th:if="${session.user != null}" href="/user/profile" class="text-[0.66rem] uppercase tracking-[0.16em] font-medium text-noir hover:text-gold-dark" th:text="${session.user.firstName}">Account</a>
+            <a th:if="${session.user == null}" href="/user/login" class="text-noir hover:text-gold-dark text-sm" aria-label="Sign In"><i class="fa-regular fa-user"></i></a>
+        </div>
+    </header>
+
+    <!-- Sleek Noir Editorial Order Tracking Banner -->
+    <section class="bg-noir text-white py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-b border-white/10">
+        <div class="max-w-5xl mx-auto" data-anim="page-enter">
+            <nav class="text-[0.6rem] uppercase tracking-[0.22em] text-white/55 mb-3 flex items-center gap-2">
+                <a href="/" class="hover:text-white transition-colors">Home</a>
+                <span>/</span>
+                <span class="text-gold">Order Tracking</span>
+            </nav>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-normal tracking-[0.03em] text-white m-0">
+                Order Tracking
+            </h1>
+            <p class="text-xs sm:text-sm text-white/70 font-light mt-2.5 max-w-xl m-0">
+                Enter your LUNVA order reference to inspect real-time Colombo dispatch status, courier milestones, and doorstep delivery estimates.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="py-10 sm:py-16 px-4 sm:px-8 lg:px-14 max-w-5xl mx-auto w-full flex-1">
+
+        <!-- Architectural Order Lookup Card -->
+        <div class="bg-white border border-[#E8E5E0] p-6 sm:p-10 mb-8" data-anim="page-enter">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+                <div class="md:col-span-5">
+                    <label for="trackInput" class="dinee-label">Order Reference *</label>
+                    <input type="text" id="trackInput" th:value="${trackingRef}" placeholder="e.g. DNE-ABC123XYZ" class="dinee-line-input font-mono"/>
+                </div>
+                <div class="md:col-span-5">
+                    <label for="trackBillingEmail" class="dinee-label">Billing Email (Optional)</label>
+                    <input type="email" id="trackBillingEmail" placeholder="Email used during checkout" class="dinee-line-input"/>
+                </div>
+                <div class="md:col-span-2">
+                    <button type="button" onclick="trackOrderRef()" class="dinee-btn dinee-btn-noir w-full py-3.5">
+                        Track
+                    </button>
+                </div>
+            </div>
+
+            <div id="trackErrorMsg" class="mt-4 text-xs text-red-600 hidden font-medium"></div>
+            <div id="trackReturnSuccess" class="mt-4 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs hidden font-medium"></div>
+        </div>
+
+        <!-- Quick-Select Customer's Own Recent Orders -->
+        <div id="myRecentOrdersBox" class="hidden mb-8 bg-white border border-[#E8E5E0] p-6" data-anim="page-enter">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#E8E5E0]">
+                <span class="dinee-eyebrow">Your Recent Orders</span>
+                <a th:if="${isLoggedIn}" href="/user/profile" class="text-[0.62rem] uppercase tracking-[0.16em] text-noir hover:text-gold-dark font-semibold">Open Account Dashboard &rarr;</a>
+            </div>
+            <div id="myRecentOrdersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Tracking Result Card -->
+        <div id="trackingResultCard" class="hidden space-y-6">
+
+            <!-- Order Header & 6-Stage Timeline -->
+            <div class="bg-white border border-[#E8E5E0] p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E8E5E0] pb-5">
+                    <div>
+                        <span class="dinee-eyebrow block mb-1">Order Reference</span>
+                        <h2 id="trackRefDisplay" class="font-mono text-xl font-semibold text-noir m-0">DNE-XXXXXXXX</h2>
+                        <span id="trackOrderDate" class="text-[0.7rem] text-muted block mt-1">Placed on 15 Nov 2026</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="trackStatusBadge" class="px-3.5 py-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] bg-noir text-white">
+                            Confirmed
+                        </span>
+                        <span id="trackPaymentBadge" class="px-3.5 py-1.5 text-[0.64rem] font-medium uppercase tracking-[0.14em] border border-[#E8E5E0] bg-ivory text-noir">
+                            Cash on Delivery
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 6-Stage Visual Stepper -->
+                <div class="my-8">
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-4 text-center text-xs">
+                        <div class="flex flex-col items-center">
+                            <div id="step-node-1" class="w-9 h-9 rounded-full bg-noir text-white flex items-center justify-center text-xs font-bold mb-2">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <span class="text-[0.62rem] font-semibold text-noir uppercase tracking-[0.12em]">1. Confirmed</span>
+                            <span class="text-[0.6rem] text-muted hidden sm:block mt-0.5">Order Logged</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div id="step-node-2" class="w-9 h-9 rounded-full border border-[#D4CFC7] bg-white text-muted flex items-center justify-center text-xs font-bold mb-2">
+                                <i class="fa-solid fa-scissors"></i>
+                            </div>
+                            <span class="text-[0.62rem] font-semibold text-muted uppercase tracking-[0.12em]">2. Processing</span>
+                            <span class="text-[0.6rem] text-muted hidden sm:block mt-0.5">Quality Check</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div id="step-node-3" class="w-9 h-9 rounded-full border border-[#D4CFC7] bg-white text-muted flex items-center justify-center text-xs font-bold mb-2">
+                                <i class="fa-solid fa-box-archive"></i>
+                            </div>
+                            <span class="text-[0.62rem] font-semibold text-muted uppercase tracking-[0.12em]">3. Packed</span>
+                            <span class="text-[0.6rem] text-muted hidden sm:block mt-0.5">Gift Box</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div id="step-node-4" class="w-9 h-9 rounded-full border border-[#D4CFC7] bg-white text-muted flex items-center justify-center text-xs font-bold mb-2">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <span class="text-[0.62rem] font-semibold text-muted uppercase tracking-[0.12em]">4. Shipped</span>
+                            <span class="text-[0.6rem] text-muted hidden sm:block mt-0.5">In Transit</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div id="step-node-5" class="w-9 h-9 rounded-full border border-[#D4CFC7] bg-white text-muted flex items-center justify-center text-xs font-bold mb-2">
+                                <i class="fa-solid fa-motorcycle"></i>
+                            </div>
+                            <span class="text-[0.62rem] font-semibold text-muted uppercase tracking-[0.12em]">5. Out</span>
+                            <span class="text-[0.6rem] text-muted hidden sm:block mt-0.5">Rider En Route</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div id="step-node-6" class="w-9 h-9 rounded-full border border-[#D4CFC7] bg-white text-muted flex items-center justify-center text-xs font-bold mb-2">
+                                <i class="fa-solid fa-house-chimney-check"></i>
+                            </div>
+                            <span class="text-[0.62rem] font-semibold text-muted uppercase tracking-[0.12em]">6. Delivered</span>
+                            <span class="text-[0.6rem] text-muted hidden sm:block mt-0.5">Completed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Courier Partner Banner -->
+                <div class="bg-ivory border border-[#E8E5E0] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold block">Courier Partner</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <i class="fa-solid fa-shield-halved text-gold-dark"></i>
+                            <strong id="trackCourierName" class="text-sm text-noir font-medium">Prompt Xpress Priority Courier</strong>
+                        </div>
+                        <span id="trackEstimatedDate" class="text-xs text-muted block mt-1">Expected Delivery: <strong>1–2 Business Days</strong></span>
+                    </div>
+
+                    <div id="genuineCourierTrackWrap" class="hidden">
+                        <a id="genuineCourierTrackBtn" href="#" target="_blank" rel="noopener noreferrer" class="dinee-btn dinee-btn-noir py-2.5 px-5 text-xs">
+                            <span>Track on Courier Portal</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[0.62rem]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Exception notices -->
+                <div id="statusAlertBox" class="mt-4 p-4 border text-xs hidden">
+                    <div id="statusAlertText"></div>
+                </div>
+            </div>
+
+            <!-- Two-Column Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white border border-[#E8E5E0] p-6 text-xs space-y-3.5">
+                    <h3 class="font-editorial text-xl font-normal text-noir pb-3 border-b border-[#E8E5E0] m-0">Delivery Information</h3>
+                    <div>
+                        <span class="text-muted text-[0.6rem] uppercase tracking-[0.16em] block">Recipient</span>
+                        <strong id="trackCustomerName" class="text-noir text-sm font-medium">Client Name</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted text-[0.6rem] uppercase tracking-[0.16em] block">Contact</span>
+                        <span id="trackCustomerContact" class="text-noir font-mono">+94 77 •••• •• • client@example.com</span>
+                    </div>
+                    <div>
+                        <span class="text-muted text-[0.6rem] uppercase tracking-[0.16em] block">Destination</span>
+                        <p id="trackAddressDisplay" class="text-noir leading-relaxed font-medium m-0">Colombo 07, Western Province, Sri Lanka</p>
+                    </div>
+                    <div class="pt-3 border-t border-[#E8E5E0] flex justify-between text-muted text-[0.7rem]">
+                        <span>Packaging</span>
+                        <strong class="text-noir font-medium">LUNVA Signature Presentation Box</strong>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-[#E8E5E0] p-6 text-xs space-y-3.5">
+                    <h3 class="font-editorial text-xl font-normal text-noir pb-3 border-b border-[#E8E5E0] m-0">Order Summary</h3>
+                    <div id="trackItemsContainer" class="space-y-3 max-h-48 overflow-y-auto pr-1"></div>
+                    <div class="pt-3 border-t border-[#E8E5E0] space-y-2 text-[0.72rem]">
+                        <div class="flex justify-between text-muted">
+                            <span>Delivery Fee</span>
+                            <span id="trackDeliveryFee" class="font-medium text-noir">LKR 0.00</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-semibold text-noir pt-2 border-t border-[#E8E5E0]">
+                            <span>Grand Total</span>
+                            <span id="trackGrandTotal" class="text-noir">LKR 0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestone Audit Trail -->
+            <div class="bg-white border border-[#E8E5E0] p-6 sm:p-8">
+                <h3 class="font-editorial text-xl font-normal text-noir pb-3 border-b border-[#E8E5E0] mb-5 m-0">
+                    Fulfillment &amp; Courier Timeline
+                </h3>
+                <div id="trackHistoryTimeline" class="space-y-4"></div>
+            </div>
+
+            <!-- Returns & Exchanges Action Card (Consistent 14-Day Policy) -->
+            <div class="bg-white border border-[#E8E5E0] p-6 sm:p-7 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <span class="dinee-eyebrow mb-1">Complimentary 14-Day Guarantee</span>
+                    <h3 class="font-editorial text-xl font-normal text-noir m-0">Size Adjustment or Style Exchange</h3>
+                    <p class="text-xs text-muted mt-1 max-w-md font-light m-0">
+                        Need a different size or shade? Request a complimentary doorstep exchange within 14 days of delivery on unworn garments with original tags.
+                    </p>
+                </div>
+                <button type="button" onclick="openReturnModal()" class="dinee-btn dinee-btn-outline py-3 px-6 text-xs whitespace-nowrap">
+                    <i class="fa-solid fa-arrow-rotate-left text-[0.65rem]"></i>
+                    <span>Request Return / Exchange</span>
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Return & Exchange Modal -->
+    <div id="returnExchangeModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[3100] flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-[#E8E5E0] max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-[#E8E5E0] pb-4 mb-5">
+                <div>
+                    <span class="dinee-eyebrow block">Client Concierge</span>
+                    <h3 class="font-editorial text-2xl font-normal text-noir m-0">Return or Exchange</h3>
+                </div>
+                <button type="button" onclick="closeReturnModal()" class="text-muted hover:text-noir text-lg p-1" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="returnForm" onsubmit="submitReturnRequest(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="dinee-label">Request Type *</label>
+                    <select id="returnType" class="dinee-input text-xs bg-white font-medium">
+                        <option value="EXCHANGE" selected>Exchange for Different Size / Colour</option>
+                        <option value="RETURN">Return for Store Credit / Refund</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Primary Reason *</label>
+                    <select id="returnReason" class="dinee-input text-xs bg-white">
+                        <option value="Size too small">Size too small</option>
+                        <option value="Size too large">Size too large</option>
+                        <option value="Colour preference">Colour preference</option>
+                        <option value="Textile / Fabric preference">Textile / Fabric preference</option>
+                        <option value="Minor tailoring imperfection">Minor tailoring imperfection</option>
+                        <option value="Other">Other Reason</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Preferred Replacement Piece / Size</label>
+                    <input type="text" id="returnPreferredItem" placeholder="e.g. Size L in Ivory" class="dinee-input text-xs"/>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Additional Notes</label>
+                    <textarea id="returnComments" rows="3" placeholder="Share any delivery window or sizing preferences..." class="dinee-input text-xs resize-none"></textarea>
+                </div>
+
+                <div id="returnFormFeedback" class="p-3 bg-red-50 text-red-700 text-xs hidden"></div>
+
+                <div class="pt-3 border-t border-[#E8E5E0] flex gap-3">
+                    <button type="submit" id="returnSubmitBtn" class="dinee-btn dinee-btn-noir flex-1 py-3.5 text-xs">
+                        Submit Request
+                    </button>
+                    <button type="button" onclick="closeReturnModal()" class="dinee-btn dinee-btn-outline py-3.5 px-5 text-xs">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Luxury Black Footer -->
+    <footer class="dinee-footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span class="text-white/35 mx-1.5">|</span> <span class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/about" class="hover:text-white transition-colors">About</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button type="button" onclick="closeMobileMenu()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shop All Collections</a>
+                    <div class="dinee-mobile-nav-group grid grid-cols-2 gap-y-2.5 gap-x-3 py-3 border-b border-[#F0EDE8] text-[0.7rem] font-normal normal-case tracking-normal text-muted">
+                        <a href="/events?category=Dresses" class="hover:text-noir">Dresses</a>
+                        <a href="/events?category=Tops+%26+Blouses" class="hover:text-noir">Tops &amp; Blouses</a>
+                        <a href="/events?category=Trousers+%26+Pants" class="hover:text-noir">Trousers &amp; Pants</a>
+                        <a href="/events?category=Denim+%26+Jeans" class="hover:text-noir">Denim &amp; Jeans</a>
+                        <a href="/events?category=Co-ord+Sets" class="hover:text-noir">Co-ord Sets</a>
+                        <a href="/events?category=Skirts" class="hover:text-noir">Skirts</a>
+                        <a href="/events?category=Shorts" class="hover:text-noir">Shorts</a>
+                        <a href="/events?category=Menswear" class="hover:text-noir">Menswear</a>
+                        <a href="/events?category=Basics" class="hover:text-noir">Basics</a>
+                        <a href="/events?category=Accessories" class="hover:text-noir">Accessories</a>
+                    </div>
+                    <a href="/cart" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shopping Bag</a>
+                    <a href="/track" class="block py-2.5 text-gold-dark border-b border-[#F0EDE8]">Track Order</a>
+                    <a href="/contact" class="block py-2.5 text-noir hover:text-gold-dark">Contact Us</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a th:if="${session.user == null}" href="/user/login" class="dinee-btn dinee-btn-noir w-full text-center">Sign In / Register</a>
+                <a th:if="${session.user != null}" href="/user/profile" class="dinee-btn dinee-btn-outline w-full text-center">My Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let currentLoadedOrder = null;
+
+        function openMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('mobileDrawerOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'mobileDrawerOverlay') closeMobileMenu();
+        });
+
+        function trackOrderRef() {
+            const input = document.getElementById('trackInput').value.trim();
+            const billingEmail = (document.getElementById('trackBillingEmail')?.value || '').trim();
+            const card = document.getElementById('trackingResultCard');
+            const err = document.getElementById('trackErrorMsg');
+            if (!input) return;
+
+            err.classList.add('hidden');
+
+            const query = billingEmail ? `?email=${encodeURIComponent(billingEmail)}` : '';
+            fetch(`/api/orders/track/${encodeURIComponent(input)}${query}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.found) {
+                        currentLoadedOrder = data;
+                        renderOrderTracking(data);
+                        card.classList.remove('hidden');
+                        if (window.DineeAnim && typeof window.DineeAnim.revealPanel === 'function') {
+                            window.DineeAnim.revealPanel(card);
+                        }
+                        window.history.replaceState({}, '', `/track?ref=${encodeURIComponent(data.trackingNumber)}`);
+                    } else {
+                        card.classList.add('hidden');
+                        err.classList.remove('hidden');
+                        err.innerText = data.message || "No order found with the reference provided.";
+                    }
+                })
+                .catch(() => {
+                    card.classList.add('hidden');
+                    err.classList.remove('hidden');
+                    err.innerText = "Error querying order tracking system. Please check your reference.";
+                });
+        }
+
+        function renderOrderTracking(data) {
+            document.getElementById('trackRefDisplay').innerText = data.trackingNumber || ('#ORD-' + data.orderId);
+            document.getElementById('trackStatusBadge').innerText = data.deliveryStatus || 'Confirmed';
+            document.getElementById('trackPaymentBadge').innerText = data.paymentMethod === 'COD' ? 'Cash on Delivery' : (data.paymentMethod === 'BANK_TRANSFER' ? 'Bank Transfer' : 'Verified Gateway');
+
+            if (data.orderDate) {
+                const d = new Date(data.orderDate);
+                document.getElementById('trackOrderDate').innerText = `Placed on ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+            }
+
+            document.getElementById('trackCustomerName').innerText = data.customerName || 'LUNVA Client';
+            document.getElementById('trackCustomerContact').innerText = `${data.phone || '••••••••'} • ${data.email || '••••••••'}`;
+            document.getElementById('trackAddressDisplay').innerText = `${data.shippingAddress || 'Confidential Address'}, ${data.city || 'Colombo'}, ${data.district || 'Western Province'}, Sri Lanka`;
+
+            document.getElementById('trackCourierName').innerText = data.courierName || 'LUNVA Priority Express Courier';
+            document.getElementById('trackEstimatedDate').innerHTML = `Expected Delivery: <strong>${data.estimatedDeliveryDate || '1–2 Business Days'}</strong>`;
+
+            const courierWrap = document.getElementById('genuineCourierTrackWrap');
+            const courierBtn = document.getElementById('genuineCourierTrackBtn');
+            if (data.courierTrackingUrl && data.courierTrackingUrl.startsWith('http')) {
+                courierWrap.classList.remove('hidden');
+                courierBtn.href = data.courierTrackingUrl;
+            } else {
+                courierWrap.classList.add('hidden');
+            }
+
+            updateStepper(data.deliveryStatus);
+
+            const alertBox = document.getElementById('statusAlertBox');
+            const alertText = document.getElementById('statusAlertText');
+            const status = (data.deliveryStatus || '').toLowerCase();
+
+            if (status.includes('failed')) {
+                alertBox.className = "mt-4 p-4 border border-amber-300 bg-amber-50 text-amber-800 text-xs block";
+                alertText.innerHTML = `<strong>Delivery Attempt Update:</strong> The courier attempted delivery but recipient was unavailable. Re-dispatch is scheduled for the next business day.`;
+            } else if (status.includes('returned')) {
+                alertBox.className = "mt-4 p-4 border border-purple-300 bg-purple-50 text-purple-900 text-xs block";
+                alertText.innerHTML = `<strong>Return Received:</strong> Garment received at LUNVA Colombo 07. Our concierge team is processing your exchange or store credit.`;
+            } else if (status.includes('cancelled')) {
+                alertBox.className = "mt-4 p-4 border border-red-300 bg-red-50 text-red-800 text-xs block";
+                alertText.innerHTML = `<strong>Order Cancelled:</strong> This order has been cancelled and associated stock reservations released.`;
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            const itemsContainer = document.getElementById('trackItemsContainer');
+            const items = data.items && data.items.length > 0 ? data.items : [{
+                garmentName: data.garmentName,
+                size: data.selectedSize,
+                color: data.selectedColor,
+                quantity: data.quantity,
+                price: data.totalAmount,
+                imageUrl: ''
+            }];
+
+            itemsContainer.innerHTML = items.map(item => `
+                <div class="flex items-center gap-3.5 py-2.5 border-b border-[#E8E5E0] last:border-b-0">
+                    <img src="${item.imageUrl || '/images/lunva-image-required.svg'}"
+                         alt="${item.garmentName}" class="w-12 aspect-[3/4] object-cover object-top border border-[#E8E5E0] bg-ivory shrink-0"/>
+                    <div class="flex-1 text-xs min-w-0">
+                        <strong class="text-noir block font-medium truncate">${item.garmentName}</strong>
+                        <span class="text-[0.65rem] text-muted">Size: <strong>${item.size || 'M'}</strong> &middot; Shade: <strong>${item.color || 'Signature'}</strong> &middot; Qty: <strong>${item.quantity || 1}</strong></span>
+                        <div class="text-xs font-semibold text-noir mt-0.5">LKR ${Number(item.price || 0).toLocaleString()}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('trackDeliveryFee').innerText = (data.deliveryFee && data.deliveryFee > 0) ? ('LKR ' + Number(data.deliveryFee).toLocaleString('en-US', { minimumFractionDigits: 2 })) : 'Complimentary';
+            document.getElementById('trackGrandTotal').innerText = 'LKR ' + Number(data.totalAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+            const histContainer = document.getElementById('trackHistoryTimeline');
+            if (data.history && data.history.length > 0) {
+                histContainer.innerHTML = data.history.map(h => {
+                    const dateStr = h.timestamp ? new Date(h.timestamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+                    return `
+                        <div class="flex items-start gap-3.5 relative pb-4 border-b border-[#F0EDE8] last:border-b-0 last:pb-0">
+                            <div class="w-6 h-6 rounded-full bg-noir text-white flex items-center justify-center text-[0.58rem] shrink-0 mt-0.5">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div class="flex-1 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <strong class="text-noir font-medium">${h.statusTitle || h.status}</strong>
+                                    <span class="text-[0.62rem] text-muted font-mono">${dateStr}</span>
+                                </div>
+                                <p class="text-[0.72rem] text-muted mt-0.5 mb-0">${h.statusDescription || ''}</p>
+                                <span class="text-[0.58rem] uppercase tracking-[0.16em] text-gold-dark font-semibold mt-1 inline-block">
+                                    <i class="fa-solid fa-location-dot mr-1"></i>${h.location || 'LUNVA Colombo 07'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                histContainer.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-6 h-6 rounded-full bg-noir text-white flex items-center justify-center text-[0.58rem] shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="text-xs">
+                            <strong class="text-noir font-medium">Order Confirmed</strong>
+                            <p class="text-[0.72rem] text-muted mt-0.5 mb-0">Order verified and logged at LUNVA Colombo 07.</p>
+                            <span class="text-[0.58rem] uppercase tracking-[0.16em] text-gold-dark font-semibold mt-1 inline-block">LUNVA Colombo 07</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateStepper(statusStr) {
+            const s = (statusStr || '').toLowerCase();
+            for (let i = 1; i <= 6; i++) {
+                const node = document.getElementById(`step-node-${i}`);
+                if (!node) continue;
+                node.className = "w-9 h-9 rounded-full border border-[#D4CFC7] bg-white text-muted flex items-center justify-center text-xs font-bold mb-2";
+            }
+
+            const activeClass = "w-9 h-9 rounded-full bg-noir text-white flex items-center justify-center text-xs font-bold mb-2 shadow-sm";
+            let currentStage = 1;
+            if (s.includes('confirm') || s.includes('pending')) currentStage = 1;
+            if (s.includes('process') || s.includes('tailor')) currentStage = 2;
+            if (s.includes('pack')) currentStage = 3;
+            if (s.includes('ship') || s.includes('dispatch') || s.includes('transit')) currentStage = 4;
+            if (s.includes('out for delivery') || s.includes('rider')) currentStage = 5;
+            if (s.includes('deliver') && !s.includes('out') && !s.includes('fail')) currentStage = 6;
+
+            for (let i = 1; i <= currentStage; i++) {
+                const node = document.getElementById(`step-node-${i}`);
+                if (node) node.className = activeClass;
+            }
+        }
+
+        function openReturnModal() {
+            if (!currentLoadedOrder) return;
+            document.getElementById('returnExchangeModal').classList.remove('hidden');
+        }
+        function closeReturnModal() {
+            document.getElementById('returnExchangeModal').classList.add('hidden');
+        }
+
+        function submitReturnRequest(e) {
+            e.preventDefault();
+            if (!currentLoadedOrder) return;
+
+            const btn = document.getElementById('returnSubmitBtn');
+            const feedback = document.getElementById('returnFormFeedback');
+            feedback.classList.add('hidden');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Submitting...`;
+
+            fetch(`/api/orders/${currentLoadedOrder.orderId}/return-exchange`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    type: document.getElementById('returnType').value,
+                    reason: document.getElementById('returnReason').value,
+                    preferredItem: document.getElementById('returnPreferredItem').value,
+                    comments: document.getElementById('returnComments').value
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = `Submit Request`;
+                if (data.success) {
+                    const succBanner = document.getElementById('trackReturnSuccess');
+                    if (succBanner) {
+                        succBanner.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>${data.message || "Your return/exchange request has been logged with LUNVA Concierge."}`;
+                        succBanner.classList.remove('hidden');
+                    }
+                    closeReturnModal();
+                    trackOrderRef();
+                } else {
+                    feedback.innerText = data.message || "Failed to submit request.";
+                    feedback.classList.remove('hidden');
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = `Submit Request`;
+                feedback.innerText = "Error communicating with returns desk. Please retry.";
+                feedback.classList.remove('hidden');
+            });
+        }
+
+        function loadMyRecentOrders() {
+            fetch('/api/orders/my-recent')
+                .then(res => res.json())
+                .then(orders => {
+                    if (!Array.isArray(orders) || orders.length === 0) return;
+                    const box = document.getElementById('myRecentOrdersBox');
+                    const grid = document.getElementById('myRecentOrdersGrid');
+                    if (!box || !grid) return;
+                    box.classList.remove('hidden');
+                    grid.innerHTML = orders.map(o => `
+                        <button type="button" onclick="selectRecentOrder('${o.trackingNumber}')"
+                                class="flex items-center gap-3.5 p-3.5 bg-ivory hover:bg-white border border-[#E8E5E0] hover:border-noir text-left transition-all">
+                            <img src="${o.imageUrl || '/images/lunva-image-required.svg'}" alt="${o.garmentName}" class="w-12 aspect-[3/4] object-cover object-top border border-[#E8E5E0] shrink-0 bg-white"/>
+                            <div class="min-w-0 flex-1 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono font-semibold text-noir">${o.trackingNumber}</span>
+                                    <span class="text-[0.58rem] uppercase tracking-[0.14em] px-2 py-0.5 bg-white border border-[#E8E5E0] font-semibold text-gold-dark">${o.deliveryStatus}</span>
+                                </div>
+                                <div class="text-noir font-medium truncate mt-1">${o.garmentName}</div>
+                                <div class="text-[0.66rem] text-muted mt-0.5">LKR ${Number(o.totalAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                            </div>
+                        </button>
+                    `).join('');
+                })
+                .catch(() => {});
+        }
+
+        function selectRecentOrder(ref) {
+            const input = document.getElementById('trackInput');
+            if (input) {
+                input.value = ref;
+                trackOrderRef();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMyRecentOrders();
+            const input = document.getElementById('trackInput');
+            if (input && input.value.trim() !== '') {
+                trackOrderRef();
+            }
+            input?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') trackOrderRef();
+            });
+            document.getElementById('trackBillingEmail')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') trackOrderRef();
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+</body>
+</html>

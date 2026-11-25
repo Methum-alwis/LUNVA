@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sales Reports &amp; Commercial Analytics — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF', ivory: '#F7F5F1', 'ivory-soft': '#F2EFE9', muted: '#726D66', gold: '#B99A75', 'gold-dark': '#967856' },
+            fontFamily: { editorial: ['Cormorant Garamond', 'serif'], wordmark: ['Cinzel', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans min-h-screen flex">
+
+    <!-- Collapsible Luxury Sidebar -->
+    <aside id="lunvaAdminSidebar" class="lunva-sidebar hidden md:flex flex-col justify-between shrink-0">
+        <div class="lunva-sidebar-pad px-4 py-5">
+            <div class="flex items-center justify-between gap-2 pb-5 mb-3 border-b border-[#EFECE5]">
+                <a href="/admin-dashboard" class="lunva-brand-full block min-w-0 group">
+                    <span style="font-family: 'Cinzel', Georgia, serif;" class="text-[1.45rem] tracking-[0.34em] text-[#171717] font-medium block leading-none group-hover:text-[#967856] transition-colors">LUNVA</span>
+                    <span class="text-[0.54rem] tracking-[0.26em] uppercase text-[#967856] font-semibold mt-1.5 block">Atelier Control Center</span>
+                </a>
+                <a href="/admin-dashboard" class="lunva-brand-mini w-10 h-10 rounded-xl bg-[#171717] text-[#B99A75] items-center justify-center mx-auto font-semibold text-base tracking-widest" style="font-family: 'Cinzel', Georgia, serif;" title="LUNVA Admin">L</a>
+                <button type="button" data-sidebar-toggle="desktop" aria-label="Toggle sidebar width" aria-expanded="true"
+                        class="w-7 h-7 rounded-lg border border-[#E8E4DC] bg-[#F7F5F1] hover:bg-[#171717] hover:text-white text-[#726D66] flex items-center justify-center transition-colors shrink-0">
+                    <i class="fa-solid fa-angles-left text-xs"></i>
+                </button>
+            </div>
+            <nav class="space-y-0.5" aria-label="Admin Navigation">
+                <div class="lunva-nav-group-title">Overview</div>
+                <a href="/admin-dashboard" class="lunva-nav-link"><i class="fa-solid fa-gauge-high"></i><span class="lunva-nav-label">Dashboard</span></a>
+                <a href="/admin-report.html" class="lunva-nav-link is-active"><i class="fa-solid fa-chart-line"></i><span class="lunva-nav-label">Reports</span></a>
+                <div class="lunva-nav-group-title">Catalog &amp; Merchandising</div>
+                <a href="/admin-events" class="lunva-nav-link"><i class="fa-solid fa-shirt"></i><span class="lunva-nav-label">Products</span></a>
+                <a href="/admin-catalog" class="lunva-nav-link"><i class="fa-solid fa-layer-group"></i><span class="lunva-nav-label">Categories</span></a>
+                <a href="/admin-events?status=LOW_STOCK" class="lunva-nav-link"><i class="fa-solid fa-boxes-stacked"></i><span class="lunva-nav-label">Inventory</span></a>
+                <a href="/admin-discounts" class="lunva-nav-link"><i class="fa-solid fa-percent"></i><span class="lunva-nav-label">Discounts</span></a>
+                <a href="/admin-images" class="lunva-nav-link"><i class="fa-solid fa-images"></i><span class="lunva-nav-label">Image Studio</span></a>
+                <a href="/admin-banners" class="lunva-nav-link"><i class="fa-solid fa-panorama"></i><span class="lunva-nav-label">Banners</span></a>
+                <div class="lunva-nav-group-title">Sales &amp; People</div>
+                <a href="/admin-book" class="lunva-nav-link"><i class="fa-solid fa-clipboard-list"></i><span class="lunva-nav-label">Orders</span></a>
+                <a href="/admin-pay" class="lunva-nav-link"><i class="fa-solid fa-receipt"></i><span class="lunva-nav-label">Payments</span></a>
+                <a href="/admin-user?roleFilter=CUSTOMER" class="lunva-nav-link"><i class="fa-solid fa-users"></i><span class="lunva-nav-label">Customers</span></a>
+                <a href="/admin-user?roleFilter=CASHIER" class="lunva-nav-link"><i class="fa-solid fa-user-tie"></i><span class="lunva-nav-label">Cashiers</span></a>
+                <a href="/admin-settings" class="lunva-nav-link"><i class="fa-solid fa-sliders"></i><span class="lunva-nav-label">Settings</span></a>
+            </nav>
+            <div class="mt-5 pt-4 border-t border-[#EFECE5]">
+                <a href="/pos" class="lunva-pos-launch" title="Launch Cashier POS Terminal">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-lg bg-[#B99A75]/20 border border-[#B99A75]/40 text-[#B99A75] flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-cash-register text-xs"></i>
+                        </span>
+                        <div class="lunva-pos-label min-w-0">
+                            <div class="text-[0.66rem] uppercase tracking-[0.16em] font-semibold text-white leading-tight">Cashier POS</div>
+                            <div class="text-[0.58rem] text-white/60 leading-tight mt-0.5">Open In-Store Terminal</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-[0.65rem] text-[#B99A75] lunva-pos-label"></i>
+                </a>
+            </div>
+        </div>
+        <div class="lunva-sidebar-pad px-4 py-4 border-t border-[#EFECE5] space-y-1">
+            <a href="/" target="_blank" class="lunva-nav-link text-xs"><i class="fa-solid fa-arrow-up-right-from-square"></i><span class="lunva-nav-label">View Online Store</span></a>
+            <a href="/user/logout" class="lunva-nav-link text-xs text-red-700 hover:bg-red-50"><i class="fa-solid fa-right-from-bracket text-red-600"></i><span class="lunva-nav-label">Sign Out</span></a>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <!-- Sticky Topbar -->
+        <div class="lunva-topbar px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" data-sidebar-toggle="mobile" aria-label="Open admin menu"
+                        class="md:hidden w-9 h-9 rounded-xl border border-[#E8E4DC] bg-white text-[#171717] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <a href="/admin-dashboard" class="md:hidden font-wordmark tracking-[0.28em] text-base text-[#171717]">LUNVA</a>
+                <div class="lunva-search-wrap relative hidden sm:block w-64 lg:w-96">
+                    <div class="lunva-search-box px-3.5 py-2">
+                        <i class="fa-solid fa-magnifying-glass text-[#967856] text-xs mr-2.5"></i>
+                        <input type="text" id="adminGlobalSearch" autocomplete="off" placeholder="Search products, SKU, orders, or pages..." class="w-full bg-transparent outline-none text-xs text-[#171717]"/>
+                        <kbd class="hidden lg:inline-block whitespace-nowrap shrink-0 px-1.5 py-0.5 text-[0.55rem] font-mono bg-white border border-[#E8E4DC] rounded text-[#726D66] ml-2">Ctrl K</kbd>
+                    </div>
+                    <div id="adminSearchResults" class="lunva-popover left-0 right-auto w-full min-w-[320px] max-h-[70vh] overflow-y-auto lunva-scroll"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <a href="/pos" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] hover:bg-[#2C2722] text-white text-[0.64rem] font-semibold uppercase tracking-[0.14em] transition-colors">
+                    <i class="fa-solid fa-cash-register text-[#B99A75]"></i> POS
+                </a>
+                <div class="relative">
+                    <button type="button" id="adminNotifBtn" aria-label="Notifications" class="relative w-9 h-9 rounded-xl border border-[#E8E4DC] bg-white hover:border-[#171717] text-[#171717] flex items-center justify-center transition-colors">
+                        <i class="fa-regular fa-bell text-sm"></i>
+                        <span id="adminNotifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B99A75] text-white text-[0.56rem] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <div id="adminNotifPanel" class="lunva-popover w-80 sm:w-96 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                            <span class="text-[0.62rem] uppercase tracking-[0.2em] font-bold text-[#171717]">Operations Alerts</span>
+                            <a href="/admin-events?status=LOW_STOCK" class="text-[0.62rem] text-[#967856] font-semibold">Inventory &rarr;</a>
+                        </div>
+                        <div id="adminNotifList" class="p-2 max-h-80 overflow-y-auto lunva-scroll space-y-1"></div>
+                    </div>
+                </div>
+                <a href="/admin-dashboard" class="lunva-btn lunva-btn-outline text-[0.62rem] py-1.5 px-3">Overview</a>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="lunvaAdminMobileOverlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm md:hidden">
+            <div class="w-72 max-w-[85vw] h-full bg-white p-5 flex flex-col justify-between overflow-y-auto shadow-2xl">
+                <div>
+                    <div class="flex items-center justify-between pb-4 mb-3 border-b border-[#EFECE5]">
+                        <span class="font-wordmark text-xl tracking-[0.3em]">LUNVA</span>
+                        <button type="button" id="lunvaAdminMobileClose" class="w-8 h-8 rounded-lg bg-[#F7F5F1] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <nav class="space-y-1">
+                        <a href="/admin-dashboard" class="lunva-nav-link"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+                        <a href="/admin-events" class="lunva-nav-link"><i class="fa-solid fa-shirt"></i><span>Products</span></a>
+                        <a href="/admin-catalog" class="lunva-nav-link"><i class="fa-solid fa-layer-group"></i><span>Categories &amp; Discounts</span></a>
+                        <a href="/admin-book" class="lunva-nav-link"><i class="fa-solid fa-clipboard-list"></i><span>Orders</span></a>
+                        <a href="/admin-report.html" class="lunva-nav-link is-active"><i class="fa-solid fa-chart-line"></i><span>Reports</span></a>
+                        <a href="/admin-settings" class="lunva-nav-link"><i class="fa-solid fa-sliders"></i><span>Settings</span></a>
+                    </nav>
+                </div>
+                <a href="/pos" class="lunva-pos-launch justify-center text-xs"><i class="fa-solid fa-cash-register text-[#B99A75]"></i><span>Open Cashier POS</span></a>
+            </div>
+        </div>
+
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.26em] text-gold-dark font-semibold block">Commercial Intelligence &amp; Exports</span>
+                <h1 class="font-editorial text-2xl sm:text-3xl text-noir font-medium m-0">Executive Sales &amp; Inventory Reports</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/api/reports/export/csv?type=sales" class="lunva-btn lunva-btn-outline text-[0.62rem] py-2 px-3.5"><i class="fa-solid fa-file-csv text-gold-dark"></i>Sales CSV</a>
+                <a href="/api/reports/export/csv?type=inventory" class="lunva-btn lunva-btn-outline text-[0.62rem] py-2 px-3.5"><i class="fa-solid fa-boxes-stacked text-gold-dark"></i>Inventory CSV</a>
+                <a href="/api/reports/export/csv?type=shifts" class="lunva-btn lunva-btn-outline text-[0.62rem] py-2 px-3.5"><i class="fa-solid fa-cash-register text-gold-dark"></i>Shifts CSV</a>
+                <a href="/admin-report/print" target="_blank" class="lunva-btn lunva-btn-noir text-[0.62rem] py-2 px-4"><i class="fa-solid fa-file-pdf text-gold"></i>Print / Export PDF</a>
+            </div>
+        </header>
+
+        <main class="p-5 sm:p-8 space-y-6 flex-1 max-w-[1600px] w-full mx-auto">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-dash-reveal>
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold">Verified Revenue</span>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-coins"></i></span>
+                    </div>
+                    <div class="font-sans text-2xl font-bold text-noir mt-2" id="totalRevenue">LKR 0.00</div>
+                    <div class="text-[0.66rem] text-muted mt-1" id="channelSplitLabel">Online: LKR 0 &bull; POS: LKR 0</div>
+                </div>
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold">Orders (Online &amp; POS)</span>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+                    </div>
+                    <div class="font-sans text-2xl font-bold text-noir mt-2" id="totalOrders">0</div>
+                    <div class="text-[0.66rem] text-muted mt-1" id="ordersSplitLabel">Online: 0 &bull; In-Store POS: 0</div>
+                </div>
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold">Catalog &amp; Stock</span>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-shirt"></i></span>
+                    </div>
+                    <div class="font-sans text-2xl font-bold text-noir mt-2" id="totalProducts">0</div>
+                    <div class="text-[0.66rem] text-muted mt-1" id="inventoryAlertsLabel">Low stock: 0 &bull; Pending photos: 0</div>
+                </div>
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <span class="text-[0.6rem] uppercase tracking-[0.18em] text-muted font-semibold">Customers &amp; Avg Sale</span>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-users"></i></span>
+                    </div>
+                    <div class="font-sans text-2xl font-bold text-noir mt-2" id="totalUsers">0</div>
+                    <div class="text-[0.66rem] text-muted mt-1" id="averageTransaction">Avg Sale: LKR 0.00</div>
+                </div>
+            </div>
+
+            <!-- Interactive Chart + Catalog Mix -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" data-dash-reveal>
+                <div class="lg:col-span-8 lunva-card p-6">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-[#EFECE5]">
+                        <div>
+                            <h2 class="font-editorial text-2xl text-noir font-medium m-0">Daily, Weekly &amp; Monthly Sales Trajectory</h2>
+                            <span class="text-xs text-muted">Online storefront vs physical-store POS revenue (MySQL live)</span>
+                        </div>
+                        <div class="lunva-pill-tabs" id="repPeriodTabs">
+                            <button type="button" onclick="loadSeries('daily', this)" class="rep-tab lunva-pill-tab is-active">Daily</button>
+                            <button type="button" onclick="loadSeries('weekly', this)" class="rep-tab lunva-pill-tab">Weekly</button>
+                            <button type="button" onclick="loadSeries('monthly', this)" class="rep-tab lunva-pill-tab">Monthly</button>
+                        </div>
+                    </div>
+                    <div class="h-72 relative">
+                        <canvas id="reportSalesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 lunva-card p-6 space-y-5">
+                    <h2 class="font-editorial text-2xl text-noir font-medium m-0 pb-3 border-b border-[#EFECE5]">Catalog &amp; Stock Health</h2>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between text-muted mb-1"><span>In-Stock Availability</span><strong class="text-noir" id="metricInStockPct">0%</strong></div>
+                            <div class="w-full bg-[#EFECE5] rounded-full h-2 overflow-hidden"><div id="barInStockPct" class="bg-noir h-full rounded-full transition-all duration-500" style="width:0%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-muted mb-1"><span>Verified Studio Photos</span><strong class="text-noir" id="metricImageReadyPct">0%</strong></div>
+                            <div class="w-full bg-[#EFECE5] rounded-full h-2 overflow-hidden"><div id="barImageReadyPct" class="bg-gold-dark h-full rounded-full transition-all duration-500" style="width:0%"></div></div>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-[#EFECE5]">
+                        <span class="text-[0.6rem] uppercase tracking-[0.16em] text-muted font-semibold block mb-2">Department Catalog Mix</span>
+                        <div id="categoryBreakdownList" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cashier Shifts Summary Table -->
+            <div class="lunva-card overflow-hidden" data-dash-reveal>
+                <div class="p-5 border-b border-[#EFECE5] bg-[#FAF8F5] flex justify-between items-center">
+                    <h2 class="font-editorial text-2xl text-noir font-medium m-0">Cashier Shift Financial Reconciliation</h2>
+                    <span class="text-xs text-muted" id="lastUpdated"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="lunva-table">
+                        <thead>
+                            <tr>
+                                <th>Shift</th>
+                                <th>Cashier</th>
+                                <th>Status</th>
+                                <th class="text-right">Txns</th>
+                                <th class="text-right">Cash Sales</th>
+                                <th class="text-right">Refunds</th>
+                                <th class="text-right">Total Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shiftsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let chartInstance = null;
+        function fmtLkr(v) { return 'LKR ' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        async function loadAllMetrics() {
+            const [ovRes, dashRes] = await Promise.all([fetch('/api/reports/overview'), fetch('/api/reports/dashboard')]);
+            if (ovRes.ok) {
+                const ov = await ovRes.json();
+                document.getElementById('totalRevenue').textContent = fmtLkr(ov.totalRevenue);
+                document.getElementById('channelSplitLabel').textContent = `Online: ${fmtLkr(ov.onlineRevenue)} • POS: ${fmtLkr(ov.posRevenue)}`;
+                document.getElementById('totalOrders').textContent = ov.totalOrders || 0;
+                document.getElementById('ordersSplitLabel').textContent = `Online: ${ov.onlineOrders || 0} • POS: ${ov.posOrders || 0}`;
+                document.getElementById('totalProducts').textContent = `${ov.publishedProducts || 0} / ${ov.totalProducts || 0}`;
+                document.getElementById('totalUsers').textContent = ov.totalUsers || 0;
+                document.getElementById('averageTransaction').textContent = 'Avg Sale: ' + fmtLkr(ov.averageTransaction);
+
+                const tbody = document.getElementById('shiftsTableBody');
+                const shifts = ov.recentShifts || [];
+                tbody.innerHTML = shifts.length ? shifts.map(s => `
+                    <tr>
+                        <td class="font-mono font-semibold text-noir">#${s.id}</td>
+                        <td class="font-medium text-noir">${s.cashierName} <span class="text-muted text-[0.66rem]">(${s.cashierEmail})</span></td>
+                        <td><span class="px-2.5 py-0.5 rounded-full text-[0.58rem] uppercase font-bold ${s.status === 'OPEN' ? 'bg-emerald-100 text-emerald-800' : 'bg-ivory border border-[#E8E5E0] text-muted'}">${s.status}</span></td>
+                        <td class="text-right font-mono">${s.transactionCount || 0}</td>
+                        <td class="text-right font-mono">${fmtLkr(s.cashSalesAmount)}</td>
+                        <td class="text-right font-mono text-red-700">${fmtLkr(s.refundsAmount)}</td>
+                        <td class="text-right font-mono font-semibold text-noir">${fmtLkr(s.totalSalesAmount)}</td>
+                    </tr>
+                `).join('') : `<tr><td colspan="7" class="py-8 text-center text-muted">No POS shifts recorded yet.</td></tr>`;
+            }
+            if (dashRes.ok) {
+                const d = await dashRes.json();
+                document.getElementById('inventoryAlertsLabel').textContent = `Low stock: ${d.lowStockCount || 0} • Pending photos: ${d.needsImageCount || 0}`;
+                document.getElementById('metricInStockPct').textContent = (d.inStockPercentage || 0) + '%';
+                document.getElementById('barInStockPct').style.width = (d.inStockPercentage || 0) + '%';
+                document.getElementById('metricImageReadyPct').textContent = (d.imageVerifiedPercentage || 0) + '%';
+                document.getElementById('barImageReadyPct').style.width = (d.imageVerifiedPercentage || 0) + '%';
+                if (d.categoryBreakdown) {
+                    document.getElementById('categoryBreakdownList').innerHTML = Object.entries(d.categoryBreakdown).map(([k, v]) => `
+                        <div class="flex justify-between py-1.5 border-b border-[#F1EEE8] last:border-b-0">
+                            <span>${k}</span><strong class="font-mono text-gold-dark">${v} pcs</strong>
+                        </div>
+                    `).join('');
+                }
+            }
+            document.getElementById('lastUpdated').textContent = 'Live Sync: ' + new Date().toLocaleTimeString();
+        }
+
+        async function loadSeries(period, btn) {
+            if (btn) {
+                document.querySelectorAll('#repPeriodTabs .rep-tab').forEach(b => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+            }
+            const res = await fetch('/api/reports/sales-series?period=' + encodeURIComponent(period));
+            if (!res.ok) return;
+            const s = await res.json();
+            const ctx = document.getElementById('reportSalesChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: s.labels || [],
+                    datasets: [
+                        { label: 'Online Store (LKR)', data: s.onlineRevenue || [], backgroundColor: '#171717', borderRadius: 6, maxBarThickness: 28 },
+                        { label: 'In-Store POS (LKR)', data: s.posRevenue || [], backgroundColor: '#B99A75', borderRadius: 6, maxBarThickness: 28 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, grid: { color: '#F1EEE8' }, ticks: { callback: v => 'LKR ' + (v >= 1000 ? (v / 1000) + 'k' : v) } }
+                    },
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle' } } }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllMetrics();
+            loadSeries('daily');
+        });
+    </script>
+    <script src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

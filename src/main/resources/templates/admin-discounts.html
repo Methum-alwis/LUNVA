@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Discounts &amp; Promo Codes — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              muted: '#726D66',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar('discounts')}"></aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('discounts')}"></div>
+
+        <!-- Page Header -->
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.24em] text-gold-dark font-semibold block">Promotions &amp; Pricing Control</span>
+                <h1 class="font-editorial text-2xl sm:text-3xl tracking-[0.03em] text-noir font-medium m-0">Discounts &amp; Promo Codes</h1>
+                <p class="text-xs text-muted m-0 mt-0.5">Create, edit, pause, delete, and live-test promotional vouchers synced automatically with Online Checkout and Cashier POS.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="/admin-catalog" class="lunva-btn lunva-btn-outline text-[0.64rem] py-2 px-3.5">
+                    <i class="fa-solid fa-layer-group text-gold-dark"></i> Categories
+                </a>
+                <a href="/admin-settings" class="lunva-btn lunva-btn-outline text-[0.64rem] py-2 px-3.5">
+                    <i class="fa-solid fa-sliders text-gold-dark"></i> POS Discount Limit
+                </a>
+            </div>
+        </header>
+
+        <main class="lunva-admin-main p-5 sm:p-8 space-y-6 flex-1 max-w-[1600px] w-full mx-auto">
+
+            <!-- Flash Alerts -->
+            <div th:if="${success}" class="p-4 rounded-2xl bg-white border border-emerald-300 text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- KPI Cards -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Total Promo Codes</span>
+                            <div class="font-sans text-2xl font-bold text-noir mt-1" th:text="${totalCoupons}">0</div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-tags text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-[#F1EEE8] text-[0.65rem] text-muted flex justify-between">
+                        <span>Percentage: <strong class="text-noir" th:text="${percentCoupons}">0</strong></span>
+                        <span>Fixed LKR: <strong class="text-noir" th:text="${fixedCoupons}">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-emerald-800 font-bold block">Active Vouchers</span>
+                            <div class="font-sans text-2xl font-bold text-emerald-700 mt-1" th:text="${activeCoupons}">0</div>
+                        </div>
+                        <span class="lunva-kpi-icon !bg-emerald-50 !border-emerald-200 !text-emerald-700"><i class="fa-solid fa-circle-check text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-[#F1EEE8] text-[0.65rem] text-muted">Live in Cart, Checkout &amp; POS</div>
+                </div>
+
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Paused Vouchers</span>
+                            <div class="font-sans text-2xl font-bold text-gold-dark mt-1" th:text="${pausedCoupons}">0</div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-pause text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-[#F1EEE8] text-[0.65rem] text-muted">Temporarily disabled from checkout</div>
+                </div>
+
+                <div class="lunva-kpi-card">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Cashier POS Cap</span>
+                            <div class="font-sans text-2xl font-bold text-noir mt-1"
+                                 th:text="${settings != null and settings.cashierMaxDiscountPercent != null ? #numbers.formatDecimal(settings.cashierMaxDiscountPercent, 0, 0) + '%' : '10%'}">10%</div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-shield-halved text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-[#F1EEE8] text-[0.65rem] text-muted">Higher POS discounts require Admin auth</div>
+                </div>
+            </section>
+
+            <!-- Create / Edit Form + Live Coupon Validator (2 Columns) -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Create / Edit Promo Code Form -->
+                <div class="lg:col-span-8 lunva-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] bg-[#FAF8F5] flex items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Voucher Builder</span>
+                            <h2 id="couponFormTitle" class="font-editorial text-xl text-noir font-normal m-0">Create New Discount Code</h2>
+                        </div>
+                        <button type="button" id="cancelEditCouponBtn" onclick="resetCouponForm()" class="hidden px-3 py-1.5 rounded-lg border border-[#E8E4DC] bg-white hover:border-noir text-[0.62rem] uppercase tracking-wider font-semibold text-noir">
+                            <i class="fa-solid fa-xmark mr-1"></i>Cancel Edit
+                        </button>
+                    </div>
+
+                    <form id="adminDiscountForm" th:action="@{/admin-discounts/save}" method="post" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+                        <input type="hidden" name="id" id="couponEditId" value=""/>
+                        <input type="hidden" name="returnTo" value="/admin-discounts"/>
+
+                        <div class="lg:col-span-2">
+                            <label for="couponCodeInput" class="dinee-label">Promo Code *</label>
+                            <input type="text" id="couponCodeInput" name="code" required maxlength="32"
+                                   placeholder="e.g. LUNVA20"
+                                   class="dinee-input text-xs uppercase font-mono bg-white"/>
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="couponTypeSelect" class="dinee-label">Discount Type *</label>
+                            <select id="couponTypeSelect" name="discountType" onchange="syncDiscountTypeHint()" class="dinee-input text-xs bg-white">
+                                <option value="PERCENT">Percentage (% OFF)</option>
+                                <option value="AMOUNT">Fixed Amount (LKR OFF)</option>
+                            </select>
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label id="couponValueLabel" for="couponValueInput" class="dinee-label">Discount Value (%) *</label>
+                            <input type="number" id="couponValueInput" name="discountValue" required min="0.01" max="95" step="any"
+                                   placeholder="e.g. 15"
+                                   class="dinee-input text-xs font-mono bg-white"/>
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="couponMinSpendInput" class="dinee-label">Minimum Spend (LKR)</label>
+                            <input type="number" id="couponMinSpendInput" name="minimumSpend" min="0" step="any" value="0"
+                                   placeholder="0 (No minimum)"
+                                   class="dinee-input text-xs font-mono bg-white"/>
+                        </div>
+
+                        <div class="lg:col-span-3">
+                            <label for="couponDescInput" class="dinee-label">Description</label>
+                            <input type="text" id="couponDescInput" name="description" maxlength="160"
+                                   placeholder="e.g. 15% off seasonal orders over LKR 15,000"
+                                   class="dinee-input text-xs bg-white"/>
+                        </div>
+
+                        <div class="lg:col-span-1">
+                            <button type="submit" id="couponSubmitBtn" class="lunva-btn lunva-btn-noir w-full justify-center py-2.5 text-[0.64rem]">
+                                <i class="fa-solid fa-check"></i> <span id="couponSubmitLabel">Save</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Live Promo Code Test Simulator -->
+                <div class="lg:col-span-4 lunva-card overflow-hidden flex flex-col justify-between">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] bg-[#FAF8F5]">
+                        <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Live Verification</span>
+                        <h2 class="font-editorial text-xl text-noir font-normal m-0">Test Promo Code</h2>
+                    </div>
+                    <div class="p-6 space-y-3.5 flex-1">
+                        <div>
+                            <label for="simCodeInput" class="dinee-label">Promo Code</label>
+                            <input type="text" id="simCodeInput" placeholder="Enter code e.g. LUXE10" class="dinee-input text-xs uppercase font-mono bg-white"/>
+                        </div>
+                        <div>
+                            <label for="simSubtotalInput" class="dinee-label">Order Subtotal (LKR)</label>
+                            <input type="number" id="simSubtotalInput" value="25000" min="0" step="any" class="dinee-input text-xs font-mono bg-white"/>
+                        </div>
+                        <button type="button" onclick="runCouponSimulator()" class="lunva-btn lunva-btn-champagne w-full justify-center py-2.5 text-[0.64rem]">
+                            <i class="fa-solid fa-flask"></i> Simulate Checkout Discount
+                        </button>
+                        <div id="simResultBox" class="hidden p-3 rounded-xl border text-xs leading-relaxed"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Active & Paused Promo Codes Table -->
+            <section class="lunva-card overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EFECE5] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="filterCouponRows('ALL', this)" class="coupon-filter-btn px-3 py-1.5 rounded-xl text-[0.62rem] uppercase tracking-wider font-bold bg-noir text-white">All (<span th:text="${totalCoupons}">0</span>)</button>
+                        <button type="button" onclick="filterCouponRows('ACTIVE', this)" class="coupon-filter-btn px-3 py-1.5 rounded-xl text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-[#E8E4DC] text-emerald-800 hover:border-emerald-600">Active (<span th:text="${activeCoupons}">0</span>)</button>
+                        <button type="button" onclick="filterCouponRows('PAUSED', this)" class="coupon-filter-btn px-3 py-1.5 rounded-xl text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-[#E8E4DC] text-muted hover:border-noir">Paused (<span th:text="${pausedCoupons}">0</span>)</button>
+                    </div>
+                    <input type="text" id="couponSearchInput" oninput="applyCouponTableFilters()" placeholder="Filter by code or description..." class="dinee-input text-xs py-1.5 px-3 bg-white w-56"/>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="lunva-table" id="discountsTable">
+                        <thead>
+                            <tr>
+                                <th>Promo Code</th>
+                                <th>Discount</th>
+                                <th>Minimum Spend</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${coupons == null or coupons.empty}">
+                                <td colspan="6" class="py-10 text-center text-xs text-muted">
+                                    No discount codes configured yet. Create your first promo code above.
+                                </td>
+                            </tr>
+                            <tr th:each="c : ${coupons}"
+                                th:attr="data-status=${c.isActive ? 'ACTIVE' : 'PAUSED'}, data-search=${(c.code != null ? c.code : '') + ' ' + (c.description != null ? c.description : '')}"
+                                class="coupon-row">
+                                <td>
+                                    <span class="font-mono font-bold text-noir text-xs px-2.5 py-1 rounded-lg bg-ivory border border-[#E8E4DC]" th:text="${c.code}">LUXE10</span>
+                                </td>
+                                <td class="font-semibold text-noir">
+                                    <span th:if="${c.discountPercent != null and c.discountPercent > 0}"
+                                          th:text="${(c.discountPercent % 1 == 0) ? #numbers.formatDecimal(c.discountPercent, 0, 0) + '% OFF' : #numbers.formatDecimal(c.discountPercent, 1, 2) + '% OFF'}">10% OFF</span>
+                                    <span th:if="${c.discountAmount != null and c.discountAmount > 0}"
+                                          th:text="'LKR ' + ${#numbers.formatDecimal(c.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' OFF'">LKR 5,000 OFF</span>
+                                </td>
+                                <td class="font-mono text-xs text-muted"
+                                    th:text="${c.minimumSpend != null and c.minimumSpend > 0 ? 'LKR ' + #numbers.formatDecimal(c.minimumSpend, 0, 'COMMA', 0, 'POINT') : 'No minimum'}">LKR 10,000</td>
+                                <td class="text-xs text-muted max-w-xs" th:text="${c.description}">Description</td>
+                                <td>
+                                    <span th:if="${c.isActive}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.58rem] uppercase font-bold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                                    </span>
+                                    <span th:if="${!c.isActive}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-ivory text-muted border border-[#E8E4DC] text-[0.58rem] uppercase font-bold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Paused
+                                    </span>
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button"
+                                                th:data-code="${c.code}"
+                                                onclick="prefillSimulator(this.getAttribute('data-code'))"
+                                                class="px-2.5 py-1 rounded-lg border border-[#E8E4DC] hover:border-gold-dark text-gold-dark text-[0.6rem] uppercase font-semibold transition-colors"
+                                                title="Test this code in simulator">
+                                            Test
+                                        </button>
+                                        <button type="button"
+                                                th:data-id="${c.id}"
+                                                th:data-code="${c.code}"
+                                                th:data-type="${c.discountAmount != null and c.discountAmount > 0 ? 'AMOUNT' : 'PERCENT'}"
+                                                th:data-value="${c.discountAmount != null and c.discountAmount > 0 ? c.discountAmount : (c.discountPercent != null ? c.discountPercent : 0)}"
+                                                th:data-min="${c.minimumSpend != null ? c.minimumSpend : 0}"
+                                                th:data-desc="${c.description != null ? c.description : ''}"
+                                                onclick="editCouponRow(this)"
+                                                class="px-2.5 py-1 rounded-lg border border-[#E8E4DC] hover:bg-noir hover:text-white text-noir text-[0.6rem] uppercase font-semibold transition-colors">
+                                            Edit
+                                        </button>
+                                        <form th:action="@{'/admin-discounts/' + ${c.id} + '/toggle'}" method="post" class="inline">
+                                            <input type="hidden" name="returnTo" value="/admin-discounts"/>
+                                            <button type="submit"
+                                                    class="px-2.5 py-1 rounded-lg border border-[#E8E4DC] hover:border-noir text-[0.6rem] uppercase font-semibold text-noir transition-colors"
+                                                    th:text="${c.isActive ? 'Pause' : 'Activate'}">Pause</button>
+                                        </form>
+                                        <form th:action="@{'/admin-discounts/' + ${c.id} + '/delete'}" method="post" class="inline" onsubmit="return confirm('Delete this discount code permanently?')">
+                                            <input type="hidden" name="returnTo" value="/admin-discounts"/>
+                                            <button type="submit" class="px-2 py-1 text-red-600 hover:bg-red-50 rounded-lg text-xs transition-colors" title="Delete">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let activeStatusFilter = 'ALL';
+
+        function syncDiscountTypeHint() {
+            const type = document.getElementById('couponTypeSelect')?.value || 'PERCENT';
+            const lbl = document.getElementById('couponValueLabel');
+            const inp = document.getElementById('couponValueInput');
+            if (type === 'AMOUNT') {
+                if (lbl) lbl.innerText = 'Discount Amount (LKR) *';
+                if (inp) { inp.removeAttribute('max'); inp.placeholder = 'e.g. 2500'; }
+            } else {
+                if (lbl) lbl.innerText = 'Discount Value (%) *';
+                if (inp) { inp.setAttribute('max', '95'); inp.placeholder = 'e.g. 15'; }
+            }
+        }
+
+        function editCouponRow(btn) {
+            document.getElementById('couponEditId').value = btn.getAttribute('data-id') || '';
+            document.getElementById('couponCodeInput').value = btn.getAttribute('data-code') || '';
+            document.getElementById('couponTypeSelect').value = btn.getAttribute('data-type') || 'PERCENT';
+            syncDiscountTypeHint();
+            document.getElementById('couponValueInput').value = btn.getAttribute('data-value') || '';
+            document.getElementById('couponMinSpendInput').value = btn.getAttribute('data-min') || '0';
+            document.getElementById('couponDescInput').value = btn.getAttribute('data-desc') || '';
+            document.getElementById('couponFormTitle').innerText = 'Edit Promo Code: ' + (btn.getAttribute('data-code') || '');
+            document.getElementById('couponSubmitLabel').innerText = 'Update';
+            document.getElementById('cancelEditCouponBtn').classList.remove('hidden');
+            document.getElementById('adminDiscountForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('couponCodeInput').focus();
+        }
+
+        function resetCouponForm() {
+            document.getElementById('adminDiscountForm').reset();
+            document.getElementById('couponEditId').value = '';
+            document.getElementById('couponMinSpendInput').value = '0';
+            syncDiscountTypeHint();
+            document.getElementById('couponFormTitle').innerText = 'Create New Discount Code';
+            document.getElementById('couponSubmitLabel').innerText = 'Save';
+            document.getElementById('cancelEditCouponBtn').classList.add('hidden');
+        }
+
+        function filterCouponRows(status, btn) {
+            activeStatusFilter = status;
+            document.querySelectorAll('.coupon-filter-btn').forEach(b => {
+                b.className = 'coupon-filter-btn px-3 py-1.5 rounded-xl text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-[#E8E4DC] text-noir hover:border-noir';
+            });
+            if (btn) {
+                btn.className = 'coupon-filter-btn px-3 py-1.5 rounded-xl text-[0.62rem] uppercase tracking-wider font-bold bg-noir text-white';
+            }
+            applyCouponTableFilters();
+        }
+
+        function applyCouponTableFilters() {
+            const q = (document.getElementById('couponSearchInput')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('#discountsTable tbody tr.coupon-row').forEach(row => {
+                const st = row.getAttribute('data-status') || '';
+                const text = (row.getAttribute('data-search') || '').toLowerCase();
+                const matchStatus = activeStatusFilter === 'ALL' || st === activeStatusFilter;
+                const matchQuery = !q || text.includes(q);
+                row.style.display = (matchStatus && matchQuery) ? '' : 'none';
+            });
+        }
+
+        function prefillSimulator(code) {
+            const inp = document.getElementById('simCodeInput');
+            if (inp) {
+                inp.value = code || '';
+                runCouponSimulator();
+            }
+        }
+
+        async function runCouponSimulator() {
+            const code = (document.getElementById('simCodeInput')?.value || '').trim().toUpperCase();
+            const subtotal = parseFloat(document.getElementById('simSubtotalInput')?.value || '0') || 0;
+            const box = document.getElementById('simResultBox');
+            if (!box) return;
+            if (!code) {
+                box.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs';
+                box.innerText = 'Enter a promo code to simulate.';
+                box.classList.remove('hidden');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/coupons/validate?code=${encodeURIComponent(code)}&subtotal=${subtotal}`);
+                const data = await res.json();
+                box.classList.remove('hidden');
+                if (data.valid) {
+                    box.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs';
+                    box.innerHTML = `<div class="font-bold"><i class="fa-solid fa-circle-check mr-1"></i>${data.code} Valid</div>
+                        <div class="mt-1">Discount: <strong>-LKR ${Number(data.discountAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></div>
+                        <div>Final Payable: <strong>LKR ${Number(data.newSubtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></div>`;
+                } else {
+                    box.className = 'p-3 rounded-xl border border-red-300 bg-red-50 text-red-800 text-xs';
+                    box.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i>${data.message || 'Invalid or paused promo code.'}`;
+                }
+            } catch (e) {
+                box.className = 'p-3 rounded-xl border border-red-300 bg-red-50 text-red-800 text-xs';
+                box.innerText = 'Could not connect to coupon validation service.';
+                box.classList.remove('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', syncDiscountTypeHint);
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

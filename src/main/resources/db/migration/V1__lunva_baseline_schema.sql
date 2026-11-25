@@ -1,0 +1,27 @@
+-- =============================================================================
+-- V1__lunva_baseline_schema.sql
+-- LUNVA Fashion E-Commerce — Baseline Schema Documentation & Non-Destructive Guard
+--
+-- Physical MySQL table names (`events`, `bookings`, `payments`, `users`, etc.)
+-- are intentionally preserved for zero-downtime compatibility with existing
+-- customer accounts, product catalogs, orders, POS shifts, and payment records:
+--   * com.lunva.entity.Product             -> table `events`
+--   * com.lunva.entity.Order               -> table `bookings` (FK `event_id` -> `events.id`)
+--   * com.lunva.entity.Payment             -> table `payments` (FK `booking_id` -> `bookings.id`)
+--   * com.lunva.entity.PaymentTransaction  -> table `payment_transactions`
+--   * com.lunva.entity.SavedPaymentMethod  -> table `saved_payment_methods` (FK `user_id` -> `users.id`)
+--   * com.lunva.entity.GarmentVariant      -> table `garment_variants` (FK `event_id` -> `events.id`)
+--   * com.lunva.entity.ProductImage        -> table `product_images` (FK `event_id` -> `events.id`)
+--   * com.lunva.entity.Category            -> table `categories`
+--   * com.lunva.entity.Coupon              -> table `coupons`
+--   * com.lunva.entity.CashierShift        -> table `cashier_shifts`
+--   * com.lunva.entity.StockAuditLog       -> table `stock_audit_logs`
+--   * com.lunva.entity.DeliverySetting     -> table `delivery_settings`
+--   * com.lunva.entity.OrderStatusHistory  -> table `order_status_history`
+--   * com.lunva.entity.ReturnExchangeRequest -> table `return_exchange_requests`
+--   * com.lunva.entity.StoreBanner         -> table `store_banners`
+--   * com.lunva.entity.NotificationLog     -> table `notification_logs`
+--   * com.lunva.entity.User                -> table `users`
+-- =============================================================================
+
+SELECT 1;

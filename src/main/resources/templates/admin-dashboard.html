@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Executive Control Center — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css(v='2026dash1')}" href="/css/lunva-luxury.css?v=2026dash1"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v='2026dash1')}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF',
+              ivory: '#F7F5F1', 'ivory-soft': '#F2EFE9', muted: '#726D66',
+              gold: '#B99A75', 'gold-dark': '#967856', hairline: '#E8E4DC'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body min-h-screen flex selection:bg-noir selection:text-white">
+
+    <!-- Collapsible Luxury Sidebar -->
+    <aside th:replace="~{fragments/admin-nav :: sidebar('dashboard')}"></aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+        <!-- Modern Top Command Bar + Mobile Drawer -->
+        <div th:replace="~{fragments/admin-nav :: mobileNav('dashboard')}"></div>
+
+        <main class="p-5 sm:p-7 lg:p-8 space-y-7 flex-1 max-w-[1600px] w-full mx-auto">
+
+            <!-- Flash Alerts -->
+            <div th:if="${success}" class="p-4 rounded-2xl bg-white border border-emerald-300 text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- ==================== LARGE EDITORIAL WELCOME BANNER & QUICK ACTIONS ==================== -->
+            <section data-dash-reveal class="lunva-welcome-banner p-6 sm:p-8 lg:p-9">
+                <div class="relative z-10 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+                    <div class="space-y-2.5 max-w-2xl">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[0.6rem] uppercase tracking-[0.22em] text-[#E5D5BF] font-semibold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                Online + In-Store POS Live
+                            </span>
+                            <span id="lunvaDateLabel" class="text-[0.7rem] text-white/65 tracking-wide"></span>
+                        </div>
+                        <h1 id="lunvaGreetingText"
+                            th:attr="data-staff-name=${adminStaff != null ? adminStaff.firstName : 'Admin'}"
+                            class="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-normal tracking-[0.02em] text-white leading-tight m-0">
+                            Welcome back, Admin
+                        </h1>
+                        <p class="text-xs sm:text-sm text-white/75 font-light leading-relaxed m-0">
+                            Monitor real-time LUNVA boutique revenue, MEN &amp; WOMEN collection velocity, unified inventory health, and cashier POS shifts from one luxury command center.
+                        </p>
+                    </div>
+
+                    <!-- Primary Quick Actions -->
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <a href="/admin-events" class="lunva-btn lunva-btn-champagne">
+                            <i class="fa-solid fa-plus"></i> Add Product
+                        </a>
+                        <a href="/admin-book" class="lunva-btn lunva-btn-ghost-light">
+                            <i class="fa-solid fa-clipboard-list"></i> Manage Orders
+                        </a>
+                        <a href="/pos" class="lunva-btn bg-white text-noir border border-white hover:bg-ivory">
+                            <i class="fa-solid fa-cash-register text-gold-dark"></i> Cashier POS
+                        </a>
+                        <a href="/admin-report/print" target="_blank" class="lunva-btn lunva-btn-ghost-light" title="Print or Export PDF">
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ANIMATED EXECUTIVE KPI CARDS (REAL MYSQL DATA) ==================== -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                <!-- 1. Total Revenue -->
+                <div data-dash-reveal class="lunva-kpi-card">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Total Revenue</span>
+                            <div class="font-sans text-xl sm:text-[1.4rem] font-bold text-noir mt-1 tracking-tight"
+                                 data-countup th:attr="data-countup=${overview['totalRevenue']}" data-prefix="LKR " data-decimals="2"
+                                 th:text="'LKR ' + ${#numbers.formatDecimal(overview['totalRevenue'], 0, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-coins text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 border-t border-[#F1EEE8] text-[0.66rem] text-muted flex items-center justify-between gap-2">
+                        <span>Online <strong class="text-noir" th:text="'LKR ' + ${#numbers.formatDecimal(overview['onlineRevenue'], 0, 'COMMA', 0, 'POINT')}">0</strong></span>
+                        <span>POS <strong class="text-gold-dark" th:text="'LKR ' + ${#numbers.formatDecimal(overview['posRevenue'], 0, 'COMMA', 0, 'POINT')}">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- 2. Total Sales (Units Sold) -->
+                <div data-dash-reveal class="lunva-kpi-card">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Total Sales</span>
+                            <div class="font-sans text-2xl font-bold text-noir mt-1 tracking-tight"
+                                 data-countup th:attr="data-countup=${overview['totalUnitsSold']}" data-suffix=" pcs"
+                                 th:text="${overview['totalUnitsSold']} + ' pcs'">0 pcs</div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-chart-simple text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 border-t border-[#F1EEE8] text-[0.66rem] text-muted flex items-center justify-between">
+                        <span>Avg Ticket</span>
+                        <strong class="text-noir font-mono" th:text="'LKR ' + ${#numbers.formatDecimal(overview['averageTransaction'], 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                    </div>
+                </div>
+
+                <!-- 3. Orders -->
+                <div data-dash-reveal class="lunva-kpi-card">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Total Orders</span>
+                            <div class="font-sans text-2xl font-bold text-noir mt-1 tracking-tight"
+                                 data-countup th:attr="data-countup=${overview['totalOrders']}"
+                                 th:text="${overview['totalOrders']}">0</div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-bag-shopping text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 border-t border-[#F1EEE8] text-[0.66rem] text-muted flex items-center justify-between">
+                        <span>Online <strong class="text-noir" th:text="${overview['onlineOrders']}">0</strong></span>
+                        <span>In-Store <strong class="text-gold-dark" th:text="${overview['posOrders']}">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- 4. Products -->
+                <div data-dash-reveal class="lunva-kpi-card">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] text-muted font-bold block">Products</span>
+                            <div class="font-sans text-2xl font-bold text-noir mt-1 tracking-tight">
+                                <span data-countup th:attr="data-countup=${overview['publishedProducts']}" th:text="${overview['publishedProducts']}">27</span>
+                                <span class="text-sm font-normal text-muted" th:text="'/ ' + ${overview['totalProducts']}">/ 61</span>
+                            </div>
+                        </div>
+                        <span class="lunva-kpi-icon"><i class="fa-solid fa-shirt text-sm"></i></span>
+                    </div>
+                    <div class="pt-3 border-t border-[#F1EEE8] text-[0.66rem] text-muted flex items-center justify-between">
+                        <span>Women <strong class="text-noir" th:text="${overview['womenProducts']}">0</strong></span>
+                        <span>Men <strong class="text-noir" th:text="${overview['menProducts']}">0</strong></span>
+                        <span>Staff <strong class="text-gold-dark" th:text="${overview['cashierCount']} + ' POS'">1 POS</strong></span>
+                    </div>
+                </div>
+
+                <!-- 5. Low-Stock Warnings -->
+                <div data-dash-reveal class="lunva-kpi-card"
+                     th:classappend="${overview['lowStockCount'] > 0} ? '!border-amber-300 !bg-amber-50/45' : ''">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[0.58rem] uppercase tracking-[0.2em] font-bold block"
+                                  th:classappend="${overview['lowStockCount'] > 0} ? 'text-amber-900' : 'text-muted'">Low-Stock Alerts</span>
+                            <div class="font-sans text-2xl font-bold mt-1 tracking-tight"
+                                 th:classappend="${overview['lowStockCount'] > 0} ? 'text-amber-800' : 'text-emerald-700'"
+                                 data-countup th:attr="data-countup=${overview['lowStockCount']}"
+                                 th:text="${overview['lowStockCount']}">0</div>
+                        </div>
+                        <span class="lunva-kpi-icon"
+                              th:classappend="${overview['lowStockCount'] > 0} ? '!bg-amber-100 !border-amber-300 !text-amber-800' : '!bg-emerald-50 !border-emerald-200 !text-emerald-700'">
+                            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-[#F1EEE8] text-[0.66rem] text-muted flex items-center justify-between">
+                        <span>Open POS Shifts</span>
+                        <strong class="text-noir" th:text="${overview['openShiftsCount']}">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== INTERACTIVE REVENUE TREND & MEN vs WOMEN COMPARISON ==================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive Revenue & Sales Trend Chart -->
+                <div data-dash-reveal class="lg:col-span-8 lunva-card p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#EFECE5]">
+                        <div>
+                            <span class="text-[0.56rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Unified Channel Performance</span>
+                            <h2 class="font-editorial text-2xl text-noir font-normal m-0">Revenue &amp; Sales Trend</h2>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="lunva-pill-tabs" id="chartPeriodTabs" role="tablist">
+                                <button type="button" onclick="loadSalesSeries('daily', this)" class="period-tab lunva-pill-tab is-active">Daily</button>
+                                <button type="button" onclick="loadSalesSeries('weekly', this)" class="period-tab lunva-pill-tab">Weekly</button>
+                                <button type="button" onclick="loadSalesSeries('monthly', this)" class="period-tab lunva-pill-tab">Monthly</button>
+                            </div>
+                            <a href="/api/reports/export/csv?type=sales" class="lunva-btn lunva-btn-outline py-2 px-3 text-[0.6rem]" title="Export Sales CSV">
+                                <i class="fa-solid fa-download"></i> CSV
+                            </a>
+                        </div>
+                    </div>
+                    <div class="h-[300px] relative">
+                        <div id="chartLoadingSkeleton" class="hidden absolute inset-0 lunva-skeleton z-10"></div>
+                        <canvas id="salesTrajectoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- MEN & WOMEN Sales Comparison Card -->
+                <div data-dash-reveal class="lg:col-span-4 lunva-card p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[0.56rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Collection Intelligence</span>
+                        <h2 class="font-editorial text-2xl text-noir font-normal m-0 pb-4 mb-5 border-b border-[#EFECE5]">MEN vs WOMEN Sales</h2>
+                        <div class="h-48 relative flex items-center justify-center">
+                            <canvas id="genderComparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-4 mt-4 border-t border-[#EFECE5] text-xs">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-ivory">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#171717]"></span>
+                                <div>
+                                    <div class="font-semibold text-noir">WOMEN Collection</div>
+                                    <div class="text-[0.62rem] text-muted"><span th:text="${overview['womenUnitsSold']}">0</span> pcs sold &bull; <span th:text="${overview['womenProducts']}">0</span> SKUs</div>
+                                </div>
+                            </div>
+                            <strong class="font-mono text-noir" th:text="'LKR ' + ${#numbers.formatDecimal(overview['womenSalesRevenue'], 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                        </div>
+
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-ivory">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#B99A75]"></span>
+                                <div>
+                                    <div class="font-semibold text-noir">MEN Collection</div>
+                                    <div class="text-[0.62rem] text-muted"><span th:text="${overview['menUnitsSold']}">0</span> pcs sold &bull; <span th:text="${overview['menProducts']}">0</span> SKUs</div>
+                                </div>
+                            </div>
+                            <strong class="font-mono text-gold-dark" th:text="'LKR ' + ${#numbers.formatDecimal(overview['menSalesRevenue'], 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                        </div>
+
+                        <div class="flex items-center justify-between px-2.5 py-1.5 text-[0.68rem] text-muted">
+                            <span>Unisex &amp; Accessories (<span th:text="${overview['unisexUnitsSold']}">0</span> pcs)</span>
+                            <strong class="font-mono text-noir" th:text="'LKR ' + ${#numbers.formatDecimal(overview['unisexSalesRevenue'], 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== BEST-SELLING PRODUCTS (THUMBNAILS) + MONTHLY SALES OVERVIEW ==================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Best-Selling Products with Clothing Thumbnails -->
+                <div data-dash-reveal class="lg:col-span-6 lunva-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                        <div>
+                            <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Top Performers</span>
+                            <h2 class="font-editorial text-xl text-noir font-normal m-0">Best-Selling Garments</h2>
+                        </div>
+                        <a href="/admin-events" class="text-[0.64rem] uppercase tracking-[0.14em] font-semibold text-noir hover:text-gold-dark transition-colors">Full Catalog &rarr;</a>
+                    </div>
+                    <div class="divide-y divide-[#F1EEE8]">
+                        <div th:if="${overview['bestSellers'] == null or overview['bestSellers'].empty}" class="p-8 text-center text-xs text-muted">
+                            No published garments recorded yet.
+                        </div>
+                        <div th:each="bs, bsStat : ${overview['bestSellers']}"
+                             class="px-5 py-3.5 flex items-center justify-between gap-3.5 hover:bg-[#FAF8F5] transition-colors">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span class="w-5 text-[0.64rem] font-mono font-bold text-muted shrink-0"
+                                      th:text="'0' + ${bsStat.count}">01</span>
+                                <img th:src="${bs['image']}" th:alt="${bs['name']}"
+                                     onerror="this.src='/images/lunva-image-required.svg';"
+                                     class="w-11 h-14 rounded-xl object-cover object-top border border-[#E8E4DC] bg-ivory shrink-0"/>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <a th:href="@{'/events/' + ${bs['id']}}" target="_blank"
+                                           class="text-xs font-semibold text-noir hover:text-gold-dark truncate" th:text="${bs['name']}">Garment</a>
+                                        <i th:if="${bs['featured']}" class="fa-solid fa-star text-[0.6rem] text-gold" title="Featured on Homepage"></i>
+                                    </div>
+                                    <div class="text-[0.64rem] text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono text-gold-dark font-semibold" th:text="${bs['sku']}">LNV-0001</span>
+                                        <span>&bull;</span>
+                                        <span th:text="${bs['category']}">Dresses</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-ivory text-[0.54rem] uppercase font-bold text-noir" th:text="${bs['gender']}">WOMEN</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-mono text-xs font-bold text-noir"
+                                     th:text="'LKR ' + ${#numbers.formatDecimal(bs['revenue'], 0, 'COMMA', 0, 'POINT')}">LKR 0</div>
+                                <div class="text-[0.64rem] text-muted mt-0.5">
+                                    <strong class="text-noir" th:text="${bs['unitsSold']}">0</strong> sold &bull;
+                                    <span th:classappend="${bs['availableStock'] <= 5} ? 'text-amber-700 font-semibold' : ''"
+                                          th:text="${bs['availableStock']} + ' left'">10 left</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Sales Overview + Channel Reconciliation -->
+                <div data-dash-reveal class="lg:col-span-6 lunva-card overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="px-6 py-4 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                            <div>
+                                <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">6-Month Ledger</span>
+                                <h2 class="font-editorial text-xl text-noir font-normal m-0">Monthly Sales Overview</h2>
+                            </div>
+                            <a href="/admin-report.html" class="text-[0.64rem] uppercase tracking-[0.14em] font-semibold text-noir hover:text-gold-dark transition-colors">Full Reports &rarr;</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="lunva-table">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th class="text-right">Online</th>
+                                        <th class="text-right">In-Store POS</th>
+                                        <th class="text-center">Orders</th>
+                                        <th class="text-right">Total (LKR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="mo : ${overview['monthlyOverview']}">
+                                        <td class="font-semibold text-noir whitespace-nowrap" th:text="${mo['month']}">Nov 2026</td>
+                                        <td class="text-right font-mono text-xs text-muted" th:text="${#numbers.formatDecimal(mo['onlineRevenue'], 0, 'COMMA', 0, 'POINT')}">0</td>
+                                        <td class="text-right font-mono text-xs text-gold-dark font-medium" th:text="${#numbers.formatDecimal(mo['posRevenue'], 0, 'COMMA', 0, 'POINT')}">0</td>
+                                        <td class="text-center font-mono text-xs text-noir" th:text="${mo['orders']}">0</td>
+                                        <td class="text-right font-mono text-xs font-bold text-noir"
+                                            th:text="'LKR ' + ${#numbers.formatDecimal(mo['totalRevenue'], 0, 'COMMA', 0, 'POINT')}">LKR 0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Channel Reconciliation Footer Strip -->
+                    <div class="p-4 bg-[#FAF8F5] border-t border-[#EFECE5] grid grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-white border border-[#E8E4DC]">
+                            <span class="text-[0.56rem] uppercase tracking-[0.16em] text-muted block font-semibold">Pending COD/Bank</span>
+                            <strong class="font-mono text-noir text-sm mt-0.5 block" th:text="'LKR ' + ${#numbers.formatDecimal(overview['pendingRevenue'], 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white border border-[#E8E4DC]">
+                            <span class="text-[0.56rem] uppercase tracking-[0.16em] text-muted block font-semibold">Total Refunds</span>
+                            <strong class="font-mono text-red-700 text-sm mt-0.5 block" th:text="'LKR ' + ${#numbers.formatDecimal(overview['refundedTotal'], 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white border border-[#E8E4DC]">
+                            <span class="text-[0.56rem] uppercase tracking-[0.16em] text-muted block font-semibold">Customers</span>
+                            <strong class="font-mono text-noir text-sm mt-0.5 block" th:text="${overview['customerCount']}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== LOW-STOCK WARNINGS + ACTIVE CASHIER POS SHIFTS ==================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Low-Stock Warnings with Instant Restock -->
+                <div data-dash-reveal class="lg:col-span-6 lunva-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                        <div>
+                            <span class="text-[0.54rem] uppercase tracking-[0.22em] text-amber-800 font-bold block">Inventory Protection</span>
+                            <h2 class="font-editorial text-xl text-noir font-normal m-0">Low-Stock Warnings</h2>
+                        </div>
+                        <a href="/api/reports/export/csv?type=inventory" class="text-[0.64rem] uppercase tracking-[0.14em] font-semibold text-noir hover:text-gold-dark">Inventory CSV &rarr;</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="lunva-table">
+                            <thead>
+                                <tr>
+                                    <th>Garment &amp; SKU</th>
+                                    <th>Dept</th>
+                                    <th class="text-center">Stock</th>
+                                    <th class="text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${lowStockItems == null or lowStockItems.empty}">
+                                    <td colspan="4" class="py-8 text-center text-muted text-xs">
+                                        <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>All published garments are stocked above threshold.
+                                    </td>
+                                </tr>
+                                <tr th:each="item : ${lowStockItems}">
+                                    <td>
+                                        <div class="flex items-center gap-2.5">
+                                            <img th:src="${item.displayImageUrl}" alt="" onerror="this.src='/images/lunva-image-required.svg';"
+                                                 class="w-8 h-10 rounded-lg object-cover object-top border border-[#E8E4DC] bg-ivory shrink-0"/>
+                                            <div class="min-w-0">
+                                                <div class="font-semibold text-noir truncate max-w-[180px]" th:text="${item.eventName}">Garment</div>
+                                                <div class="font-mono text-[0.6rem] text-gold-dark" th:text="${item.sku}">LNV-0001</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted text-xs" th:text="${item.eventType}">Dresses</td>
+                                    <td class="text-center">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.64rem] font-bold"
+                                              th:classappend="${item.availableSeats == 0} ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'"
+                                              th:text="${item.availableSeats} + ' left'">3 left</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <button type="button"
+                                                th:data-id="${item.id}" th:data-name="${item.eventName}"
+                                                onclick="openRestockModal(this.getAttribute('data-id'), this.getAttribute('data-name'))"
+                                                class="lunva-btn lunva-btn-noir py-1.5 px-3 text-[0.58rem]">
+                                            + Restock
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cashier POS Shifts -->
+                <div id="cashierShiftsCard" data-dash-reveal class="lg:col-span-6 lunva-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                        <div>
+                            <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Physical Boutique</span>
+                            <h2 class="font-editorial text-xl text-noir font-normal m-0">Cashier POS Shifts</h2>
+                        </div>
+                        <a href="/api/reports/export/csv?type=shifts" class="text-[0.64rem] uppercase tracking-[0.14em] font-semibold text-noir hover:text-gold-dark">Shifts CSV &rarr;</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="lunva-table">
+                            <thead>
+                                <tr>
+                                    <th>Cashier / Shift</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Sales</th>
+                                    <th class="text-right">Txns</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${shifts == null or shifts.empty}">
+                                    <td colspan="4" class="py-8 text-center text-muted text-xs">
+                                        No POS shifts recorded yet. Open <a href="/pos" class="underline text-noir font-semibold">/pos</a> to start a register shift.
+                                    </td>
+                                </tr>
+                                <tr th:each="sh : ${shifts}">
+                                    <td>
+                                        <div class="font-semibold text-noir" th:text="${sh.cashierName}">Cashier</div>
+                                        <div class="text-[0.62rem] text-muted" th:text="'Shift #' + ${sh.id} + ' • ' + ${#temporals.format(sh.openedAt, 'dd MMM HH:mm')}">Shift #1</div>
+                                    </td>
+                                    <td>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.58rem] uppercase tracking-wider font-bold"
+                                              th:classappend="${sh.status == 'OPEN'} ? 'bg-emerald-100 text-emerald-800' : 'bg-ivory border border-[#E8E4DC] text-muted'">
+                                            <span th:if="${sh.status == 'OPEN'}" class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                            <span th:text="${sh.status}">OPEN</span>
+                                        </span>
+                                    </td>
+                                    <td class="text-right font-mono font-semibold text-noir"
+                                        th:text="'LKR ' + ${#numbers.formatDecimal(sh.totalSalesAmount, 0, 'COMMA', 2, 'POINT')}">LKR 0.00</td>
+                                    <td class="text-right font-mono text-muted" th:text="${sh.transactionCount}">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== RECENT ORDERS TABLE + REAL-TIME STOCK AUDIT TRAIL ==================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div data-dash-reveal class="lg:col-span-7 lunva-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] flex items-center justify-between bg-[#FAF8F5]">
+                        <div>
+                            <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Omnichannel Feed</span>
+                            <h2 class="font-editorial text-xl text-noir font-normal m-0">Recent Orders (Online &amp; POS)</h2>
+                        </div>
+                        <a href="/admin-book" class="text-[0.64rem] uppercase tracking-[0.14em] font-semibold text-noir hover:text-gold-dark">Manage All &rarr;</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="lunva-table">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Channel</th>
+                                    <th>Client &amp; Garment</th>
+                                    <th class="text-right">Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${recentOrders == null or recentOrders.empty}">
+                                    <td colspan="5" class="py-8 text-center text-muted text-xs">No orders recorded yet.</td>
+                                </tr>
+                                <tr th:each="ord : ${recentOrders}">
+                                    <td class="font-mono text-[0.7rem] font-semibold text-noir whitespace-nowrap"
+                                        th:text="${ord.trackingNumber != null ? ord.trackingNumber : ('ORD-' + ord.id)}">ORD-1</td>
+                                    <td>
+                                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[0.56rem] uppercase tracking-wider font-bold"
+                                              th:classappend="${ord.orderChannel == 'POS'} ? 'bg-noir text-white' : 'bg-ivory border border-[#B99A75]/60 text-gold-dark'"
+                                              th:text="${ord.orderChannel}">ONLINE</span>
+                                    </td>
+                                    <td>
+                                        <div class="font-semibold text-noir text-xs" th:text="${ord.bookingName}">Client</div>
+                                        <div class="text-[0.64rem] text-muted truncate max-w-[200px]" th:text="${ord.eventName}">Garment</div>
+                                    </td>
+                                    <td class="text-right font-mono font-semibold text-noir whitespace-nowrap"
+                                        th:text="'LKR ' + ${#numbers.formatDecimal(ord.totalAmount != null ? ord.totalAmount : 0, 0, 'COMMA', 2, 'POINT')}">LKR 0</td>
+                                    <td>
+                                        <span class="inline-flex px-2 py-0.5 rounded-full text-[0.58rem] uppercase tracking-wider font-semibold"
+                                              th:classappend="${ord.status != null and #strings.containsIgnoreCase(ord.status, 'REFUND')} ? 'bg-red-100 text-red-800' : (${ord.status != null and (#strings.containsIgnoreCase(ord.status, 'PAID') or #strings.containsIgnoreCase(ord.status, 'CONFIRMED'))} ? 'bg-emerald-50 text-emerald-800' : 'bg-ivory text-muted')"
+                                              th:text="${ord.status}">CONFIRMED</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Real-Time Stock Audit Trail -->
+                <div data-dash-reveal class="lg:col-span-5 lunva-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#EFECE5] bg-[#FAF8F5]">
+                        <span class="text-[0.54rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Inventory Sync Ledger</span>
+                        <h2 class="font-editorial text-xl text-noir font-normal m-0">Real-Time Stock Audit</h2>
+                    </div>
+                    <div class="divide-y divide-[#F1EEE8] max-h-[420px] overflow-y-auto lunva-scroll">
+                        <div th:if="${recentAudits == null or recentAudits.empty}" class="p-8 text-center text-xs text-muted">
+                            Online checkouts, POS sales, restocks, and refunds will sync here automatically.
+                        </div>
+                        <div th:each="log : ${recentAudits}" class="px-5 py-3.5 hover:bg-[#FAF8F5] text-xs flex items-start justify-between gap-3 transition-colors">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="px-2 py-0.5 rounded-full text-[0.54rem] font-bold uppercase tracking-wider"
+                                          th:classappend="${log.quantityDelta < 0} ? 'bg-noir text-white' : 'bg-emerald-100 text-emerald-800'"
+                                          th:text="${log.changeType}">POS_SALE</span>
+                                    <span class="font-mono text-[0.62rem] text-muted" th:text="${log.referenceCode}">REF</span>
+                                </div>
+                                <div class="font-semibold text-noir truncate" th:text="${log.eventName}">Garment</div>
+                                <div class="text-[0.62rem] text-muted mt-0.5" th:text="${log.performedBy} + ' • ' + ${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">Staff</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-mono font-bold text-xs"
+                                     th:classappend="${log.quantityDelta < 0} ? 'text-red-700' : 'text-emerald-700'"
+                                     th:text="${log.quantityDelta > 0 ? '+' + log.quantityDelta : log.quantityDelta}">-1</div>
+                                <div class="text-[0.6rem] text-muted" th:text="${log.stockBefore} + ' &rarr; ' + ${log.stockAfter}">10 -> 9</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Animated Instant Restock Modal -->
+    <div id="restockModal" class="fixed inset-0 bg-noir/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="lunva-modal-card bg-white p-6 max-w-md w-full">
+            <div class="flex items-center justify-between border-b border-[#EFECE5] pb-3.5 mb-4">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold-dark font-bold block">Inventory Adjustment</span>
+                    <h3 id="restockModalTitle" class="font-editorial text-2xl text-noir m-0">Restock Product</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('restockModal').classList.add('hidden')"
+                        class="w-8 h-8 rounded-lg bg-ivory hover:bg-noir hover:text-white text-muted flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="restockForm" method="POST" class="space-y-4">
+                <input type="hidden" name="returnUrl" value="/admin-dashboard"/>
+                <div>
+                    <label class="dinee-label">Units to Add (positive to restock, negative to deduct)</label>
+                    <input type="number" name="addUnits" value="10" required class="dinee-input rounded-xl text-xs"/>
+                </div>
+                <div>
+                    <label class="dinee-label">Audit Note</label>
+                    <input type="text" name="notes" placeholder="e.g. Colombo 07 studio replenishment batch" class="dinee-input rounded-xl text-xs"/>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="submit" class="lunva-btn lunva-btn-noir flex-1 py-2.5">Save Stock Adjustment</button>
+                    <button type="button" onclick="document.getElementById('restockModal').classList.add('hidden')" class="lunva-btn lunva-btn-outline px-4 py-2.5">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const WOMEN_REV = /*[[${overview['womenSalesRevenue']}]]*/ 0;
+        const MEN_REV = /*[[${overview['menSalesRevenue']}]]*/ 0;
+        const UNISEX_REV = /*[[${overview['unisexSalesRevenue']}]]*/ 0;
+        const WOMEN_SKUS = /*[[${overview['womenProducts']}]]*/ 0;
+        const MEN_SKUS = /*[[${overview['menProducts']}]]*/ 0;
+        const UNISEX_SKUS = /*[[${overview['unisexProducts']}]]*/ 0;
+
+        let salesChart = null;
+        let genderChart = null;
+
+        function openRestockModal(id, name) {
+            document.getElementById('restockModalTitle').innerText = 'Restock: ' + name;
+            document.getElementById('restockForm').action = '/admin-events/' + id + '/restock';
+            document.getElementById('restockModal').classList.remove('hidden');
+        }
+
+        async function loadSalesSeries(period, btnEl) {
+            if (btnEl) {
+                document.querySelectorAll('#chartPeriodTabs .period-tab').forEach(b => b.classList.remove('is-active'));
+                btnEl.classList.add('is-active');
+            }
+            const skel = document.getElementById('chartLoadingSkeleton');
+            if (skel) skel.classList.remove('hidden');
+            try {
+                const res = await fetch('/api/reports/sales-series?period=' + encodeURIComponent(period));
+                if (!res.ok) return;
+                const data = await res.json();
+                renderSalesChart(data);
+            } catch (e) { console.error(e); }
+            finally {
+                if (skel) skel.classList.add('hidden');
+            }
+        }
+
+        function renderSalesChart(series) {
+            const ctx = document.getElementById('salesTrajectoryChart').getContext('2d');
+            if (salesChart) salesChart.destroy();
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: series.labels || [],
+                    datasets: [
+                        {
+                            label: 'Online Store (LKR)',
+                            data: series.onlineRevenue || [],
+                            backgroundColor: '#171717',
+                            borderRadius: 6,
+                            barPercentage: 0.68
+                        },
+                        {
+                            label: 'In-Store POS (LKR)',
+                            data: series.posRevenue || [],
+                            backgroundColor: '#B99A75',
+                            borderRadius: 6,
+                            barPercentage: 0.68
+                        },
+                        {
+                            type: 'line',
+                            label: 'Total Trend (LKR)',
+                            data: series.totalRevenue || [],
+                            borderColor: '#967856',
+                            backgroundColor: 'rgba(185, 154, 117, 0.12)',
+                            borderWidth: 2,
+                            tension: 0.36,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#171717',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: reduced ? false : { duration: 550, easing: 'easeOutQuart' },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { color: '#726D66', font: { size: 11 } } },
+                        y: {
+                            stacked: true,
+                            grid: { color: '#F1EEE8' },
+                            ticks: { color: '#726D66', callback: v => 'LKR ' + (v >= 1000 ? (v / 1000) + 'k' : v) }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 18, font: { family: 'Plus Jakarta Sans', size: 11 } } },
+                        tooltip: {
+                            backgroundColor: '#171717',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 11 },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 11 },
+                            padding: 10,
+                            cornerRadius: 10
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderGenderChart() {
+            const ctx = document.getElementById('genderComparisonChart').getContext('2d');
+            if (genderChart) genderChart.destroy();
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const totalRev = Number(WOMEN_REV || 0) + Number(MEN_REV || 0) + Number(UNISEX_REV || 0);
+            const useRevenue = totalRev > 0;
+            genderChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: useRevenue ? ['Women Sales (LKR)', 'Men Sales (LKR)', 'Unisex (LKR)'] : ['Women SKUs', 'Men SKUs', 'Unisex SKUs'],
+                    datasets: [{
+                        data: useRevenue
+                            ? [Number(WOMEN_REV || 0), Number(MEN_REV || 0), Number(UNISEX_REV || 0)]
+                            : [Number(WOMEN_SKUS || 0), Number(MEN_SKUS || 0), Number(UNISEX_SKUS || 0)],
+                        backgroundColor: ['#171717', '#B99A75', '#DDD6CA'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    animation: reduced ? false : { duration: 650, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#171717', cornerRadius: 10, padding: 10 }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSalesSeries('daily', document.querySelector('#chartPeriodTabs .period-tab'));
+            renderGenderChart();
+        });
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v='2026dash1')}" src="/js/lunva-dashboard.js?v=2026dash1" defer></script>
+</body>
+</html>

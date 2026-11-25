@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${event.eventName} + ' — LUNVA | Defined by Elegance'">Garment Details — LUNVA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta property="og:type" content="product"/>
+    <meta property="og:title" th:content="${event.eventName} + ' — LUNVA'"/>
+    <meta property="og:description" th:content="${event.description != null ? event.description : 'LUNVA Modern Editorial Luxury Ready-to-Wear — Colombo 07, Sri Lanka.'}"/>
+    <meta property="og:image" th:content="${event.displayImageUrl}"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" th:content="${event.eventName} + ' — LUNVA'"/>
+    <meta name="twitter:image" th:content="${event.displayImageUrl}"/>
+    <meta name="description" th:content="${event.description != null ? event.description : 'Shop ' + event.eventName + ' at LUNVA Colombo.'}"/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css(v='2026mega3')}" href="/css/lunva-luxury.css?v=2026mega3"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              champagne: '#EBE5DC',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856',
+              hairline: '#E8E5E0'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-white text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between pb-24 lg:pb-0">
+
+    <!-- ==================== ANNOUNCEMENT BAR ==================== -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8 lg:px-12">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="dinee-ticker-rotator mx-auto max-w-full overflow-hidden">
+            <span id="dineeAnnouncementText"
+                  class="dinee-ticker-slide font-normal tracking-[0.15em] text-[0.6rem] sm:text-[0.64rem] text-white/95 truncate"
+                  data-messages="Complimentary Islandwide Courier on Orders Over LKR 15,000|14-Day Complimentary Size Exchanges Across Sri Lanka|10% Off First Orders Over LKR 10,000 — Code: LUNVA10">
+                Complimentary Islandwide Courier on Orders Over LKR 15,000
+            </span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- ==================== PREMIUM EDITORIAL HEADER ==================== -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+            <a href="/" class="dinee-brand-wordmark group shrink-0" aria-label="LUNVA — Defined by Elegance">
+                <span class="font-wordmark text-xl sm:text-[1.45rem] tracking-[0.34em] font-medium text-noir">LUNVA</span>
+                <span class="hidden xl:inline-block h-3.5 w-[1px] bg-[#E8E5E0]"></span>
+                <span class="hidden xl:inline-block font-sans text-[0.54rem] uppercase tracking-[0.26em] text-muted font-medium">Defined by Elegance</span>
+            </a>
+        </div>
+
+        <nav class="hidden lg:flex items-center justify-center gap-7 xl:gap-8 shrink-0" aria-label="Primary Navigation">
+            <a href="/" class="dinee-nav-link">Home</a>
+            <div class="mega-menu-trigger">
+                <a href="/events" class="dinee-nav-link flex items-center gap-1.5 py-2" aria-haspopup="true" aria-expanded="false">
+                    <span>Shop</span>
+                    <i class="fa-solid fa-chevron-down mega-chevron text-[0.5rem] text-muted transition-transform duration-200"></i>
+                </a>
+                <div class="mega-menu-dropdown py-9 px-8 xl:px-14" role="menu" aria-label="Shop Categories">
+                    <div class="max-w-7xl mx-auto grid grid-cols-12 gap-8">
+                        <div class="mega-col col-span-3">
+                            <span class="text-[0.62rem] font-sans font-semibold uppercase tracking-[0.22em] text-noir border-b border-[#E8E5E0] pb-2.5 block mb-3.5">Clothing Departments 01–05</span>
+                            <ul class="space-y-1 text-xs">
+                                <li><a href="/events?category=Dresses" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Dresses</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Dresses'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Tops+%26+Blouses" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Tops &amp; Blouses</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Tops & Blouses'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Trousers+%26+Pants" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Trousers &amp; Pants</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Trousers & Pants'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Denim+%26+Jeans" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Denim &amp; Jeans</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Denim & Jeans'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Co-ord+Sets" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Co-ord Sets</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Co-ord Sets'] : ''}"></span></a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-col col-span-3">
+                            <span class="text-[0.62rem] font-sans font-semibold uppercase tracking-[0.22em] text-noir border-b border-[#E8E5E0] pb-2.5 block mb-3.5">Clothing Departments 06–10</span>
+                            <ul class="space-y-1 text-xs">
+                                <li><a href="/events?category=Skirts" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Skirts</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Skirts'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Shorts" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Shorts</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Shorts'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Menswear" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Menswear</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Menswear'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Basics" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Basics</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Basics'] : ''}"></span></a></li>
+                                <li><a href="/events?category=Accessories" role="menuitem" class="mega-cat-item text-muted hover:text-noir"><span>Accessories</span><span class="text-[0.62rem] text-muted/70" th:text="${categoryCounts != null ? categoryCounts['Accessories'] : ''}"></span></a></li>
+                                <li class="pt-3 mt-2 border-t border-[#E8E5E0]"><a href="/events" role="menuitem" class="text-noir font-semibold uppercase tracking-[0.16em] text-[0.64rem] hover:text-gold-dark flex items-center justify-between py-1"><span>Shop All Pieces</span><span th:text="${allCount != null ? allCount : ''}"></span></a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-col col-span-2">
+                            <span class="text-[0.62rem] font-sans font-semibold uppercase tracking-[0.22em] text-noir border-b border-[#E8E5E0] pb-2.5 block mb-3.5">Edits</span>
+                            <ul class="space-y-2 text-xs pt-0.5">
+                                <li><a href="/events?category=New+Arrivals" role="menuitem" class="block py-0.5 text-noir font-medium hover:text-gold-dark">New Arrivals</a></li>
+                                <li><a href="/events?category=Best+Sellers" role="menuitem" class="block py-0.5 text-muted hover:text-noir">Best Sellers</a></li>
+                                <li><a href="/events?category=Sale" role="menuitem" class="block py-0.5 text-[#9E2A2B] font-medium hover:underline">Seasonal Sale</a></li>
+                                <li class="pt-2.5 border-t border-[#F0EDE8]"><a href="/about" role="menuitem" class="block py-0.5 text-muted hover:text-noir">The House</a></li>
+                                <li><a href="/track" role="menuitem" class="block py-0.5 text-muted hover:text-noir">Track Order</a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-col col-span-4">
+                            <a href="/events?category=Dresses" role="menuitem" class="group relative overflow-hidden aspect-[16/10] bg-ivory border border-[#E8E5E0] block">
+                                <img src="/images/hero/slide-3.jpg" alt="Season 2026 Editorial" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+                                <div class="absolute inset-0 bg-gradient-to-t from-noir/70 via-noir/10 to-transparent"></div>
+                                <div class="absolute bottom-4 left-4 text-white">
+                                    <span class="text-[0.55rem] uppercase tracking-[0.24em] text-[#E5D5BF] block mb-0.5">Season 2026</span>
+                                    <span class="font-editorial text-xl tracking-[0.06em] font-normal">The Art of Elegance &rarr;</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a href="/events?category=New Arrivals" class="dinee-nav-link">New Arrivals</a>
+            <a href="/events" class="dinee-nav-link active">Collections</a>
+            <a href="/events?category=Best Sellers" class="dinee-nav-link">Best Sellers</a>
+            <a href="/events?category=Sale" class="dinee-nav-link text-[#9E2A2B] hover:text-[#7E1F20]">Sale</a>
+        </nav>
+
+        <div class="flex items-center justify-end gap-2 sm:gap-3.5 flex-1 min-w-0">
+            <a href="/events" class="text-noir hover:text-gold-dark text-[0.9rem] p-1.5 transition-colors" title="Browse Collections" aria-label="Search Catalog">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </a>
+            <a th:if="${isLoggedIn}" href="/user/profile" class="text-noir hover:text-gold-dark p-1.5 hidden sm:inline-flex items-center transition-colors" th:title="${user.firstName}" aria-label="Account">
+                <i class="fa-solid fa-user text-[0.86rem]"></i>
+            </a>
+            <a th:if="${!isLoggedIn}" href="/user/login" class="text-noir hover:text-gold-dark p-1.5 hidden sm:inline-flex items-center transition-colors" title="Sign In" aria-label="Account">
+                <i class="fa-regular fa-user text-[0.9rem]"></i>
+            </a>
+            <button id="wishlistOpenBtn" type="button" onclick="openWishlistDrawer()" class="relative text-noir hover:text-gold-dark p-1.5 transition-colors" title="Wishlist" aria-label="Wishlist">
+                <i class="fa-regular fa-heart text-[0.92rem]"></i>
+                <span id="wishlistBadge" class="hidden absolute -top-0.5 -right-0.5 bg-gold text-white text-[0.52rem] font-semibold rounded-full w-4 h-4 flex items-center justify-center">0</span>
+            </button>
+            <button id="bagToggleBtn" type="button" onclick="openBag()" class="relative text-noir hover:text-gold-dark p-1.5 transition-colors" aria-label="Shopping Bag">
+                <i class="fa-solid fa-bag-shopping text-[0.92rem]"></i>
+                <span id="bagCountBadge" class="absolute -top-0.5 -right-0.5 bg-noir text-white text-[0.52rem] font-semibold rounded-full w-4 h-4 flex items-center justify-center">0</span>
+            </button>
+            <button id="mobileMenuOpenBtn" type="button" class="lg:hidden text-noir hover:text-gold-dark text-base p-1.5" aria-label="Open Navigation Menu" title="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== CELINE-INSPIRED EDITORIAL PRODUCT PAGE ==================== -->
+    <main class="pt-6 sm:pt-10 pb-20 px-4 sm:px-8 lg:px-14 max-w-7xl mx-auto w-full flex-1">
+
+        <!-- Breadcrumb -->
+        <nav class="text-[0.6rem] tracking-[0.2em] uppercase text-muted mb-7 flex items-center gap-2 flex-wrap" aria-label="Breadcrumb">
+            <a href="/" class="hover:text-noir transition-colors">Home</a>
+            <span>/</span>
+            <a href="/events" class="hover:text-noir transition-colors">Collections</a>
+            <span>/</span>
+            <a th:href="@{/events(category=${event.eventType})}" th:text="${event.eventType}" class="hover:text-noir transition-colors">Category</a>
+            <span>/</span>
+            <span class="text-noir font-medium" th:text="${event.eventName}">Garment</span>
+        </nav>
+
+        <!-- Primary Product Split Grid (Left Studio Gallery | Right Sticky Editorial Buy Box) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+
+            <!-- LEFT COLUMN: Studio Gallery (Vertical Rail + Main Interactive Stage) -->
+            <div class="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-3.5 items-start" data-anim="pdp-gallery">
+                <!-- Vertical Angle & Colourway Thumbnail Rail -->
+                <div class="grid grid-cols-4 sm:flex sm:flex-col gap-2.5 w-full sm:w-20 md:w-24 shrink-0">
+                    <button type="button" id="detailThumbCard-front" class="aspect-[3/4] border border-noir overflow-hidden cursor-pointer relative detail-angle-thumb p-0 bg-ivory" onclick="switchDetailAngle('front')" title="Front View">
+                        <img id="detailThumbImg-front" th:src="${event.displayImageUrl}" th:alt="${event.eventName} + ' Front View'" th:classappend="${event.needsImage} ? 'dinee-img-pending' : ''" class="w-full h-full object-cover object-top"/>
+                    </button>
+                    <button type="button" id="detailThumbCard-back" class="hidden aspect-[3/4] border border-[#E8E5E0] overflow-hidden cursor-pointer hover:border-noir transition-colors relative detail-angle-thumb p-0 bg-ivory" onclick="switchDetailAngle('back')" title="Back View">
+                        <img id="detailThumbImg-back" th:src="${event.displayImageUrl}" th:alt="${event.eventName} + ' Back View'" class="w-full h-full object-cover object-top"/>
+                    </button>
+                    <button type="button" id="detailThumbCard-side" class="hidden aspect-[3/4] border border-[#E8E5E0] overflow-hidden cursor-pointer hover:border-noir transition-colors relative detail-angle-thumb p-0 bg-ivory" onclick="switchDetailAngle('side')" title="Detail View">
+                        <img id="detailThumbImg-side" th:src="${event.displayImageUrl}" th:alt="${event.eventName} + ' Detail View'" class="w-full h-full object-cover object-top"/>
+                    </button>
+                    <button type="button"
+                            th:each="v, vIter : ${variants}"
+                            th:if="${v.hasMatchingImages and vIter.index <= 3}"
+                            th:data-variant-thumb-id="${v.id}"
+                            th:onclick="'document.getElementById(\'variant-btn-' + ${v.id} + '\')?.click()'"
+                            th:title="'Preview ' + ${v.colorName}"
+                            class="variant-rail-thumb aspect-[3/4] border border-[#E8E5E0] hover:border-noir overflow-hidden cursor-pointer relative p-0 bg-ivory transition-colors">
+                        <img th:src="${v.frontImageUrl}" th:alt="${v.colorName}" class="w-full h-full object-cover object-top"/>
+                    </button>
+                </div>
+
+                <!-- Main 3:4 Studio Stage (Swipeable on Mobile, Click/Hover Zoom + Lightbox) -->
+                <div class="flex-1 w-full">
+                    <div id="photoViewer" class="dinee-zoom-stage relative aspect-[3/4] bg-ivory border border-[#E8E5E0] overflow-hidden group">
+                        <img id="mainProductImage"
+                             th:src="${event.displayImageUrl}"
+                             th:alt="${event.eventName}"
+                             th:classappend="${event.needsImage} ? 'dinee-img-pending' : ''"
+                             class="w-full h-full object-cover object-top"
+                             onerror="this.src='/images/lunva-image-required.svg'; this.classList.add('dinee-img-pending');"
+                             onclick="openLightbox()"/>
+
+                        <!-- Honest Reserve Fallback -->
+                        <div id="detailPhotoFallback" class="hidden absolute inset-0 bg-ivory/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                            <i class="fa-solid fa-camera-retro text-gold-dark text-2xl mb-3"></i>
+                            <h4 class="font-editorial text-lg text-noir">Image Required</h4>
+                            <p class="text-xs text-muted max-w-xs mt-1 leading-relaxed">
+                                Verified studio garment photography for this piece is awaiting upload before publication.
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="stepDetailAngle(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white/90 hover:bg-noir text-noir hover:text-white border border-[#E8E5E0] flex items-center justify-center transition-colors opacity-85 sm:opacity-0 sm:group-hover:opacity-100" aria-label="Previous angle">
+                            <i class="fa-solid fa-chevron-left text-[0.65rem]"></i>
+                        </button>
+                        <button type="button" onclick="stepDetailAngle(1)" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white/90 hover:bg-noir text-noir hover:text-white border border-[#E8E5E0] flex items-center justify-center transition-colors opacity-85 sm:opacity-0 sm:group-hover:opacity-100" aria-label="Next angle">
+                            <i class="fa-solid fa-chevron-right text-[0.65rem]"></i>
+                        </button>
+
+                        <button type="button" onclick="openLightbox()" class="absolute bottom-3 right-3 z-20 bg-white/92 hover:bg-noir text-noir hover:text-white border border-[#E8E5E0] px-3 py-1.5 text-[0.58rem] uppercase tracking-[0.18em] font-semibold inline-flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-magnifying-glass-plus text-[0.6rem]"></i>
+                            <span>Zoom</span>
+                        </button>
+
+                        <div class="absolute bottom-3 left-3 z-20 bg-white/92 border border-[#E8E5E0] px-2.5 py-1 text-[0.56rem] uppercase tracking-[0.18em] text-noir font-medium pointer-events-none">
+                            <span id="currentAngleLabel">Front View</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Celine-Inspired Minimalist Sticky Purchase Panel -->
+            <div class="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-24" data-anim="pdp-info">
+
+                <!-- Title, Heart, Price & Availability -->
+                <div class="border-b border-[#E8E5E0] pb-5">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-[0.6rem] uppercase tracking-[0.24em] text-gold-dark font-semibold" th:text="${event.eventType != null ? event.eventType : 'Collection'}">Category</span>
+                        <span th:if="${event.draft}" id="detailStockStatus" class="text-[0.6rem] font-semibold text-gold-dark bg-ivory border border-gold/50 px-2 py-0.5 uppercase tracking-[0.16em]">
+                            Draft Preview
+                        </span>
+                        <span th:if="${!event.draft}" id="detailStockStatus" class="text-[0.6rem] font-semibold text-emerald-700 uppercase tracking-[0.16em]"
+                              th:text="${event.available ? 'In Stock (' + event.availableSeats + ')' : 'Sold Out'}">
+                            In Stock
+                        </span>
+                    </div>
+
+                    <div th:if="${event.needsImage}" class="mb-4 p-3.5 bg-amber-50 border border-amber-300 text-xs text-amber-950 leading-relaxed">
+                        <div class="text-[0.6rem] uppercase tracking-[0.18em] text-amber-800 font-bold mb-1">
+                            <i class="fa-solid fa-camera mr-1"></i>Image Required — Unpublished Draft
+                        </div>
+                        <p class="text-[0.72rem] text-amber-900/80 m-0">
+                            This piece is currently unpublished until verified studio photography matching the garment name, category, and colour is uploaded in LUNVA Admin Image Studio.
+                        </p>
+                    </div>
+
+                    <div th:if="${event.draft and !event.needsImage}" class="mb-4 p-3.5 bg-ivory border border-gold/60 text-xs text-noir leading-relaxed">
+                        <div class="text-[0.6rem] uppercase tracking-[0.18em] text-gold-dark font-bold mb-1">
+                            <i class="fa-regular fa-clock mr-1"></i>Draft Catalog Preview — Pending Admin Verification
+                        </div>
+                        <p class="text-[0.72rem] text-muted m-0">
+                            This seasonal preview is awaiting final verification of studio photography, LKR pricing, and atelier stock before live purchase opens.
+                        </p>
+                    </div>
+
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <h1 class="font-editorial text-2xl sm:text-4xl font-normal tracking-[0.02em] text-noir leading-tight m-0" th:text="${event.eventName}">
+                            Garment Name
+                        </h1>
+                        <button id="detailWishlistBtn" type="button"
+                                th:data-id="${event.id}"
+                                th:data-name="${event.eventName}"
+                                th:data-price="${event.price}"
+                                th:data-image="${event.displayImageUrl}"
+                                onclick="toggleWishlist(this)"
+                                class="wishlist-btn shrink-0 w-9 h-9 border border-[#E8E5E0] hover:border-noir flex items-center justify-center text-noir hover:text-gold-dark transition-colors mt-0.5"
+                                title="Save to Wishlist" aria-label="Save to Wishlist">
+                            <i class="fa-regular fa-heart text-sm"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-baseline justify-between gap-3">
+                        <div id="detailPriceDisplay" class="font-sans text-xl sm:text-2xl text-noir font-semibold tracking-tight"
+                             th:text="'LKR ' + ${#numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
+                            LKR 0.00
+                        </div>
+                        <span class="text-[0.62rem] text-muted uppercase tracking-[0.16em]"
+                              th:text="${event.price != null and event.price >= 15000 ? 'Complimentary Courier' : 'Islandwide Delivery'}">
+                            Complimentary Courier
+                        </span>
+                    </div>
+
+                    <p class="text-xs sm:text-[0.82rem] text-muted leading-relaxed font-light mt-4 mb-0" th:text="${event.description}">
+                        Expertly tailored garment crafted from natural textiles with enduring drape.
+                    </p>
+                </div>
+
+                <!-- COLOUR Selection (Connected to real GarmentVariants) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[0.62rem] uppercase tracking-[0.2em] text-muted font-semibold">
+                            Colour: <strong id="colorNameDisplay" class="text-noir font-semibold ml-1">Signature</strong>
+                        </span>
+                    </div>
+                    <div id="colorSwatchesStrip" class="flex items-center gap-2.5 flex-wrap">
+                        <button type="button"
+                                th:each="v, iter : ${variants}"
+                                th:if="${v.hasMatchingImages}"
+                                th:id="'variant-btn-' + ${v.id}"
+                                th:data-variant-id="${v.id}"
+                                th:data-color-name="${v.colorName}"
+                                th:data-color-hex="${v.colorHex}"
+                                th:data-front="${v.frontImageUrl}"
+                                th:data-back="${v.backImageUrl}"
+                                th:data-side="${v.sideImageUrl}"
+                                th:data-price="${v.price != null ? v.price : event.price}"
+                                th:data-stock="${v.stockUnits != null ? v.stockUnits : (event.availableSeats != null ? event.availableSeats : 10)}"
+                                th:data-has-image="${v.hasMatchingImages}"
+                                th:classappend="${iter.first} ? 'ring-2 ring-noir ring-offset-2 active' : 'border border-[#CFC7BA]'"
+                                th:style="'background-color: ' + ${v.colorHex != null ? v.colorHex : '#171717'}"
+                                onclick="selectGarmentVariant(this)"
+                                class="color-swatch-btn w-7 h-7 rounded-full relative transition-transform hover:scale-110 flex items-center justify-center cursor-pointer"
+                                th:title="${v.colorName}"
+                                th:aria-label="'Select colour ' + ${v.colorName}">
+                            <i th:classappend="${iter.first} ? '' : 'opacity-0'" class="swatch-check fa-solid fa-check text-[0.52rem] text-white transition-opacity"></i>
+                        </button>
+
+                        <div th:if="${variants == null or variants.isEmpty()}" class="flex items-center gap-2">
+                            <span class="px-3 py-1.5 bg-ivory border border-[#E8E5E0] text-[0.66rem] uppercase tracking-[0.14em] text-noir font-medium"
+                                  th:text="${event.needsImage ? 'Awaiting Verified Photography' : (event.availableColors != null and !event.availableColors.isEmpty() ? event.availableColors : 'Signature Colourway')}">Signature Colourway</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIZE Selection + Size Guide -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[0.62rem] uppercase tracking-[0.2em] text-muted font-semibold">
+                            Size: <strong id="selectedSizeDisplay" class="text-noir font-semibold ml-1" th:text="${event.sizeList[0]}">S</strong>
+                        </span>
+                        <button type="button" onclick="openSizeGuideModal()" class="text-[0.62rem] uppercase tracking-[0.18em] text-muted hover:text-noir underline underline-offset-4 transition-colors font-medium">
+                            Size Guide
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap" id="pdpSizeRow">
+                        <button th:each="sz, sIter : ${event.sizeList}"
+                                type="button"
+                                th:text="${sz}"
+                                th:data-size="${sz}"
+                                th:classappend="${sIter.first} ? 'active' : ''"
+                                onclick="selectSize(this, this.getAttribute('data-size'))"
+                                class="dinee-pdp-size-btn">S</button>
+                    </div>
+                </div>
+
+                <!-- QUANTITY + Full-Width Black ADD TO BAG + Outlined BUY NOW -->
+                <div class="space-y-2.5 pt-1">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[0.62rem] uppercase tracking-[0.2em] text-muted font-semibold">Quantity</span>
+                        <div class="inline-flex items-center border border-[#E8E5E0]">
+                            <button type="button" th:disabled="${event.draft}" onclick="changeQty(-1)" class="w-9 h-9 text-noir hover:bg-ivory transition-colors text-xs font-semibold" aria-label="Decrease quantity">&minus;</button>
+                            <input type="number" id="garmentQty" value="1" min="1" max="10" readonly aria-label="Quantity" class="w-10 h-9 text-center text-xs font-semibold text-noir border-x border-[#E8E5E0] outline-none bg-white"/>
+                            <button type="button" th:disabled="${event.draft}" onclick="changeQty(1)" class="w-9 h-9 text-noir hover:bg-ivory transition-colors text-xs font-semibold" aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+
+                    <button id="detailAddToCartBtn" type="button" th:disabled="${event.draft}" onclick="addToBagFromDetailPage()"
+                            th:classappend="${event.draft} ? 'opacity-50 cursor-not-allowed' : ''"
+                            class="dinee-btn dinee-btn-noir w-full py-3.5 text-[0.7rem]">
+                        <span th:text="${event.draft ? 'Pending Admin Verification' : 'Add to Bag'}">Add to Bag</span>
+                    </button>
+
+                    <button id="detailBuyNowBtn" type="button" th:disabled="${event.draft}" onclick="buyNowFromDetailPage()"
+                            th:classappend="${event.draft} ? 'opacity-50 cursor-not-allowed' : ''"
+                            class="dinee-btn dinee-btn-outline w-full py-3 text-[0.68rem]">
+                        <span th:text="${event.draft ? 'Not Yet Available for Purchase' : 'Buy Now'}">Buy Now</span>
+                    </button>
+                </div>
+
+                <!-- Celine-Style Clean Hairline Accordions -->
+                <div class="border-t border-[#E8E5E0] pt-1">
+                    <details class="dinee-accordion group" open>
+                        <summary>
+                            <span>Details &amp; Reference</span>
+                            <i class="fa-solid fa-plus text-[0.6rem] text-muted group-open:hidden"></i>
+                            <i class="fa-solid fa-minus text-[0.6rem] text-noir hidden group-open:inline"></i>
+                        </summary>
+                        <div class="pb-4 text-xs text-muted leading-relaxed font-light space-y-1.5">
+                            <p class="m-0">Patterned in our Colombo 07 studio with balanced proportions, French-finished interior seams, and clean hand-finished hems.</p>
+                            <div class="pt-2 text-[0.7rem] text-noir/80">
+                                <span class="mr-4">Reference: <strong class="font-mono" th:text="${event.sku}">LNV-0002</strong></span>
+                                <span>Department: <a th:href="@{/events(category=${event.eventType})}" class="underline hover:text-gold-dark" th:text="${event.eventType}">Dresses</a></span>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="dinee-accordion group">
+                        <summary>
+                            <span>Fabric &amp; Care</span>
+                            <i class="fa-solid fa-plus text-[0.6rem] text-muted group-open:hidden"></i>
+                            <i class="fa-solid fa-minus text-[0.6rem] text-noir hidden group-open:inline"></i>
+                        </summary>
+                        <div class="pb-4 text-xs text-muted leading-relaxed font-light">
+                            Crafted from certified natural textiles. Specialist dry clean recommended to preserve lustre and drape. Steam gently on low heat and store on a contoured hanger.
+                        </div>
+                    </details>
+
+                    <details class="dinee-accordion group">
+                        <summary>
+                            <span>Delivery — Sri Lanka</span>
+                            <i class="fa-solid fa-plus text-[0.6rem] text-muted group-open:hidden"></i>
+                            <i class="fa-solid fa-minus text-[0.6rem] text-noir hidden group-open:inline"></i>
+                        </summary>
+                        <div class="pb-4 text-xs text-muted leading-relaxed font-light space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[0.64rem] uppercase tracking-[0.16em] text-noir font-medium">Estimate by District</span>
+                                <span id="deliveryEstimateBadge" class="text-[0.64rem] text-emerald-700 font-semibold">1–2 Business Days</span>
+                            </div>
+                            <select id="districtSelect" onchange="updateDeliveryEstimate()" class="dinee-input text-xs py-2 bg-white">
+                                <option value="Colombo|Western Province">Colombo — Express Courier (1–2 Business Days)</option>
+                                <option value="Gampaha|Western Province">Gampaha / Kalutara — Western Province (1–2 Business Days)</option>
+                                <option value="Kandy|Central Province">Kandy / Central Province (2–3 Business Days)</option>
+                                <option value="Galle|Southern Province">Galle / Southern Province (2–3 Business Days)</option>
+                                <option value="Islandwide|Other">All Other Districts — Islandwide Courier (2–4 Business Days)</option>
+                            </select>
+                            <div id="deliveryFeeSummary" class="text-[0.7rem] text-muted">
+                                Complimentary insured courier on orders over LKR 15,000.
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="dinee-accordion group">
+                        <summary>
+                            <span>Returns &amp; Exchanges (14 Days)</span>
+                            <i class="fa-solid fa-plus text-[0.6rem] text-muted group-open:hidden"></i>
+                            <i class="fa-solid fa-minus text-[0.6rem] text-noir hidden group-open:inline"></i>
+                        </summary>
+                        <div class="pb-4 text-xs text-muted leading-relaxed font-light">
+                            Arrives in our archival LUNVA presentation packaging. Enjoy complimentary size exchanges or returns within 14 days of delivery on unworn items with original tags attached.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products (Celine Image 3 Inspired Clean 4-Col Row) -->
+        <section class="mt-20 pt-12 border-t border-[#E8E5E0]" th:if="${relatedPieces != null and !relatedPieces.empty}">
+            <div class="flex items-end justify-between mb-9 gap-4" data-anim="section-header">
+                <div>
+                    <span data-anim="eyebrow" class="dinee-eyebrow mb-1.5">You May Also Like</span>
+                    <h2 data-anim="split-heading" class="font-editorial text-2xl sm:text-4xl font-normal tracking-[0.04em] text-noir m-0">Related Products</h2>
+                </div>
+                <a data-anim="section-cta" href="/events" class="text-[0.64rem] text-noir font-semibold hover:text-gold-dark uppercase tracking-[0.18em] border-b border-noir hover:border-gold-dark pb-0.5 transition-colors">Explore All &rarr;</a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-3.5 gap-y-8 sm:gap-x-5 lg:gap-x-6" data-anim="product-grid">
+                <div th:each="related : ${relatedPieces}"
+                     th:with="relHover=${hoverImageByEventId != null ? hoverImageByEventId[related.id] : null}"
+                     class="dinee-card bg-white group flex flex-col justify-between">
+                    <div>
+                        <div class="dinee-card-media relative" th:attr="data-hover-img=${relHover}">
+                            <a th:href="@{'/events/' + ${related.id}}">
+                                <img th:src="${related.displayImageUrl}" th:alt="${related.eventName}" loading="lazy"
+                                     th:classappend="${related.needsImage} ? 'dinee-img-pending' : ''"
+                                     onerror="this.src='/images/lunva-image-required.svg'; this.classList.add('dinee-img-pending');"
+                                     class="dinee-card-img-primary"/>
+                            </a>
+                        </div>
+                        <div class="px-2.5 pt-3.5 pb-3">
+                            <span class="text-[0.56rem] uppercase tracking-[0.18em] text-muted block mb-0.5" th:text="${related.eventType}">Category</span>
+                            <h3 class="font-sans text-xs sm:text-[0.82rem] font-medium text-noir hover:text-gold-dark line-clamp-1 m-0">
+                                <a th:href="@{'/events/' + ${related.id}}" th:text="${related.eventName}">Piece</a>
+                            </h3>
+                            <div class="text-xs sm:text-[0.82rem] font-semibold text-noir mt-1" th:text="'LKR ' + ${#numbers.formatDecimal(related.price, 0, 'COMMA', 2, 'POINT')}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recently Viewed & Curated Recommendations -->
+        <section class="mt-16 pt-12 border-t border-[#E8E5E0]">
+            <div id="personalizedShoppingApp"></div>
+        </section>
+    </main>
+
+    <!-- ==================== MOBILE STICKY ADD-TO-BAG BAR ==================== -->
+    <div class="dinee-sticky-atc-bar lg:hidden flex items-center justify-between gap-3">
+        <div class="min-w-0">
+            <div id="stickyPriceDisplay" class="text-sm font-semibold text-noir truncate" th:text="'LKR ' + ${#numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+            <div id="stickyMetaDisplay" class="text-[0.6rem] uppercase tracking-[0.14em] text-muted truncate">Size S • Signature</div>
+        </div>
+        <button id="stickyAddToCartBtn" type="button" th:disabled="${event.draft}" onclick="addToBagFromDetailPage()"
+                th:classappend="${event.draft} ? 'opacity-50 cursor-not-allowed' : ''"
+                class="dinee-btn dinee-btn-noir py-3 px-6 text-[0.64rem] shrink-0">
+            <span th:text="${event.draft ? 'Pending Verification' : 'Add to Bag'}">Add to Bag</span>
+        </button>
+    </div>
+
+    <!-- ==================== SIZE GUIDE MODAL ==================== -->
+    <div id="sizeGuideModal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-[3200] opacity-0 pointer-events-none transition-all duration-200 flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E8E5E0] shadow-2xl p-6 sm:p-8 max-w-2xl w-full max-h-[86vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                <div>
+                    <h3 class="font-editorial text-2xl text-noir mb-0">LUNVA Size Guide</h3>
+                    <span class="text-[0.6rem] text-muted tracking-[0.2em] uppercase">International Sizing (cm)</span>
+                </div>
+                <button type="button" onclick="closeSizeGuideModal()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Size Guide"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-ivory border-b border-[#E8E5E0] text-[0.64rem] uppercase tracking-[0.16em] text-noir">
+                            <th class="p-2.5 font-semibold">Size</th>
+                            <th class="p-2.5 font-semibold">Bust (cm)</th>
+                            <th class="p-2.5 font-semibold">Waist (cm)</th>
+                            <th class="p-2.5 font-semibold">Hips (cm)</th>
+                            <th class="p-2.5 font-semibold">UK / US</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E8E5E0]">
+                        <tr><td class="p-2.5 font-semibold">XS</td><td class="p-2.5">80 – 84</td><td class="p-2.5">60 – 64</td><td class="p-2.5">86 – 90</td><td class="p-2.5">UK 6 / US 2</td></tr>
+                        <tr class="bg-ivory/60"><td class="p-2.5 font-semibold">S</td><td class="p-2.5">84 – 88</td><td class="p-2.5">64 – 68</td><td class="p-2.5">90 – 94</td><td class="p-2.5">UK 8 / US 4</td></tr>
+                        <tr><td class="p-2.5 font-semibold">M</td><td class="p-2.5">88 – 94</td><td class="p-2.5">68 – 74</td><td class="p-2.5">94 – 100</td><td class="p-2.5">UK 10 / US 6</td></tr>
+                        <tr class="bg-ivory/60"><td class="p-2.5 font-semibold">L</td><td class="p-2.5">94 – 100</td><td class="p-2.5">74 – 80</td><td class="p-2.5">100 – 106</td><td class="p-2.5">UK 12 / US 8</td></tr>
+                        <tr><td class="p-2.5 font-semibold">XL</td><td class="p-2.5">100 – 108</td><td class="p-2.5">80 – 88</td><td class="p-2.5">106 – 114</td><td class="p-2.5">UK 14 / US 10</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FULLSCREEN LIGHTBOX ==================== -->
+    <div id="lightboxModal" class="fixed inset-0 bg-black/94 backdrop-blur-md z-[3500] opacity-0 pointer-events-none transition-all duration-200 flex flex-col items-center justify-center p-4">
+        <div class="absolute top-5 left-6 text-white/80 text-xs uppercase tracking-[0.22em]" id="lightboxCaption">Front View</div>
+        <div class="absolute top-4 right-5 flex items-center gap-3 z-20">
+            <button type="button" onclick="toggleLightboxZoom()" class="w-10 h-10 border border-white/30 text-white hover:border-gold hover:text-gold flex items-center justify-center transition-colors" aria-label="Toggle Zoom">
+                <i id="lightboxZoomIcon" class="fa-solid fa-magnifying-glass-plus text-sm"></i>
+            </button>
+            <button type="button" onclick="closeLightbox()" class="w-10 h-10 border border-white/30 text-white hover:border-gold hover:text-gold flex items-center justify-center transition-colors" aria-label="Close">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <button type="button" onclick="stepLightbox(-1)" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/40 border border-white/30 text-white hover:border-gold flex items-center justify-center" aria-label="Previous image">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="max-h-[86vh] max-w-[90vw] overflow-auto flex items-center justify-center">
+            <img id="lightboxImg" th:src="${event.displayImageUrl}" alt="Fullscreen Garment View" onclick="toggleLightboxZoom()" class="max-h-[84vh] max-w-[86vw] object-contain shadow-2xl cursor-zoom-in transition-transform duration-300"/>
+        </div>
+        <button type="button" onclick="stepLightbox(1)" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/40 border border-white/30 text-white hover:border-gold flex items-center justify-center" aria-label="Next image">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- ==================== MOBILE NAVIGATION DRAWER ==================== -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none transition-all duration-200">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full transition-transform duration-200 shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button id="mobileMenuCloseBtn" type="button" class="text-muted hover:text-noir text-xl p-1" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir border-b border-[#F0EDE8]">All Collections</a>
+                    <div class="grid grid-cols-2 gap-y-2.5 gap-x-3 py-3 border-b border-[#F0EDE8] text-[0.7rem] font-normal normal-case tracking-normal text-muted">
+                        <a href="/events?category=Dresses" class="hover:text-noir">Dresses</a>
+                        <a href="/events?category=Tops+%26+Blouses" class="hover:text-noir">Tops &amp; Blouses</a>
+                        <a href="/events?category=Trousers+%26+Pants" class="hover:text-noir">Trousers &amp; Pants</a>
+                        <a href="/events?category=Denim+%26+Jeans" class="hover:text-noir">Denim &amp; Jeans</a>
+                        <a href="/events?category=Co-ord+Sets" class="hover:text-noir">Co-ord Sets</a>
+                        <a href="/events?category=Skirts" class="hover:text-noir">Skirts</a>
+                        <a href="/events?category=Shorts" class="hover:text-noir">Shorts</a>
+                        <a href="/events?category=Menswear" class="hover:text-noir">Menswear</a>
+                        <a href="/events?category=Basics" class="hover:text-noir">Basics</a>
+                        <a href="/events?category=Accessories" class="hover:text-noir">Accessories</a>
+                    </div>
+                    <a href="/events?category=New+Arrivals" class="block py-2.5 text-noir border-b border-[#F0EDE8]">New Arrivals</a>
+                    <a href="/events?category=Best+Sellers" class="block py-2.5 text-noir border-b border-[#F0EDE8]">Best Sellers</a>
+                    <a href="/events?category=Sale" class="block py-2.5 text-[#9E2A2B] border-b border-[#F0EDE8]">Sale</a>
+                    <a href="/track" class="block py-2.5 text-noir">Track Order</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a th:if="${!isLoggedIn}" href="/user/login" class="dinee-btn dinee-btn-noir w-full text-center">Sign In</a>
+                <a th:if="${isLoggedIn}" href="/user/profile" class="dinee-btn dinee-btn-outline w-full text-center">My Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SHOPPING BAG DRAWER ==================== -->
+    <div id="bagDrawerOverlay" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-[3000] opacity-0 pointer-events-none transition-all duration-200">
+        <div id="bagDrawer" class="absolute top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#E8E5E0] p-5 sm:p-6 flex flex-col justify-between translate-x-full transition-transform duration-250 shadow-2xl">
+            <div class="min-h-0 flex flex-col flex-1">
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-bag-shopping text-noir text-sm"></i>
+                        <span class="font-editorial text-lg tracking-[0.06em] text-noir">Shopping Bag</span>
+                    </div>
+                    <button type="button" onclick="closeBag()" class="text-muted hover:text-noir text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="bagItemsContainer" class="flex flex-col gap-3 overflow-y-auto pr-1 flex-1"></div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-4 space-y-2">
+                <div class="flex justify-between items-center text-xs uppercase tracking-[0.16em] text-muted mb-2">
+                    <span>Subtotal</span>
+                    <span id="bagTotalDisplay" class="font-semibold text-noir text-sm">LKR 0.00</span>
+                </div>
+                <a href="/checkout" class="dinee-btn dinee-btn-noir w-full text-center">Proceed to Checkout</a>
+                <a href="/cart" class="dinee-btn dinee-btn-outline w-full text-center">View Shopping Bag</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WISHLIST DRAWER ==================== -->
+    <div id="wishlistDrawerOverlay" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-[3050] opacity-0 pointer-events-none transition-all duration-200">
+        <div id="wishlistDrawer" class="absolute top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#E8E5E0] p-5 sm:p-6 flex flex-col justify-between translate-x-full transition-transform duration-250 shadow-2xl">
+            <div class="min-h-0 flex flex-col flex-1">
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-heart text-gold text-sm"></i>
+                        <span class="font-editorial text-lg tracking-[0.06em] text-noir">Saved Wishlist</span>
+                    </div>
+                    <button type="button" onclick="closeWishlistDrawer()" class="text-muted hover:text-noir text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="wishlistDrawerItems" class="flex flex-col gap-3 overflow-y-auto pr-1 flex-1"></div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-4">
+                <a href="/user/profile" class="dinee-btn dinee-btn-outline w-full text-center text-xs">View Full Wishlist</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury Black Footer -->
+    <footer data-anim="footer" class="bg-noir text-white py-12 px-4 sm:px-8 lg:px-14">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 gap-4">
+            <div><span class="font-wordmark tracking-[0.28em] text-white mr-2">LUNVA</span> © 2026 Defined by Elegance.</div>
+            <div class="flex flex-wrap gap-6">
+                <a href="/" class="hover:text-white transition-colors">Home</a>
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+                <a href="/track" class="hover:text-white transition-colors">Order Tracking</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/lunva-variants.js}" src="/js/lunva-variants.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const productData = {
+            id: /*[[${event.id}]]*/ 2,
+            name: /*[[${event.eventName}]]*/ "Garment",
+            price: /*[[${event.price}]]*/ 28500,
+            image: /*[[${event.displayImageUrl}]]*/ "/images/lunva-image-required.svg",
+            needsImage: /*[[${event.needsImage}]]*/ false,
+            isDraft: /*[[${event.draft}]]*/ false,
+            category: /*[[${event.eventType}]]*/ "Dresses",
+            stock: /*[[${event.availableSeats}]]*/ 10,
+            defaultSize: /*[[${event.sizeList[0]}]]*/ "S"
+        };
+        const productGalleryImages = /*[[${productImages}]]*/ [];
+        const DETAIL_PENDING_IMG = '/images/lunva-image-required.svg';
+        window.productData = productData;
+        /*]]>*/
+
+        const ANGLE_ORDER = ['front', 'back', 'side'];
+        let currentSelectedSize = productData.defaultSize || 'S';
+        let currentSelectedColor = 'Signature';
+        let currentDetailAngle = 'front';
+        let currentQuantity = 1;
+        let lightboxZoomed = false;
+
+        let activeVariantId = null;
+        let activeVariantPrice = productData.price;
+        let activeVariantStock = productData.stock != null ? productData.stock : 10;
+        let activeVariantImage = productData.image;
+        let activeVariantFront = productData.image;
+        let activeVariantSide = '';
+        let activeVariantBack = '';
+        let activeHasImage = !productData.needsImage;
+
+        function updateStickyBar() {
+            const pEl = document.getElementById('stickyPriceDisplay');
+            const mEl = document.getElementById('stickyMetaDisplay');
+            if (pEl) pEl.innerText = 'LKR ' + Number(activeVariantPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (mEl) mEl.innerText = `Size ${currentSelectedSize} • ${currentSelectedColor}`;
+        }
+
+        function syncStockControls(stockVal) {
+            activeVariantStock = stockVal;
+            const stockBadge = document.getElementById('detailStockStatus');
+            const addBtn = document.getElementById('detailAddToCartBtn');
+            const buyBtn = document.getElementById('detailBuyNowBtn');
+            const stickyBtn = document.getElementById('stickyAddToCartBtn');
+            const qtyInput = document.getElementById('garmentQty');
+
+            if (productData.isDraft) {
+                stockBadge.innerText = 'Draft Preview';
+                stockBadge.className = 'text-[0.6rem] font-semibold text-gold-dark bg-ivory border border-gold/50 px-2 py-0.5 uppercase tracking-[0.16em]';
+                [addBtn, buyBtn, stickyBtn].forEach(b => { if (b) { b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed'); } });
+                return;
+            }
+            if (stockVal <= 0) {
+                stockBadge.innerText = 'Sold Out';
+                stockBadge.className = 'text-[0.6rem] font-semibold text-red-600 uppercase tracking-[0.16em]';
+                [addBtn, buyBtn, stickyBtn].forEach(b => { if (b) { b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed'); } });
+            } else {
+                stockBadge.innerText = stockVal <= 5 ? `Low Stock (${stockVal} Left)` : `In Stock (${stockVal})`;
+                stockBadge.className = stockVal <= 5
+                    ? 'text-[0.6rem] font-semibold text-amber-700 uppercase tracking-[0.16em]'
+                    : 'text-[0.6rem] font-semibold text-emerald-700 uppercase tracking-[0.16em]';
+                [addBtn, buyBtn, stickyBtn].forEach(b => { if (b) { b.disabled = false; b.classList.remove('opacity-50', 'cursor-not-allowed'); } });
+                const maxAllowed = Math.min(10, stockVal);
+                if (qtyInput) {
+                    qtyInput.max = String(maxAllowed);
+                    if (currentQuantity > maxAllowed) { currentQuantity = maxAllowed; qtyInput.value = String(maxAllowed); }
+                }
+            }
+        }
+
+        function selectSize(btn, size) {
+            currentSelectedSize = size || 'S';
+            const sDisp = document.getElementById('selectedSizeDisplay');
+            if (sDisp) sDisp.innerText = currentSelectedSize;
+            document.querySelectorAll('#pdpSizeRow .dinee-pdp-size-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            updateStickyBar();
+        }
+
+        function applySwatchCheckContrast() {
+            document.querySelectorAll('#colorSwatchesStrip .color-swatch-btn').forEach(b => {
+                const hex = b.getAttribute('data-color-hex') || '';
+                const ic = b.querySelector('.swatch-check');
+                if (ic && window.isLightHexColor && window.isLightHexColor(hex)) {
+                    ic.classList.remove('text-white');
+                    ic.classList.add('text-noir');
+                }
+            });
+        }
+
+        function selectGarmentVariant(btn) {
+            document.querySelectorAll('#colorSwatchesStrip .color-swatch-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-noir', 'ring-offset-2', 'active');
+                b.classList.add('border', 'border-[#CFC7BA]');
+                const ic = b.querySelector('.swatch-check');
+                if (ic) ic.classList.add('opacity-0');
+            });
+            btn.classList.add('ring-2', 'ring-noir', 'ring-offset-2', 'active');
+            btn.classList.remove('border', 'border-[#CFC7BA]');
+            const check = btn.querySelector('.swatch-check');
+            if (check) check.classList.remove('opacity-0');
+
+            activeVariantId = btn.getAttribute('data-variant-id') || null;
+            currentSelectedColor = btn.getAttribute('data-color-name') || 'Signature';
+            activeVariantPrice = parseFloat(btn.getAttribute('data-price')) || productData.price;
+
+            const rawFront = (btn.getAttribute('data-front') || '').trim();
+            const rawBack = (btn.getAttribute('data-back') || '').trim();
+            const rawSide = (btn.getAttribute('data-side') || '').trim();
+
+            const vGallery = (Array.isArray(productGalleryImages) && activeVariantId)
+                ? productGalleryImages.filter(g => String(g.variantId) === String(activeVariantId))
+                : [];
+            const pGallery = Array.isArray(productGalleryImages)
+                ? productGalleryImages.filter(g => !g.variantId)
+                : [];
+            const gFront = vGallery.find(g => g.viewType === 'FRONT')?.imageUrl || vGallery[0]?.imageUrl || pGallery.find(g => g.viewType === 'FRONT')?.imageUrl || '';
+            const gBack = vGallery.find(g => g.viewType === 'BACK')?.imageUrl || pGallery.find(g => g.viewType === 'BACK')?.imageUrl || '';
+            const gDetail = vGallery.find(g => g.viewType === 'DETAIL' || g.viewType === 'SIDE')?.imageUrl || pGallery.find(g => g.viewType === 'DETAIL' || g.viewType === 'SIDE')?.imageUrl || '';
+
+            activeVariantFront = rawFront || gFront || '';
+            activeVariantBack = (rawBack || gBack) && (rawBack || gBack) !== activeVariantFront ? (rawBack || gBack) : '';
+            activeVariantSide = (rawSide || gDetail) && (rawSide || gDetail) !== activeVariantFront && (rawSide || gDetail) !== activeVariantBack ? (rawSide || gDetail) : '';
+            activeHasImage = btn.getAttribute('data-has-image') !== 'false' && Boolean(activeVariantFront);
+
+            document.getElementById('colorNameDisplay').innerText = currentSelectedColor;
+            document.getElementById('detailPriceDisplay').innerText = 'LKR ' + Number(activeVariantPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const parsedStock = parseInt(btn.getAttribute('data-stock'), 10);
+            syncStockControls(Number.isNaN(parsedStock) ? 10 : parsedStock);
+
+            const angleUrls = { front: activeVariantFront, back: activeVariantBack, side: activeVariantSide };
+            ['front', 'back', 'side'].forEach(a => {
+                const card = document.getElementById('detailThumbCard-' + a);
+                const img = document.getElementById('detailThumbImg-' + a);
+                const u = angleUrls[a];
+                if (u) {
+                    if (img) { img.src = u; img.classList.remove('dinee-img-pending'); }
+                    if (card) card.classList.remove('hidden');
+                } else {
+                    if (img) { img.src = DETAIL_PENDING_IMG; img.classList.add('dinee-img-pending'); }
+                    if (card) card.classList.toggle('hidden', a !== 'front');
+                }
+            });
+            document.querySelectorAll('.variant-rail-thumb').forEach(th => {
+                th.classList.toggle('hidden', Boolean(activeVariantId) && String(th.getAttribute('data-variant-thumb-id')) === String(activeVariantId));
+            });
+
+            if (!angleUrls[currentDetailAngle]) currentDetailAngle = 'front';
+            switchDetailAngle(currentDetailAngle);
+            updateStickyBar();
+            updateDeliveryEstimate();
+        }
+
+        function selectStaticColor(btn, colorName) {
+            document.querySelectorAll('#colorSwatchesStrip .color-swatch-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-noir', 'ring-offset-2', 'active');
+                b.classList.add('border', 'border-[#CFC7BA]');
+                const ic = b.querySelector('.swatch-check');
+                if (ic) ic.classList.add('opacity-0');
+            });
+            btn.classList.add('ring-2', 'ring-noir', 'ring-offset-2', 'active');
+            const ic = btn.querySelector('.swatch-check');
+            if (ic) ic.classList.remove('opacity-0');
+
+            document.getElementById('colorNameDisplay').innerText = colorName;
+            currentSelectedColor = colorName;
+            const newPic = productData.needsImage ? '' : productData.image;
+            activeVariantFront = newPic;
+            activeVariantSide = '';
+            activeVariantBack = '';
+            activeVariantImage = newPic || DETAIL_PENDING_IMG;
+            activeHasImage = Boolean(newPic);
+            switchDetailAngle('front');
+            updateStickyBar();
+        }
+
+        function switchDetailAngle(angle) {
+            currentDetailAngle = angle;
+            document.querySelectorAll('.detail-angle-thumb').forEach(c => {
+                c.classList.remove('border-noir');
+                c.classList.add('border-[#E8E5E0]');
+            });
+            const activeThumb = document.getElementById('detailThumbCard-' + angle);
+            if (activeThumb) {
+                activeThumb.classList.remove('border-[#E8E5E0]');
+                activeThumb.classList.add('border-noir');
+            }
+
+            let targetUrl = activeVariantFront;
+            let label = 'Front View';
+            if (angle === 'back') { targetUrl = activeVariantBack; label = 'Back View'; }
+            else if (angle === 'side') { targetUrl = activeVariantSide; label = 'Detail View'; }
+            document.getElementById('currentAngleLabel').innerText = label;
+
+            const mainImg = document.getElementById('mainProductImage');
+            const fallbackCard = document.getElementById('detailPhotoFallback');
+            if (!activeHasImage || !targetUrl) {
+                mainImg.src = DETAIL_PENDING_IMG;
+                mainImg.classList.add('dinee-img-pending', 'opacity-20');
+                fallbackCard.classList.remove('hidden');
+                activeVariantImage = DETAIL_PENDING_IMG;
+            } else {
+                fallbackCard.classList.add('hidden');
+                mainImg.classList.remove('opacity-20', 'dinee-img-pending');
+                if (window.crossfadeImage) window.crossfadeImage(mainImg, targetUrl);
+                else mainImg.src = targetUrl;
+                activeVariantImage = targetUrl;
+            }
+        }
+
+        function stepDetailAngle(delta) {
+            const availableAngles = ANGLE_ORDER.filter(a => {
+                if (a === 'front') return Boolean(activeVariantFront);
+                if (a === 'back') return Boolean(activeVariantBack);
+                if (a === 'side') return Boolean(activeVariantSide);
+                return false;
+            });
+            if (availableAngles.length <= 1) return;
+            const idx = Math.max(0, availableAngles.indexOf(currentDetailAngle));
+            switchDetailAngle(availableAngles[(idx + delta + availableAngles.length) % availableAngles.length]);
+        }
+
+        // Mobile touch-swipe on product gallery
+        (function initMobileGallerySwipe() {
+            const stage = document.getElementById('photoViewer');
+            if (!stage) return;
+            let startX = 0;
+            stage.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].clientX; }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 40) stepDetailAngle(dx < 0 ? 1 : -1);
+            }, { passive: true });
+        })();
+
+        // Delivery estimator
+        function updateDeliveryEstimate() {
+            const sel = document.getElementById('districtSelect');
+            const badge = document.getElementById('deliveryEstimateBadge');
+            const summary = document.getElementById('deliveryFeeSummary');
+            if (!sel || !badge) return;
+            const [district, province] = sel.value.split('|');
+            const lineSubtotal = (activeVariantPrice || productData.price || 0) * (currentQuantity || 1);
+
+            fetch(`/api/delivery/calculate?province=${encodeURIComponent(province)}&district=${encodeURIComponent(district)}&subtotal=${lineSubtotal}`)
+                .then(r => r.json())
+                .then(data => {
+                    badge.innerText = data.estimatedDeliveryDate || (province.includes('Western') ? '1–2 Business Days' : '2–4 Business Days');
+                    if (summary) {
+                        summary.innerText = data.isFree
+                            ? 'Qualifies for Complimentary Insured Islandwide Courier.'
+                            : `Estimated Courier Fee: LKR ${Number(data.fee || 350).toLocaleString('en-US')} (Free over LKR ${Number(data.freeThreshold || 15000).toLocaleString('en-US')}).`;
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function changeQty(delta) {
+            const input = document.getElementById('garmentQty');
+            const maxAllowed = Math.max(1, Math.min(10, activeVariantStock || 10));
+            const val = parseInt(input.value, 10) + delta;
+            if (val >= 1 && val <= maxAllowed) {
+                input.value = val;
+                currentQuantity = val;
+                updateDeliveryEstimate();
+            }
+        }
+
+        // Lightbox
+        function syncLightboxContent() {
+            const img = document.getElementById('lightboxImg');
+            const cap = document.getElementById('lightboxCaption');
+            const urlMap = { front: activeVariantFront, back: activeVariantBack, side: activeVariantSide };
+            const labelMap = { front: 'Front View', back: 'Back View', side: 'Detail View' };
+            if (img) {
+                img.src = urlMap[currentDetailAngle] || activeVariantFront || DETAIL_PENDING_IMG;
+                img.style.transform = '';
+                lightboxZoomed = false;
+            }
+            if (cap) cap.innerText = `${productData.name} — ${currentSelectedColor} (${labelMap[currentDetailAngle]})`;
+        }
+        function openLightbox() {
+            syncLightboxContent();
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+            document.body.style.overflow = '';
+        }
+        function stepLightbox(delta) { stepDetailAngle(delta); syncLightboxContent(); }
+        function toggleLightboxZoom() {
+            const img = document.getElementById('lightboxImg');
+            const icon = document.getElementById('lightboxZoomIcon');
+            if (!img) return;
+            lightboxZoomed = !lightboxZoomed;
+            img.style.transform = lightboxZoomed ? 'scale(1.65)' : '';
+            if (icon) icon.className = lightboxZoomed ? 'fa-solid fa-magnifying-glass-minus text-sm' : 'fa-solid fa-magnifying-glass-plus text-sm';
+        }
+        document.getElementById('lightboxModal')?.addEventListener('click', (e) => { if (e.target.id === 'lightboxModal') closeLightbox(); });
+
+        function openSizeGuideModal() {
+            const modal = document.getElementById('sizeGuideModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+        }
+        function closeSizeGuideModal() {
+            const modal = document.getElementById('sizeGuideModal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+        }
+        document.getElementById('sizeGuideModal')?.addEventListener('click', (e) => { if (e.target.id === 'sizeGuideModal') closeSizeGuideModal(); });
+
+        // Mobile Drawer
+        const mobileDrawerOverlay = document.getElementById('mobileDrawerOverlay');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        document.getElementById('mobileMenuOpenBtn')?.addEventListener('click', () => {
+            mobileDrawerOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            mobileDrawerOverlay.classList.add('opacity-100', 'pointer-events-auto');
+            mobileDrawer.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        });
+        const closeMob = () => {
+            mobileDrawerOverlay.classList.add('opacity-0', 'pointer-events-none');
+            mobileDrawerOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+            mobileDrawer.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        };
+        document.getElementById('mobileMenuCloseBtn')?.addEventListener('click', closeMob);
+        mobileDrawerOverlay?.addEventListener('click', (e) => { if (e.target === mobileDrawerOverlay) closeMob(); });
+
+        // Shopping Bag
+        let cart = JSON.parse(localStorage.getItem('dinee_cart') || '[]');
+        window.cart = cart;
+
+        function addToCart(id, name, price, image, size = 'S', color = 'Signature') {
+            const existing = cart.find(i => String(i.id) === String(id) && (i.size || 'S') === size && (i.color || 'Signature') === color);
+            if (existing) existing.quantity = (existing.quantity || 1) + 1;
+            else cart.push({ id, name, price: Number(price) || 0, image, quantity: 1, size, color });
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            updateCartUI();
+            openBag();
+        }
+        window.addToCart = addToCart;
+
+        function updateCartUI() {
+            const container = document.getElementById('bagItemsContainer');
+            const countBadge = document.getElementById('bagCountBadge');
+            const totalDisplay = document.getElementById('bagTotalDisplay');
+            const totalCount = cart.reduce((acc, i) => acc + (i.quantity || 1), 0);
+            if (countBadge) countBadge.innerText = totalCount;
+
+            if (!cart.length) {
+                if (container) container.innerHTML = `<div class="text-center py-12 text-muted"><p class="text-xs uppercase tracking-[0.18em]">Your shopping bag is empty.</p></div>`;
+                if (totalDisplay) totalDisplay.innerText = 'LKR 0.00';
+                return;
+            }
+            let subtotal = 0;
+            if (container) {
+                container.innerHTML = cart.map((item, idx) => {
+                    subtotal += (item.price || 0) * (item.quantity || 1);
+                    return `
+                        <div class="flex items-center gap-3 py-3 border-b border-[#E8E5E0]">
+                            <img src="${item.image}" alt="${item.name}" class="w-12 h-16 object-cover object-top border border-[#E8E5E0] shrink-0"/>
+                            <div class="flex-1 min-w-0 text-xs">
+                                <h4 class="font-medium text-noir truncate">${item.name}</h4>
+                                <div class="text-muted text-[0.7rem] font-semibold mt-0.5">LKR ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                    <button type="button" onclick="changeBagQty(${idx}, -1)" class="w-5 h-5 border border-[#E8E5E0] flex items-center justify-center text-[0.65rem] hover:border-noir">-</button>
+                                    <span class="text-[0.7rem] font-semibold px-1">${item.quantity || 1}</span>
+                                    <button type="button" onclick="changeBagQty(${idx}, 1)" class="w-5 h-5 border border-[#E8E5E0] flex items-center justify-center text-[0.65rem] hover:border-noir">+</button>
+                                    <span class="text-[0.62rem] text-muted ml-1">${item.size || 'S'} • ${item.color || 'Signature'}</span>
+                                </div>
+                            </div>
+                            <button type="button" onclick="removeFromBag(${idx})" class="text-muted hover:text-red-600 text-xs p-1"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>`;
+                }).join('');
+            }
+            if (totalDisplay) totalDisplay.innerText = 'LKR ' + subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+        }
+
+        function changeBagQty(idx, delta) {
+            if (!cart[idx]) return;
+            cart[idx].quantity = (cart[idx].quantity || 1) + delta;
+            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            updateCartUI();
+        }
+        function removeFromBag(idx) { cart.splice(idx, 1); updateCartUI(); }
+
+        function addToBagFromDetailPage() {
+            if (productData.isDraft || activeVariantStock <= 0) return;
+            const selectedPrice = activeVariantPrice || productData.price;
+            const selectedColor = currentSelectedColor || 'Signature';
+            const selectedImage = activeVariantFront || activeVariantImage || productData.image;
+
+            const existing = cart.find(i => String(i.id) === String(productData.id) && i.size === currentSelectedSize && i.color === selectedColor);
+            if (existing) existing.quantity = (existing.quantity || 1) + currentQuantity;
+            else cart.push({
+                id: productData.id, name: productData.name, variantId: activeVariantId,
+                price: selectedPrice, image: selectedImage, quantity: currentQuantity,
+                size: currentSelectedSize, color: selectedColor
+            });
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            updateCartUI();
+            const btn = document.getElementById('detailAddToCartBtn');
+            if (window.DineeAnim) window.DineeAnim.feedbackAddToBag(btn);
+            setTimeout(() => openBag(), 220);
+        }
+
+        function buyNowFromDetailPage() {
+            if (productData.isDraft || activeVariantStock <= 0) return;
+            const selectedPrice = activeVariantPrice || productData.price;
+            const selectedColor = currentSelectedColor || 'Signature';
+            const selectedImage = activeVariantFront || activeVariantImage || productData.image;
+            const existing = cart.find(i => String(i.id) === String(productData.id) && i.size === currentSelectedSize && i.color === selectedColor);
+            if (existing) existing.quantity = (existing.quantity || 1) + currentQuantity;
+            else cart.push({
+                id: productData.id, name: productData.name, variantId: activeVariantId,
+                price: selectedPrice, image: selectedImage, quantity: currentQuantity,
+                size: currentSelectedSize, color: selectedColor
+            });
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            window.location.href = '/checkout';
+        }
+
+        function openBag() {
+            const overlay = document.getElementById('bagDrawerOverlay');
+            const drawer = document.getElementById('bagDrawer');
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            overlay.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeBag() {
+            const overlay = document.getElementById('bagDrawerOverlay');
+            const drawer = document.getElementById('bagDrawer');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('bagDrawerOverlay')?.addEventListener('click', (e) => { if (e.target.id === 'bagDrawerOverlay') closeBag(); });
+
+        // Wishlist
+        function toggleWishlist(btn) {
+            let wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            const idx = wishlist.findIndex(item => String(item.id) === String(productData.id));
+            if (idx > -1) wishlist.splice(idx, 1);
+            else wishlist.push({ id: productData.id, name: productData.name, price: activeVariantPrice || productData.price, image: activeVariantFront || productData.image });
+            localStorage.setItem('dinee_wishlist', JSON.stringify(wishlist));
+            syncDetailWishlist();
+            if (window.DineeAnim) window.DineeAnim.popWishlist(btn);
+        }
+
+        function syncDetailWishlist() {
+            const wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            const wBadge = document.getElementById('wishlistBadge');
+            if (wBadge) { wBadge.innerText = wishlist.length; wBadge.classList.toggle('hidden', wishlist.length === 0); }
+            const saved = wishlist.some(item => String(item.id) === String(productData.id));
+            const icon = document.getElementById('detailWishlistBtn')?.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-solid', saved);
+                icon.classList.toggle('text-gold', saved);
+                icon.classList.toggle('fa-regular', !saved);
+            }
+            renderWishlistDrawer();
+        }
+        function openWishlistDrawer() {
+            renderWishlistDrawer();
+            const overlay = document.getElementById('wishlistDrawerOverlay');
+            const drawer = document.getElementById('wishlistDrawer');
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            overlay.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeWishlistDrawer() {
+            const overlay = document.getElementById('wishlistDrawerOverlay');
+            const drawer = document.getElementById('wishlistDrawer');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('wishlistDrawerOverlay')?.addEventListener('click', (e) => { if (e.target.id === 'wishlistDrawerOverlay') closeWishlistDrawer(); });
+
+        function renderWishlistDrawer() {
+            const container = document.getElementById('wishlistDrawerItems');
+            if (!container) return;
+            const wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            if (!wishlist.length) {
+                container.innerHTML = `<div class="text-center py-12 text-muted"><i class="fa-regular fa-heart text-2xl text-muted/40 mb-3 block"></i><p class="text-xs uppercase tracking-[0.18em]">Your wishlist is empty.</p></div>`;
+                return;
+            }
+            container.innerHTML = wishlist.map(item => `
+                <div class="flex items-center gap-3 py-3 border-b border-[#E8E5E0]">
+                    <a href="/events/${item.id}"><img src="${item.image}" alt="${item.name}" class="w-12 h-16 object-cover object-top border border-[#E8E5E0]"/></a>
+                    <div class="flex-1 min-w-0 text-xs">
+                        <a href="/events/${item.id}" class="font-medium text-noir hover:text-gold-dark block truncate">${item.name}</a>
+                        <div class="text-muted text-[0.7rem] font-semibold mt-0.5">LKR ${Number(item.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applySwatchCheckContrast();
+            updateCartUI();
+            syncDetailWishlist();
+
+            const firstSwatch = document.querySelector('#colorSwatchesStrip .color-swatch-btn');
+            if (firstSwatch && firstSwatch.getAttribute('data-variant-id')) {
+                selectGarmentVariant(firstSwatch);
+            } else {
+                const pGallery = Array.isArray(productGalleryImages) ? productGalleryImages : [];
+                if (!productData.needsImage && pGallery.length > 0) {
+                    activeVariantFront = pGallery.find(g => g.viewType === 'FRONT')?.imageUrl || productData.image;
+                    activeVariantBack = pGallery.find(g => g.viewType === 'BACK')?.imageUrl || '';
+                    activeVariantSide = pGallery.find(g => g.viewType === 'DETAIL' || g.viewType === 'SIDE')?.imageUrl || '';
+                    activeHasImage = Boolean(activeVariantFront);
+                    const angleUrls = { front: activeVariantFront, back: activeVariantBack, side: activeVariantSide };
+                    ['front', 'back', 'side'].forEach(a => {
+                        const card = document.getElementById('detailThumbCard-' + a);
+                        const img = document.getElementById('detailThumbImg-' + a);
+                        if (angleUrls[a]) {
+                            if (img) { img.src = angleUrls[a]; img.classList.remove('dinee-img-pending'); }
+                            if (card) card.classList.remove('hidden');
+                        } else if (card && a !== 'front') {
+                            card.classList.add('hidden');
+                        }
+                    });
+                }
+                if (productData.needsImage) {
+                    activeHasImage = false;
+                    switchDetailAngle('front');
+                }
+                syncStockControls(productData.stock != null ? productData.stock : 10);
+                updateStickyBar();
+                updateDeliveryEstimate();
+            }
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js(v='2026mega3')}" src="/js/lunva-animations.js?v=2026mega3" defer></script>
+    <script th:src="@{/js/lunva-commerce.js}" src="/js/lunva-commerce.js" defer></script>
+</body>
+</html>

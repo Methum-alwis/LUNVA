@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Payment Status &amp; Order Confirmation — LUNVA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF',
+              ivory: '#F7F5F1', 'ivory-soft': '#F2EFE9', champagne: '#EBE5DC',
+              muted: '#756E66', gold: '#B99A75', 'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Top Announcement Bar -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="mx-auto font-normal tracking-[0.15em] text-[0.6rem] sm:text-[0.64rem] text-white/95 truncate">
+            Server-Verified Payment Ledger • Hosted Checkout Architecture
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4 flex-1">
+            <a href="/events" class="text-[0.66rem] uppercase tracking-[0.16em] text-muted hover:text-noir transition-colors">Collections</a>
+            <a href="/track" class="hidden sm:inline text-[0.66rem] uppercase tracking-[0.16em] text-muted hover:text-noir transition-colors">Track Order</a>
+        </div>
+        <a href="/" class="dinee-brand-wordmark shrink-0" aria-label="LUNVA Home">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl font-medium text-noir">LUNVA</span>
+        </a>
+        <div class="flex items-center justify-end gap-4 flex-1 text-xs">
+            <a th:if="${isLoggedIn}" href="/user/profile" class="text-[0.66rem] uppercase tracking-[0.16em] font-medium text-noir hover:text-gold-dark" th:text="${user.firstName}">Account</a>
+            <a th:if="${!isLoggedIn}" href="/user/login" class="text-[0.66rem] uppercase tracking-[0.16em] text-muted hover:text-noir">Sign In</a>
+        </div>
+    </header>
+
+    <main class="py-10 sm:py-16 px-4 sm:px-8 max-w-4xl mx-auto w-full flex-1">
+
+        <!-- UNAUTHORIZED / UNKNOWN ORDER -->
+        <section th:if="${!authorized}" class="dinee-editorial-summary-card p-8 sm:p-12 text-center space-y-5">
+            <div class="w-16 h-16 rounded-full bg-ivory border border-[#E8E5E0] text-gold-dark flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <span class="dinee-eyebrow">Protected Order Record</span>
+            <h1 class="font-editorial text-3xl sm:text-4xl font-normal text-noir">Verify Access to View Payment Status</h1>
+            <p class="text-xs sm:text-sm text-muted max-w-lg mx-auto leading-relaxed">
+                For your privacy, payment confirmations are only visible in the checkout session that placed the order or when signed in with the matching LUNVA customer account.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                <a href="/user/login" class="dinee-btn dinee-btn-noir py-3.5 px-8 text-xs">Sign In to Account</a>
+                <a th:href="${orderRef != null ? '/track?ref=' + orderRef : '/track'}" class="dinee-btn dinee-btn-outline py-3.5 px-8 text-xs">Track Order Publicly</a>
+            </div>
+        </section>
+
+        <!-- AUTHORIZED PAYMENT STATUS VIEW -->
+        <section th:if="${authorized}" class="space-y-6">
+
+            <!-- Status Hero Card -->
+            <div class="dinee-editorial-summary-card p-7 sm:p-10 text-center space-y-4">
+
+                <!-- Dynamic Status Icon -->
+                <div id="statusIconWrap" class="w-16 h-16 rounded-full flex items-center justify-center text-2xl mx-auto shadow-md"
+                     th:classappend="${paymentStatus == 'PAID'} ? 'bg-emerald-700 text-white' :
+                                     (${paymentStatus == 'PENDING' or paymentStatus == 'PENDING_VERIFICATION'} ? 'bg-noir text-gold' :
+                                     (${paymentStatus == 'REFUNDED'} ? 'bg-slate-700 text-white' : 'bg-red-700 text-white'))">
+                    <i id="statusIconGlyph" class="fa-solid"
+                       th:classappend="${paymentStatus == 'PAID'} ? 'fa-check' :
+                                       (${paymentStatus == 'PENDING' or paymentStatus == 'PENDING_VERIFICATION'} ? 'fa-clock' :
+                                       (${paymentStatus == 'REFUNDED'} ? 'fa-rotate-left' : 'fa-xmark'))"></i>
+                </div>
+
+                <!-- Eyebrow & Heading -->
+                <div class="space-y-1.5">
+                    <span id="statusEyebrow" class="dinee-eyebrow block"
+                          th:text="${paymentStatus == 'PAID'} ? 'Payment Verified &amp; Settled' :
+                                   (${paymentStatus == 'PENDING_VERIFICATION'} ? 'Bank Transfer Awaiting Verification' :
+                                   (${paymentStatus == 'PENDING'} ? (payment.paymentMethod == 'PAYHERE_CARD' ? 'Awaiting PayHere Confirmation' : 'Cash on Delivery Confirmed') :
+                                   (${paymentStatus == 'CANCELLED'} ? 'Payment Cancelled' :
+                                   (${paymentStatus == 'REFUNDED'} ? 'Payment Refunded' : 'Payment Failed'))))">
+                        Payment Status
+                    </span>
+
+                    <h1 id="statusHeadline" class="font-editorial text-3xl sm:text-5xl font-normal text-noir"
+                        th:text="${paymentStatus == 'PAID'} ? 'Thank You, ' + ${booking.bookingName} :
+                                 (${paymentStatus == 'PENDING_VERIFICATION'} ? 'Deposit Submitted for Review' :
+                                 (${paymentStatus == 'PENDING'} ? (payment.paymentMethod == 'PAYHERE_CARD' ? 'Verifying Your Card Settlement' : 'Order Placed — Pay on Delivery') :
+                                 (${paymentStatus == 'CANCELLED'} ? 'Checkout Payment Cancelled' :
+                                 (${paymentStatus == 'REFUNDED'} ? 'Order Refunded' : 'Payment Could Not Be Completed'))))">
+                        Payment Status
+                    </h1>
+
+                    <p id="statusDescription" class="text-xs sm:text-sm text-muted max-w-xl mx-auto leading-relaxed">
+                        <span th:if="${paymentStatus == 'PAID'}">
+                            Your LKR payment has been cryptographically verified on our server. Your garments are confirmed for presentation packaging at our Colombo 07 studio.
+                        </span>
+                        <span th:if="${paymentStatus == 'PENDING_VERIFICATION'}">
+                            We have received your bank transfer details. Your order stays reserved while our LUNVA accounts team verifies your deposit slip before marking payment as PAID.
+                        </span>
+                        <span th:if="${paymentStatus == 'PENDING' and payment.paymentMethod == 'PAYHERE_CARD'}">
+                            You have returned from PayHere. For strict security, LUNVA never marks an order paid from a browser redirect alone — we are waiting for PayHere's signed server-to-server confirmation.
+                        </span>
+                        <span th:if="${paymentStatus == 'PENDING' and payment.paymentMethod != 'PAYHERE_CARD'}">
+                            Your order is confirmed for islandwide Sri Lankan courier dispatch. Payment remains PENDING until collected in cash or LankaQR at delivery.
+                        </span>
+                        <span th:if="${paymentStatus == 'FAILED'}">
+                            The card payment was declined or could not be verified. Reserved garment stock has been released back to our catalog so you can retry safely.
+                        </span>
+                        <span th:if="${paymentStatus == 'CANCELLED'}">
+                            You cancelled the payment session before completion. Any reserved garment stock has been automatically released back to inventory.
+                        </span>
+                        <span th:if="${paymentStatus == 'REFUNDED'}">
+                            This payment has been refunded by an authorized LUNVA administrator and stock has been reconciled.
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Live PayHere Polling Banner (only visible while PAYHERE_CARD is PENDING) -->
+                <div id="payherePollingBanner"
+                     th:if="${paymentStatus == 'PENDING' and payment.paymentMethod == 'PAYHERE_CARD'}"
+                     class="max-w-md mx-auto p-3.5 bg-ivory border border-gold/40 text-xs text-noir flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-spinner fa-spin text-gold-dark"></i>
+                    <span id="pollingStatusText">Checking PayHere server confirmation automatically...</span>
+                </div>
+
+                <!-- Failure Reason Banner -->
+                <div th:if="${payment.failureReason != null and !payment.failureReason.isBlank()}"
+                     class="max-w-lg mx-auto p-3.5 bg-red-50 border border-red-200 text-red-800 text-xs">
+                    <strong class="uppercase tracking-wider text-[0.62rem] block mb-0.5">Payment Notice</strong>
+                    <span th:text="${payment.failureReason}">Declined</span>
+                </div>
+
+                <!-- Separate Payment Status vs Order Fulfillment Status Badges -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <div class="px-4 py-2 bg-ivory border border-[#E8E5E0] text-xs flex items-center gap-2">
+                        <span class="text-[0.58rem] uppercase tracking-[0.18em] text-muted">Payment Status</span>
+                        <span id="livePaymentBadge" class="px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider"
+                              th:classappend="${paymentStatus == 'PAID'} ? 'bg-emerald-100 text-emerald-800' :
+                                              (${paymentStatus == 'PENDING_VERIFICATION'} ? 'bg-amber-100 text-amber-900' :
+                                              (${paymentStatus == 'PENDING'} ? 'bg-stone-200 text-noir' :
+                                              (${paymentStatus == 'REFUNDED'} ? 'bg-slate-200 text-slate-800' : 'bg-red-100 text-red-800')))"
+                              th:text="${paymentStatus}">PENDING</span>
+                    </div>
+                    <div class="px-4 py-2 bg-ivory border border-[#E8E5E0] text-xs flex items-center gap-2">
+                        <span class="text-[0.58rem] uppercase tracking-[0.18em] text-muted">Order Fulfillment</span>
+                        <span id="liveFulfillmentBadge" class="px-2.5 py-0.5 bg-noir text-white text-[0.62rem] font-bold uppercase tracking-wider"
+                              th:text="${booking.deliveryStatus != null ? booking.deliveryStatus : 'Pending'}">Confirmed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order & Payment Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+
+                <!-- Left: Purchased Garments -->
+                <div class="md:col-span-7 bg-white border border-[#E8E5E0] p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-3">
+                        <h2 class="font-editorial text-2xl font-normal text-noir m-0">Order Garments</h2>
+                        <span class="font-mono text-xs font-semibold text-gold-dark" th:text="${orderRef}">LNV-XXXXXXXX</span>
+                    </div>
+
+                    <div class="divide-y divide-[#EFECE5]">
+                        <div th:each="line : ${orderLines}" class="py-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <img th:src="${line.event != null ? line.event.displayImageUrl : '/images/lunva-image-required.svg'}"
+                                     alt="Garment"
+                                     class="w-12 h-16 object-cover object-top border border-[#E8E5E0] bg-ivory shrink-0"/>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-noir truncate" th:text="${line.event != null ? line.event.eventName : 'LUNVA Garment'}">Garment</div>
+                                    <div class="text-[0.66rem] text-muted mt-0.5">
+                                        Qty <span th:text="${line.numberOfSeats}">1</span>
+                                        &middot; Size <span th:text="${line.selectedSize != null ? line.selectedSize : 'M'}">M</span>
+                                        &middot; <span th:text="${line.selectedColor != null ? line.selectedColor : 'Signature'}">Signature</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="font-mono text-xs font-semibold text-noir shrink-0"
+                                  th:text="'LKR ' + ${#numbers.formatDecimal(line.event != null and line.event.price != null ? (line.event.price * line.numberOfSeats) : line.totalAmount, 1, 'COMMA', 2, 'POINT')}">
+                                LKR 0.00
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Totals -->
+                    <div class="pt-4 border-t border-[#E8E5E0] space-y-1.5 text-xs">
+                        <div th:if="${booking.discountAmount != null and booking.discountAmount > 0}" class="flex justify-between text-emerald-700">
+                            <span>Promotional Discount <span th:if="${booking.couponCode != null}" class="font-mono" th:text="'(' + ${booking.couponCode} + ')'"></span></span>
+                            <span class="font-mono font-semibold" th:text="'- LKR ' + ${#numbers.formatDecimal(booking.discountAmount, 1, 'COMMA', 2, 'POINT')}">- LKR 0.00</span>
+                        </div>
+                        <div class="flex justify-between text-muted">
+                            <span>Sri Lankan Delivery</span>
+                            <span class="font-mono" th:text="${booking.deliveryFee != null and booking.deliveryFee > 0 ? 'LKR ' + #numbers.formatDecimal(booking.deliveryFee, 1, 'COMMA', 2, 'POINT') : 'Complimentary'}">LKR 350.00</span>
+                        </div>
+                        <div class="flex justify-between items-baseline pt-3 border-t border-noir/20 text-sm font-bold text-noir">
+                            <span class="uppercase tracking-[0.14em] text-xs">Total Amount (LKR)</span>
+                            <span class="font-mono text-lg" th:text="'LKR ' + ${#numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Payment Verification Metadata -->
+                <div class="md:col-span-5 bg-white border border-[#E8E5E0] p-6 space-y-4 text-xs">
+                    <h2 class="font-editorial text-2xl font-normal text-noir m-0 border-b border-[#E8E5E0] pb-3">Settlement Details</h2>
+
+                    <div class="space-y-2.5">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-muted">Payment ID</span>
+                            <strong class="font-mono text-noir" th:text="'#PAY-' + ${payment.id}">#PAY-1</strong>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-muted">Internal Txn Ref</span>
+                            <span class="font-mono text-[0.68rem] text-noir text-right break-all" th:text="${payment.transactionId}">TXN-...</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-muted">Method</span>
+                            <strong class="text-noir" th:text="${payment.paymentMethod}">COD</strong>
+                        </div>
+                        <div class="flex justify-between gap-2" th:if="${payment.gatewayPaymentId != null and !payment.gatewayPaymentId.isBlank()}">
+                            <span class="text-muted">Gateway Ref</span>
+                            <strong class="font-mono text-emerald-700" th:text="${payment.gatewayPaymentId}">PH-123</strong>
+                        </div>
+                        <div class="flex justify-between gap-2" th:if="${payment.externalReference != null and !payment.externalReference.isBlank()}">
+                            <span class="text-muted">Transfer / Ref</span>
+                            <strong class="font-mono text-noir" th:text="${payment.externalReference}">SLIP-123</strong>
+                        </div>
+                        <div class="flex justify-between gap-2" th:if="${payment.receiptFileUrl != null and !payment.receiptFileUrl.isBlank()}">
+                            <span class="text-muted">Uploaded Receipt</span>
+                            <a th:href="${payment.receiptFileUrl}" target="_blank" class="text-gold-dark hover:text-noir underline font-semibold">
+                                <i class="fa-solid fa-file-invoice mr-1"></i>View Slip
+                            </a>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-muted">Customer</span>
+                            <span class="text-noir text-right" th:text="${booking.bookingName}">Customer</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-muted">Delivery Destination</span>
+                            <span class="text-noir text-right" th:text="${booking.city + ', ' + booking.district + ' (' + booking.province + ')'}">Colombo</span>
+                        </div>
+                        <div class="flex justify-between gap-2" th:if="${payment.verifiedAt != null}">
+                            <span class="text-muted">Verified At</span>
+                            <span class="font-mono text-emerald-700" th:text="${#temporals.format(payment.verifiedAt, 'dd MMM yyyy HH:mm')}">25 Nov 2026</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="pt-4 border-t border-[#E8E5E0] space-y-2.5">
+                        <a th:href="@{'/payment/success/' + ${payment.id}}"
+                           class="dinee-btn dinee-btn-noir w-full py-3 text-xs text-center justify-center">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Printable Invoice / Receipt</span>
+                        </a>
+                        <a th:href="@{'/track?ref=' + ${orderRef}}"
+                           class="dinee-btn dinee-btn-outline w-full py-3 text-xs text-center justify-center">
+                            <i class="fa-solid fa-truck-fast"></i>
+                            <span>Track Courier Status</span>
+                        </a>
+                        <a th:if="${paymentStatus == 'FAILED' or paymentStatus == 'CANCELLED'}"
+                           href="/cart"
+                           class="dinee-btn dinee-btn-outline w-full py-3 text-xs text-center justify-center border-gold-dark text-gold-dark">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Return to Bag &amp; Retry Payment</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Payment Audit Timeline -->
+            <div th:if="${history != null and !#lists.isEmpty(history)}" class="bg-white border border-[#E8E5E0] p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-3">
+                    <h2 class="font-editorial text-2xl font-normal text-noir m-0">Payment Activity Timeline</h2>
+                    <span class="text-[0.6rem] uppercase tracking-[0.2em] text-muted">Immutable Audit Trail</span>
+                </div>
+                <div class="space-y-3">
+                    <div th:each="tx : ${history}" class="flex items-start justify-between gap-4 text-xs pb-3 border-b border-[#F2EFE9] last:border-b-0 last:pb-0">
+                        <div class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0"
+                                  th:classappend="${tx.paymentStatus == 'PAID'} ? 'bg-emerald-600' : (${tx.paymentStatus == 'FAILED' or tx.paymentStatus == 'CANCELLED'} ? 'bg-red-600' : 'bg-gold-dark')"></span>
+                            <div>
+                                <div class="font-semibold text-noir">
+                                    <span th:text="${tx.eventType}">EVENT</span>
+                                    <span class="mx-1.5 text-muted">&bull;</span>
+                                    <span class="font-mono text-[0.68rem] uppercase text-gold-dark" th:text="${tx.paymentStatus}">PENDING</span>
+                                </div>
+                                <div class="text-muted text-[0.7rem] mt-0.5" th:text="${tx.notes != null ? tx.notes : (tx.failureReason != null ? tx.failureReason : tx.provider)}">Notes</div>
+                            </div>
+                        </div>
+                        <span class="font-mono text-[0.66rem] text-muted shrink-0"
+                              th:text="${tx.createdAt != null ? #temporals.format(tx.createdAt, 'dd MMM HH:mm:ss') : ''}"></span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="dinee-footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA</span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+                <a href="/track" class="hover:text-white transition-colors">Track Order</a>
+                <a href="/contact" class="hover:text-white transition-colors">Concierge</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Live Polling for PayHere Server-Side Confirmation -->
+    <script th:if="${authorized and paymentStatus == 'PENDING' and payment.paymentMethod == 'PAYHERE_CARD'}" th:inline="javascript">
+        (function() {
+            const orderRef = /*[[${orderRef}]]*/ '';
+            if (!orderRef) return;
+            let attempts = 0;
+            const maxAttempts = 20; // Poll every 3s for up to 60s
+            const timer = setInterval(async () => {
+                attempts++;
+                try {
+                    const res = await fetch('/api/payments/status/' + encodeURIComponent(orderRef));
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.paymentStatus && data.paymentStatus !== 'PENDING') {
+                        clearInterval(timer);
+                        window.location.reload();
+                        return;
+                    }
+                } catch (e) {}
+                if (attempts >= maxAttempts) {
+                    clearInterval(timer);
+                    const el = document.getElementById('pollingStatusText');
+                    if (el) {
+                        el.innerText = 'Still waiting for PayHere server notification. You may refresh this page in a moment or check Track Order.';
+                    }
+                }
+            }, 3000);
+        })();
+    </script>
+</body>
+</html>

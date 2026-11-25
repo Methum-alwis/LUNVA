@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Customer Orders &amp; Logistics — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    
+    <!-- Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#111111',
+              charcoal: '#262626',
+              white: '#FFFFFF',
+              ivory: '#FAF8F5',
+              'ivory-soft': '#F5F2EB',
+              muted: '#756E66',
+              gold: '#C8A879',
+              'gold-dark': '#A58454'
+            },
+            fontFamily: {
+              editorial: ['Cinzel', 'serif'],
+              serif: ['Playfair Display', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.24em',
+              'editorial': '0.14em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar('orders')}"></aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('orders')}"></div>
+        
+        <!-- Page Sub-Header -->
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="font-editorial text-lg uppercase tracking-wider text-noir font-bold">
+                    Order Logistics &amp; Sri Lankan Dispatch
+                </h1>
+                <p class="text-xs text-muted">Manage all client orders, dispatch couriers, track milestones &amp; configure rates.</p>
+            </div>
+
+            <!-- Dashboard Navigation Tabs -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="switchAdminTab('orders')" id="tabBtnOrders" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-noir text-white">
+                    Orders (<span th:text="${bookings != null ? bookings.size() : 0}">0</span>)
+                </button>
+                <button type="button" onclick="switchAdminTab('settings')" id="tabBtnSettings" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border border-[#EAE6DF] bg-white text-noir hover:bg-ivory">
+                    Delivery Rules
+                </button>
+                <button type="button" onclick="switchAdminTab('returns')" id="tabBtnReturns" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border border-[#EAE6DF] bg-white text-noir hover:bg-ivory">
+                    Returns &amp; Exchanges (<span th:text="${returnRequests != null ? returnRequests.size() : 0}">0</span>)
+                </button>
+            </div>
+        </header>
+
+        <!-- Flash messages -->
+        <div class="px-6 pt-4">
+            <div th:if="${success}" class="p-4 bg-green-50 border border-green-200 text-green-800 text-xs flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-check"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span th:text="${error}"></span>
+            </div>
+        </div>
+
+        <!-- TAB 1: ALL CLIENT ORDERS -->
+        <div id="sectionOrders" class="lunva-admin-main p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+            
+            <!-- Quick Stats Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white border border-[#EAE6DF] p-4">
+                    <span class="text-[0.65rem] uppercase tracking-wider text-muted font-semibold block">Total Orders</span>
+                    <strong class="text-xl font-mono text-noir block mt-1" th:text="${bookings != null ? bookings.size() : 0}">0</strong>
+                </div>
+                <div class="bg-white border border-[#EAE6DF] p-4">
+                    <span class="text-[0.65rem] uppercase tracking-wider text-muted font-semibold block">Western Province Orders</span>
+                    <strong class="text-xl font-mono text-noir block mt-1" id="statWestern">Calculated</strong>
+                </div>
+                <div class="bg-white border border-[#EAE6DF] p-4">
+                    <span class="text-[0.65rem] uppercase tracking-wider text-muted font-semibold block">Active Couriers</span>
+                    <strong class="text-xl font-mono text-gold-dark block mt-1">Prompt / Domex</strong>
+                </div>
+                <div class="bg-white border border-[#EAE6DF] p-4">
+                    <span class="text-[0.65rem] uppercase tracking-wider text-muted font-semibold block">Pending Exchanges</span>
+                    <strong class="text-xl font-mono text-noir block mt-1" th:text="${returnRequests != null ? returnRequests.size() : 0}">0</strong>
+                </div>
+            </div>
+
+            <!-- Channel Filter Bar (Unified Online Store + Physical-Store POS) -->
+            <div class="flex flex-wrap items-center gap-2 text-[0.62rem] uppercase tracking-[0.14em]">
+                <a href="/admin-book?channel=ALL"
+                   th:classappend="${activeChannel == null or activeChannel == 'ALL'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#EAE6DF] text-muted hover:text-noir'"
+                   class="px-3.5 py-1.5 transition-colors">All Orders (<span th:text="${allBookingsCount != null ? allBookingsCount : 0}">0</span>)</a>
+                <a href="/admin-book?channel=ONLINE"
+                   th:classappend="${activeChannel == 'ONLINE'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#EAE6DF] text-muted hover:text-noir'"
+                   class="px-3.5 py-1.5 transition-colors">Online Store (<span th:text="${onlineCount != null ? onlineCount : 0}">0</span>)</a>
+                <a href="/admin-book?channel=POS"
+                   th:classappend="${activeChannel == 'POS'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#EAE6DF] text-muted hover:text-noir'"
+                   class="px-3.5 py-1.5 transition-colors">Physical Store POS (<span th:text="${posCount != null ? posCount : 0}">0</span>)</a>
+            </div>
+
+            <!-- Orders Table Container -->
+            <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                <div class="p-4 border-b border-[#EAE6DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass text-muted text-xs"></i>
+                        <input type="text" id="orderSearchInput" onkeyup="filterOrdersTable()" placeholder="Filter by client, tracking reference, or city..." class="dinee-input text-xs py-1.5"/>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <label class="text-muted text-[0.68rem] uppercase font-semibold">Filter Status:</label>
+                        <select id="statusFilterSelect" onchange="filterOrdersTable()" class="dinee-input text-xs py-1.5 bg-white">
+                            <option value="ALL">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Packed">Packed</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Out for Delivery">Out for Delivery</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Failed Delivery">Failed Delivery</option>
+                            <option value="Returned">Returned</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs" id="ordersTable">
+                        <thead class="bg-ivory border-b border-[#EAE6DF] text-muted uppercase tracking-editorial text-[0.65rem]">
+                            <tr>
+                                <th class="py-3.5 px-4 font-semibold">Reference &amp; Date</th>
+                                <th class="py-3.5 px-4 font-semibold">Client &amp; Destination</th>
+                                <th class="py-3.5 px-4 font-semibold">Garment &amp; Specs</th>
+                                <th class="py-3.5 px-4 font-semibold">Courier Partner</th>
+                                <th class="py-3.5 px-4 font-semibold">Total (LKR)</th>
+                                <th class="py-3.5 px-4 font-semibold">Status</th>
+                                <th class="py-3.5 px-4 text-right font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAE6DF]">
+                            <tr th:each="b : ${bookings}" class="hover:bg-ivory/60 transition-colors order-row"
+                                th:data-ref="${b.trackingNumber != null ? b.trackingNumber : ('#ORD-' + b.id)}"
+                                th:data-client="${b.bookingName}"
+                                th:data-city="${b.city}"
+                                th:data-status="${b.deliveryStatus != null ? b.deliveryStatus : 'Confirmed'}">
+                                
+                                <td class="py-4 px-4 font-mono text-noir">
+                                    <div class="flex items-center gap-1.5">
+                                        <strong th:text="${b.trackingNumber != null ? b.trackingNumber : ('#ORD-' + b.id)}">LNV-102934</strong>
+                                        <span class="px-1.5 py-0.5 text-[0.52rem] font-sans uppercase tracking-wider font-bold"
+                                              th:classappend="${b.orderChannel == 'POS'} ? 'bg-noir text-white' : 'bg-ivory border border-[#B99A75] text-gold-dark'"
+                                              th:text="${b.orderChannel}">ONLINE</span>
+                                    </div>
+                                    <span class="text-[0.65rem] text-muted" th:text="${b.bookingDate != null ? #temporals.format(b.bookingDate, 'dd MMM, HH:mm') : 'Recent'}">Nov 15</span>
+                                </td>
+
+                                <td class="py-4 px-4">
+                                    <div class="font-semibold text-noir" th:text="${b.bookingName}">Customer Name</div>
+                                    <div class="text-[0.68rem] text-muted font-mono" th:text="${b.customerPhone != null ? b.customerPhone : 'N/A'}">077 123 4567</div>
+                                    <div class="text-[0.65rem] text-muted" th:text="${(b.city != null ? b.city : 'Colombo') + ', ' + (b.district != null ? b.district : 'Western Province')}">Colombo, Western Province</div>
+                                </td>
+
+                                <td class="py-4 px-4">
+                                    <span class="font-semibold text-noir block" th:text="${b.event != null ? b.event.eventName : 'Haute Couture Piece'}">Garment</span>
+                                    <span class="text-[0.68rem] text-muted">
+                                        Size: <strong th:text="${b.selectedSize != null ? b.selectedSize : 'M'}">M</strong> • 
+                                        Shade: <strong th:text="${b.selectedColor != null ? b.selectedColor : 'Noir'}">Noir</strong> • 
+                                        Qty: <strong th:text="${b.numberOfSeats}">1</strong>
+                                    </span>
+                                </td>
+
+                                <td class="py-4 px-4">
+                                    <span class="font-medium text-noir block" th:text="${b.courierName != null ? b.courierName : 'Unassigned'}">Prompt Xpress</span>
+                                    <a th:if="${b.courierTrackingUrl != null and #strings.startsWith(b.courierTrackingUrl, 'http')}" 
+                                       th:href="${b.courierTrackingUrl}" target="_blank" class="text-[0.65rem] text-gold-dark hover:underline flex items-center gap-1 mt-0.5">
+                                        <span>Live Tracking</span> <i class="fa-solid fa-arrow-up-right-from-square text-[0.55rem]"></i>
+                                    </a>
+                                </td>
+
+                                <td class="py-4 px-4 font-mono">
+                                    <strong class="text-noir block" th:text="${'LKR ' + #numbers.formatDecimal(b.totalAmount != null ? b.totalAmount : 0, 0, 'COMMA', 2, 'POINT')}">LKR 0.00</strong>
+                                    <span class="text-[0.65rem] uppercase tracking-wider text-muted" th:text="${b.paymentMethod != null ? b.paymentMethod : 'COD'}">COD</span>
+                                </td>
+
+                                <td class="py-4 px-4">
+                                    <span class="px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider inline-block"
+                                          th:classappend="${b.deliveryStatus == 'Delivered' ? 'bg-green-100 text-green-800' : (b.deliveryStatus == 'Out for Delivery' ? 'bg-blue-100 text-blue-800' : (b.deliveryStatus == 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-noir text-white'))}"
+                                          th:text="${b.deliveryStatus != null ? b.deliveryStatus : 'Confirmed'}">
+                                        Confirmed
+                                    </span>
+                                </td>
+
+                                <td class="py-4 px-4 text-right">
+                                    <button type="button" 
+                                            th:data-id="${b.id}"
+                                            th:data-ref="${b.trackingNumber != null ? b.trackingNumber : ('DNE-' + b.id)}"
+                                            th:data-status="${b.status}"
+                                            th:data-delstatus="${b.deliveryStatus}"
+                                            th:data-courier="${b.courierName}"
+                                            th:data-notes="${b.deliveryNotes}"
+                                            th:data-url="${b.courierTrackingUrl}"
+                                            onclick="openStatusModal(this)"
+                                            class="dinee-btn dinee-btn-noir py-1.5 px-3 text-[0.65rem]">
+                                        <i class="fa-solid fa-truck-ramp-box mr-1"></i> Dispatch
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${bookings == null or bookings.isEmpty()}">
+                                <td colspan="7" class="py-12 text-center text-muted text-xs">
+                                    No client orders recorded in the atelier database yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: DELIVERY & SHIPPING SETTINGS -->
+        <div id="sectionSettings" class="p-6 space-y-6 hidden">
+            <div class="bg-white border border-[#EAE6DF] max-w-3xl p-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-4 mb-6">
+                    <div>
+                        <span class="text-[0.62rem] uppercase tracking-wider text-gold-dark font-semibold block">Logistics Policy</span>
+                        <h3 class="font-editorial text-base uppercase tracking-wider font-bold text-noir">Sri Lankan Delivery Rates &amp; Courier Rules</h3>
+                    </div>
+                    <span class="text-xs bg-ivory text-gold-dark font-bold px-3 py-1 border border-[#EAE6DF] uppercase">Live Backend Grounded</span>
+                </div>
+
+                <form th:action="@{/admin-book/update-settings}" method="post" class="space-y-6 text-xs">
+                    
+                    <!-- Rate Configuration -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="dinee-label">Western Province Delivery Fee (LKR) *</label>
+                            <input type="number" step="10" name="westernProvinceFee" th:value="${deliverySettings != null ? deliverySettings.westernProvinceFee : 350.0}" required class="dinee-input text-xs font-mono"/>
+                            <span class="text-[0.62rem] text-muted mt-1 block">Colombo, Gampaha &amp; Kalutara</span>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Outstation Delivery Fee (LKR) *</label>
+                            <input type="number" step="10" name="outstationFee" th:value="${deliverySettings != null ? deliverySettings.outstationFee : 550.0}" required class="dinee-input text-xs font-mono"/>
+                            <span class="text-[0.62rem] text-muted mt-1 block">All other 22 Sri Lankan districts</span>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Free Courier Threshold (LKR) *</label>
+                            <input type="number" step="100" name="freeDeliveryThreshold" th:value="${deliverySettings != null ? deliverySettings.freeDeliveryThreshold : 15000.0}" required class="dinee-input text-xs font-mono"/>
+                            <span class="text-[0.62rem] text-muted mt-1 block">Orders above this get free delivery</span>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Schedules -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#EAE6DF]">
+                        <div>
+                            <label class="dinee-label">Western Province Delivery Schedule *</label>
+                            <input type="text" name="colomboDeliveryDays" th:value="${deliverySettings != null ? deliverySettings.colomboDeliveryDays : '1-2 Business Days'}" required class="dinee-input text-xs"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Outstation Delivery Schedule *</label>
+                            <input type="text" name="outstationDeliveryDays" th:value="${deliverySettings != null ? deliverySettings.outstationDeliveryDays : '2-4 Business Days'}" required class="dinee-input text-xs"/>
+                        </div>
+                    </div>
+
+                    <!-- Supported Courier Partners -->
+                    <div class="pt-4 border-t border-[#EAE6DF]">
+                        <label class="dinee-label">Partner Couriers (Comma Separated)</label>
+                        <input type="text" name="supportedCouriers" th:value="${deliverySettings != null ? deliverySettings.supportedCouriers : 'Prompt Xpress,Domex,Koombiyo Delivery,Pronto,PickMe Flash,DHL Express'}" class="dinee-input text-xs"/>
+                        <span class="text-[0.62rem] text-muted mt-1 block">System will auto-link genuine tracking portals for Prompt Xpress, Domex, Koombiyo, Pronto, PickMe, and DHL.</span>
+                    </div>
+
+                    <!-- Bank Transfer Details -->
+                    <div class="pt-4 border-t border-[#EAE6DF] space-y-4">
+                        <h4 class="font-bold text-noir uppercase tracking-wider text-[0.7rem]">Official Sri Lankan Bank Account (For Direct Bank Transfers)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="dinee-label">Bank Name</label>
+                                <input type="text" name="bankName" th:value="${deliverySettings != null ? deliverySettings.bankName : 'Commercial Bank of Ceylon'}" class="dinee-input text-xs"/>
+                            </div>
+                            <div>
+                                <label class="dinee-label">Account Name</label>
+                                <input type="text" name="bankAccountName" th:value="${deliverySettings != null ? deliverySettings.bankAccountName : 'LUNVA HAUTE COUTURE (PVT) LTD'}" class="dinee-input text-xs"/>
+                            </div>
+                            <div>
+                                <label class="dinee-label">Account Number</label>
+                                <input type="text" name="bankAccountNumber" th:value="${deliverySettings != null ? deliverySettings.bankAccountNumber : '800123984501'}" class="dinee-input text-xs font-mono"/>
+                            </div>
+                            <div>
+                                <label class="dinee-label">Branch</label>
+                                <input type="text" name="bankBranch" th:value="${deliverySettings != null ? deliverySettings.bankBranch : 'Colombo 07 Boutique Branch'}" class="dinee-input text-xs"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAE6DF] flex justify-end">
+                        <button type="submit" class="dinee-btn dinee-btn-noir py-3 px-8 text-xs uppercase font-bold tracking-widest">
+                            Save Delivery Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 3: RETURNS & EXCHANGES -->
+        <div id="sectionReturns" class="p-6 space-y-6 hidden">
+            <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                <div class="p-4 border-b border-[#EAE6DF] flex items-center justify-between">
+                    <div>
+                        <h3 class="font-editorial text-sm uppercase tracking-wider font-bold text-noir">Client Returns &amp; Size Exchanges</h3>
+                        <p class="text-xs text-muted">Review, approve, and process 7-day exchange and return requests.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-ivory border-b border-[#EAE6DF] text-muted uppercase tracking-editorial text-[0.65rem]">
+                            <tr>
+                                <th class="py-3 px-4">Ref / Order</th>
+                                <th class="py-3 px-4">Client Email</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4">Reason &amp; Preferred Item</th>
+                                <th class="py-3 px-4">Date Logged</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAE6DF]">
+                            <tr th:each="r : ${returnRequests}" class="hover:bg-ivory/60 transition-colors">
+                                <td class="py-3 px-4 font-mono font-bold" th:text="${r.trackingNumber}">DNE-XXXXXXXX</td>
+                                <td class="py-3 px-4" th:text="${r.customerEmail}">client@domain.com</td>
+                                <td class="py-3 px-4 font-bold" th:text="${r.requestType}">EXCHANGE</td>
+                                <td class="py-3 px-4">
+                                    <strong class="text-noir block" th:text="${r.reason}">Size issue</strong>
+                                    <span class="text-muted text-[0.68rem]" th:text="${r.preferredItem != null and !r.preferredItem.isEmpty() ? ('Prefers: ' + r.preferredItem) : r.comments}">Details</span>
+                                </td>
+                                <td class="py-3 px-4 font-mono text-[0.68rem] text-muted" th:text="${r.createdAt != null ? #temporals.format(r.createdAt, 'dd MMM yyyy, HH:mm') : 'Recent'}">Nov 15</td>
+                                <td class="py-3 px-4">
+                                    <span class="px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider"
+                                          th:classappend="${r.status == 'APPROVED' ? 'bg-green-100 text-green-800' : (r.status == 'REJECTED' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800')}"
+                                          th:text="${r.status}">
+                                        PENDING
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right space-x-1">
+                                    <button type="button" th:data-id="${r.id}" data-status="APPROVED" onclick="updateReturn(this.getAttribute('data-id'), this.getAttribute('data-status'))" class="px-2.5 py-1 text-[0.65rem] bg-green-700 text-white font-bold hover:bg-green-800">Approve</button>
+                                    <button type="button" th:data-id="${r.id}" data-status="REJECTED" onclick="updateReturn(this.getAttribute('data-id'), this.getAttribute('data-status'))" class="px-2.5 py-1 text-[0.65rem] bg-red-600 text-white font-bold hover:bg-red-700">Reject</button>
+                                    <button type="button" th:data-id="${r.id}" data-status="COMPLETED" onclick="updateReturn(this.getAttribute('data-id'), this.getAttribute('data-status'))" class="px-2.5 py-1 text-[0.65rem] bg-noir text-white font-bold hover:bg-charcoal">Complete</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${returnRequests == null or returnRequests.isEmpty()}">
+                                <td colspan="7" class="py-8 text-center text-muted text-xs">No pending return or exchange requests logged.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Edit Order Delivery & Logistics Modal -->
+    <div id="statusModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-[#EAE6DF] max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-[#EAE6DF] pb-3 mb-4">
+                <div>
+                    <span class="text-[0.62rem] uppercase tracking-wider text-gold-dark font-semibold block">Maison Logistics Dispatch</span>
+                    <h3 class="font-editorial text-sm uppercase tracking-wider font-bold text-noir">Update Fulfillment &amp; Courier</h3>
+                </div>
+                <button type="button" onclick="closeStatusModal()" class="text-muted hover:text-noir text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form th:action="@{/admin-book/update-status}" method="post" class="space-y-4 text-xs">
+                <input type="hidden" id="modalBookingId" name="bookingId"/>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="dinee-label">Order Ref / Waybill *</label>
+                        <input type="text" id="modalTrackingNumber" name="trackingNumber" required class="dinee-input text-xs font-mono"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Designated Courier *</label>
+                        <select id="modalCourierName" name="courierName" onchange="autoFillCourierUrl()" class="dinee-input text-xs bg-white font-medium">
+                            <option value="Prompt Xpress">Prompt Xpress (Islandwide)</option>
+                            <option value="Domex">Domex Courier</option>
+                            <option value="Koombiyo Delivery">Koombiyo Delivery</option>
+                            <option value="Pronto">Pronto Lanka</option>
+                            <option value="PickMe Flash">PickMe Flash (Colombo Instant)</option>
+                            <option value="DHL Express">DHL Express Priority</option>
+                            <option value="LUNVA White-Glove Concierge">LUNVA White-Glove VIP</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Order Delivery Status (All 10 Milestones) *</label>
+                    <select id="modalDeliveryStatus" name="deliveryStatus" class="dinee-input text-xs bg-white font-bold">
+                        <option value="Pending">Pending (Order Recorded)</option>
+                        <option value="Confirmed">Confirmed (Verified by Concierge)</option>
+                        <option value="Processing">Processing (In Atelier Tailoring)</option>
+                        <option value="Packed">Packed (Archival Luxury Packaging Sealed)</option>
+                        <option value="Shipped">Shipped (Handed to Courier Partner)</option>
+                        <option value="Out for Delivery">Out for Delivery (Dispatch Rider En Route)</option>
+                        <option value="Delivered">Delivered (Signed &amp; Completed)</option>
+                        <option value="Failed Delivery">Failed Delivery (Recipient Unavailable)</option>
+                        <option value="Returned">Returned (Item Received at Atelier)</option>
+                        <option value="Cancelled">Cancelled (Order Voided)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Current Logistics Location</label>
+                    <input type="text" id="modalLocation" name="location" value="LUNVA Colombo Atelier" placeholder="e.g. Peliyagoda Hub, Out for Delivery" class="dinee-input text-xs"/>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Genuine Courier Tracking URL</label>
+                    <input type="url" id="modalCourierUrl" name="courierTrackingUrl" placeholder="https://domex.lk/tracking.php?waybill=..." class="dinee-input text-xs font-mono"/>
+                    <span class="text-[0.62rem] text-muted">Auto-generated when a recognized courier partner is selected.</span>
+                </div>
+
+                <div>
+                    <label class="dinee-label">Status Update Notes / Customer Notification Text</label>
+                    <textarea id="modalNotes" name="deliveryNotes" rows="2" placeholder="Will be recorded in audit log and sent via Email/SMS/WhatsApp..." class="dinee-input text-xs resize-none"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-[#EAE6DF] flex gap-3">
+                    <button type="submit" class="dinee-btn dinee-btn-noir flex-1 text-center py-2.5 text-xs font-bold uppercase tracking-wider">Save &amp; Notify Client</button>
+                    <button type="button" onclick="closeStatusModal()" class="dinee-btn dinee-btn-outline py-2.5 px-4 text-xs">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        function switchAdminTab(tab) {
+            const secOrders = document.getElementById('sectionOrders');
+            const secSettings = document.getElementById('sectionSettings');
+            const secReturns = document.getElementById('sectionReturns');
+
+            const btnOrders = document.getElementById('tabBtnOrders');
+            const btnSettings = document.getElementById('tabBtnSettings');
+            const btnReturns = document.getElementById('tabBtnReturns');
+
+            const inactiveBtnClass = "px-4 py-2 text-xs font-bold uppercase tracking-wider border border-[#EAE6DF] bg-white text-noir hover:bg-ivory";
+            const activeBtnClass = "px-4 py-2 text-xs font-bold uppercase tracking-wider bg-noir text-white";
+
+            [btnOrders, btnSettings, btnReturns].forEach(b => b.className = inactiveBtnClass);
+            [secOrders, secSettings, secReturns].forEach(s => s.classList.add('hidden'));
+
+            if (tab === 'orders') {
+                secOrders.classList.remove('hidden');
+                btnOrders.className = activeBtnClass;
+            } else if (tab === 'settings') {
+                secSettings.classList.remove('hidden');
+                btnSettings.className = activeBtnClass;
+            } else if (tab === 'returns') {
+                secReturns.classList.remove('hidden');
+                btnReturns.className = activeBtnClass;
+            }
+        }
+
+        function filterOrdersTable() {
+            const query = (document.getElementById('orderSearchInput')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('statusFilterSelect')?.value || 'ALL';
+            const rows = document.querySelectorAll('.order-row');
+
+            rows.forEach(row => {
+                const ref = (row.dataset.ref || '').toLowerCase();
+                const client = (row.dataset.client || '').toLowerCase();
+                const city = (row.dataset.city || '').toLowerCase();
+                const status = row.dataset.status || '';
+
+                const matchesQuery = !query || ref.includes(query) || client.includes(query) || city.includes(query);
+                const matchesStatus = statusFilter === 'ALL' || status.toLowerCase() === statusFilter.toLowerCase();
+
+                if (matchesQuery && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function openStatusModal(btn) {
+            const id = btn.getAttribute('data-id');
+            const ref = btn.getAttribute('data-ref');
+            const status = btn.getAttribute('data-delstatus');
+            const courier = btn.getAttribute('data-courier');
+            const notes = btn.getAttribute('data-notes');
+            const url = btn.getAttribute('data-url');
+
+            document.getElementById('modalBookingId').value = id || '';
+            document.getElementById('modalTrackingNumber').value = ref || '';
+            if (courier) document.getElementById('modalCourierName').value = courier;
+            if (status) document.getElementById('modalDeliveryStatus').value = status;
+            if (notes) document.getElementById('modalNotes').value = notes;
+            if (url) document.getElementById('modalCourierUrl').value = url;
+            else autoFillCourierUrl();
+
+            document.getElementById('statusModal').classList.remove('hidden');
+        }
+
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.add('hidden');
+        }
+
+        function autoFillCourierUrl() {
+            const courier = document.getElementById('modalCourierName').value;
+            const ref = document.getElementById('modalTrackingNumber').value.trim();
+            const urlInput = document.getElementById('modalCourierUrl');
+
+            if (!ref) return;
+
+            if (courier.includes('Domex')) {
+                urlInput.value = `https://domex.lk/tracking.php?waybill=${encodeURIComponent(ref)}`;
+            } else if (courier.includes('Prompt')) {
+                urlInput.value = `https://promptxpress.lk/tracking?awb=${encodeURIComponent(ref)}`;
+            } else if (courier.includes('Koombiyo')) {
+                urlInput.value = `https://koombiyodelivery.lk/track?id=${encodeURIComponent(ref)}`;
+            } else if (courier.includes('Pronto')) {
+                urlInput.value = `https://prontolanka.lk/track/${encodeURIComponent(ref)}`;
+            } else if (courier.includes('PickMe')) {
+                urlInput.value = `https://pickme.lk/flash/track/${encodeURIComponent(ref)}`;
+            } else if (courier.includes('DHL')) {
+                urlInput.value = `https://www.dhl.com/lk-en/home/tracking/tracking-express.html?submit=1&tracking-id=${encodeURIComponent(ref)}`;
+            }
+        }
+
+        function getAdminCsrfToken() {
+            const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+            return match ? decodeURIComponent(match[1]) : '';
+        }
+
+        function updateReturn(id, status) {
+            const notes = prompt(`Enter concierge resolution notes for marking this request as ${status}:`, "Processed by Maison returns concierge.");
+            if (notes === null) return;
+
+            fetch(`/api/admin/returns/${id}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': getAdminCsrfToken()
+                },
+                body: JSON.stringify({ status: status, adminNotes: notes })
+            })
+            .then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.message || 'Server error updating return status');
+                alert(`Return request status updated to ${status}.`);
+                location.reload();
+            })
+            .catch(err => alert(err.message || "Error updating return status."));
+        }
+
+        // Initialize western province stats count
+        document.addEventListener('DOMContentLoaded', () => {
+            const rows = document.querySelectorAll('.order-row');
+            let wpCount = 0;
+            rows.forEach(r => {
+                const city = (r.dataset.city || '').toLowerCase();
+                if (city.includes('colombo') || city.includes('gampaha') || city.includes('kalutara')) wpCount++;
+            });
+            const statWp = document.getElementById('statWestern');
+            if (statWp) statWp.innerText = wpCount + ' Orders';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('settingsUpdated') === 'true') {
+                switchAdminTab('settings');
+            }
+        });
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

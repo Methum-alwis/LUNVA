@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Shopping Bag — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta name="description" content="Review your LUNVA shopping bag, adjust quantities, apply promo codes, estimate Sri Lankan courier delivery, and proceed to secure luxury checkout."/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              champagne: '#EBE5DC',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.26em',
+              'editorial': '0.16em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- ==================== ANNOUNCEMENT BAR ==================== -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="dinee-ticker-rotator mx-auto">
+            <span id="dineeAnnouncementText"
+                  data-messages="Complimentary Islandwide Courier on Orders Over LKR 15,000|10% Off First Orders Over LKR 10,000 — Code: LUNVA10|Complimentary 14-Day Size Exchanges Islandwide"
+                  class="dinee-ticker-slide text-[0.58rem] sm:text-[0.64rem] font-normal tracking-[0.16em] text-white/95">
+                Complimentary Islandwide Courier on Orders Over LKR 15,000
+            </span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- ==================== EDITORIAL HEADER ==================== -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+            <button type="button" onclick="openMobileMenu()" class="lg:hidden text-noir hover:text-gold-dark p-1.5 -ml-1.5 transition-colors" aria-label="Open Navigation Menu">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <a href="/events" class="hidden sm:inline-flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir transition-colors">
+                <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+                <span>Continue Shopping</span>
+            </a>
+        </div>
+
+        <a href="/" class="dinee-brand-wordmark group shrink-0" aria-label="LUNVA Home">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl font-medium text-noir">LUNVA</span>
+        </a>
+
+        <div class="flex items-center justify-end gap-3.5 sm:gap-5 flex-1 min-w-0 text-xs">
+            <a href="/track" class="hidden md:inline text-[0.64rem] uppercase tracking-[0.16em] text-muted hover:text-noir font-medium transition-colors">Track Order</a>
+            <a th:if="${isLoggedIn}" href="/user/profile" class="text-noir hover:text-gold-dark text-[0.66rem] uppercase tracking-[0.16em] font-medium transition-colors" th:text="${user.firstName}">Account</a>
+            <a th:if="${!isLoggedIn}" href="/user/login" class="text-noir hover:text-gold-dark text-[0.66rem] uppercase tracking-[0.16em] font-medium transition-colors">Sign In</a>
+            <span class="inline-flex items-center gap-1.5 text-[0.66rem] uppercase tracking-[0.16em] font-semibold text-noir">
+                <i class="fa-solid fa-bag-shopping text-xs"></i>
+                <span>(<span id="cartHeaderCount">0</span>)</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CART WORKSPACE ==================== -->
+    <main class="py-10 sm:py-16 px-4 sm:px-8 lg:px-14 max-w-7xl mx-auto w-full flex-1">
+
+        <!-- Editorial Title Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-9 border-b border-[#E8E5E0]" data-anim="page-enter">
+            <div>
+                <nav class="text-[0.6rem] uppercase tracking-[0.22em] text-muted mb-2 flex items-center gap-2">
+                    <a href="/" class="hover:text-noir transition-colors">Home</a>
+                    <span>/</span>
+                    <span class="text-noir font-medium">Shopping Bag</span>
+                </nav>
+                <h1 class="font-editorial text-4xl sm:text-5xl font-normal tracking-[0.03em] text-noir mb-0">
+                    Shopping Bag
+                </h1>
+            </div>
+            <div class="text-[0.68rem] uppercase tracking-[0.18em] text-muted">
+                <strong id="cartItemCountLabel" class="text-noir font-semibold">0 Pieces</strong> selected
+            </div>
+        </div>
+
+        <!-- Clean Empty Cart State -->
+        <div id="emptyCartState" class="hidden py-20 px-6 bg-white border border-[#E8E5E0] text-center max-w-2xl mx-auto my-6" data-anim="page-enter">
+            <div class="w-16 h-16 border border-[#E8E5E0] bg-ivory flex items-center justify-center mx-auto mb-6 text-noir/45">
+                <i class="fa-solid fa-bag-shopping text-2xl"></i>
+            </div>
+            <span class="dinee-eyebrow mb-2">LUNVA Ready-to-Wear</span>
+            <h2 class="font-editorial text-3xl sm:text-4xl font-normal text-noir mb-3">Your Shopping Bag is Empty</h2>
+            <p class="text-xs sm:text-sm text-muted font-light max-w-md mx-auto mb-8 leading-relaxed">
+                Discover sculpted silhouettes crafted in Mulberry silk, breathable European linen, and tailored everyday essentials.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="/events?category=New Arrivals" class="dinee-btn dinee-btn-noir">Shop New Arrivals</a>
+                <a href="/events?category=Dresses" class="dinee-btn dinee-btn-outline">Explore Dresses</a>
+                <a href="/events" class="dinee-btn dinee-btn-outline">Full Collection</a>
+            </div>
+        </div>
+
+        <!-- Active Two-Column Cart Layout -->
+        <div id="activeCartLayout" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start" data-anim="page-enter">
+
+            <!-- Left Column: Bag Line Items (8 Cols) -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Free Delivery Progress Indicator -->
+                <div class="bg-white border border-[#E8E5E0] p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
+                        <span class="flex items-center gap-2 font-medium text-noir">
+                            <i class="fa-solid fa-truck-fast text-gold-dark text-xs"></i>
+                            <span id="cartFreeShipText">Add LKR 15,000.00 for complimentary islandwide courier</span>
+                        </span>
+                        <span id="cartFreeShipPct" class="text-[0.64rem] uppercase tracking-[0.18em] font-semibold text-gold-dark">0%</span>
+                    </div>
+                    <div class="w-full h-1 bg-[#E8E5E0] overflow-hidden">
+                        <div id="cartFreeShipBar" class="h-full bg-noir transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Live Stock Validation Notice -->
+                <div id="cartStockAlert" class="hidden p-4 bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed"></div>
+
+                <!-- Desktop Column Labels -->
+                <div class="hidden sm:grid grid-cols-12 gap-4 pb-3 border-b border-[#E8E5E0] text-[0.62rem] uppercase tracking-[0.2em] font-semibold text-muted">
+                    <div class="col-span-6">Garment</div>
+                    <div class="col-span-3 text-center">Quantity</div>
+                    <div class="col-span-3 text-right">Subtotal</div>
+                </div>
+
+                <!-- Cart Line Items Host -->
+                <div id="cartPageItemsHost" class="divide-y divide-[#E8E5E0] bg-white border border-[#E8E5E0] px-4 sm:px-6">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Bottom Row Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <a href="/events" class="text-[0.66rem] uppercase tracking-[0.18em] font-semibold text-noir hover:text-gold-dark inline-flex items-center gap-2 border-b border-noir hover:border-gold-dark pb-0.5 transition-colors">
+                        <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+                        <span>Continue Shopping</span>
+                    </a>
+                    <button type="button" onclick="clearEntireCart()" class="text-[0.64rem] uppercase tracking-[0.16em] text-muted hover:text-red-700 font-medium transition-colors">
+                        Clear Shopping Bag
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Editorial Order Summary (4 Cols) -->
+            <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+                <div class="dinee-editorial-summary-card p-6 sm:p-8">
+                    <h2 class="font-editorial text-2xl font-normal tracking-[0.03em] text-noir mb-6 pb-4 border-b border-[#E8E5E0]">Order Summary</h2>
+
+                    <!-- Sri Lankan Delivery District Estimator -->
+                    <div class="mb-6 pb-5 border-b border-[#E8E5E0]">
+                        <label for="cartDistrictSelect" class="block text-[0.6rem] uppercase tracking-[0.2em] font-semibold text-muted mb-2">
+                            Estimate Sri Lankan Delivery
+                        </label>
+                        <select id="cartDistrictSelect" onchange="recalculateCartSummary()" class="dinee-line-input text-xs bg-transparent cursor-pointer font-medium">
+                            <option value="Western Province|Colombo" selected>Colombo — Western Province</option>
+                            <option value="Western Province|Gampaha">Gampaha — Western Province</option>
+                            <option value="Western Province|Kalutara">Kalutara — Western Province</option>
+                            <option value="Central Province|Kandy">Kandy — Central Province</option>
+                            <option value="Southern Province|Galle">Galle — Southern Province</option>
+                            <option value="Southern Province|Matara">Matara — Southern Province</option>
+                            <option value="North Western Province|Kurunegala">Kurunegala — North Western</option>
+                            <option value="Northern Province|Jaffna">Jaffna — Northern Province</option>
+                            <option value="Eastern Province|Trincomalee">Trincomalee — Eastern Province</option>
+                            <option value="Uva Province|Badulla">Badulla — Uva Province</option>
+                            <option value="Sabaragamuwa Province|Ratnapura">Ratnapura — Sabaragamuwa</option>
+                            <option value="North Central Province|Anuradhapura">Anuradhapura — North Central</option>
+                        </select>
+                        <div id="cartEtaDisplay" class="text-[0.66rem] text-gold-dark font-medium mt-2">
+                            Expected Delivery: 1–2 Business Days
+                        </div>
+                    </div>
+
+                    <!-- Discount Code Input -->
+                    <div class="mb-6 pb-5 border-b border-[#E8E5E0]">
+                        <label for="cartPagePromoInput" class="block text-[0.6rem] uppercase tracking-[0.2em] font-semibold text-muted mb-2">
+                            Promo Code
+                        </label>
+                        <div class="flex items-end gap-2.5">
+                            <input type="text" id="cartPagePromoInput" placeholder="e.g. LUNVA10" class="dinee-line-input text-xs uppercase flex-1"/>
+                            <button type="button" onclick="applyCartPagePromo()" class="px-4 py-2 border border-noir bg-white hover:bg-noir text-noir hover:text-white text-[0.62rem] font-semibold uppercase tracking-[0.18em] transition-colors shrink-0">
+                                Apply
+                            </button>
+                        </div>
+                        <div id="cartPagePromoFeedback" class="hidden text-[0.66rem] font-medium mt-2"></div>
+                    </div>
+
+                    <!-- Totals Breakdown -->
+                    <div class="space-y-3 text-xs mb-7">
+                        <div class="flex justify-between text-muted">
+                            <span>Subtotal</span>
+                            <span id="cartSummarySubtotal" class="font-medium text-noir">LKR 0.00</span>
+                        </div>
+                        <div id="cartSummaryDiscountRow" class="hidden flex justify-between text-emerald-700">
+                            <span>Promo Discount</span>
+                            <span id="cartSummaryDiscount" class="font-semibold">- LKR 0.00</span>
+                        </div>
+                        <div class="flex justify-between text-muted">
+                            <span>Estimated Shipping</span>
+                            <span id="cartSummaryShipping" class="font-medium text-noir">LKR 350.00</span>
+                        </div>
+                        <div class="flex justify-between items-baseline text-sm font-semibold text-noir pt-4 border-t border-[#E8E5E0]">
+                            <span class="uppercase tracking-[0.14em] text-xs">Estimated Total</span>
+                            <span id="cartSummaryTotal" class="text-base font-semibold text-noir">LKR 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Prominent Black Luxury Checkout CTA -->
+                    <a id="cartProceedCheckoutBtn" href="/checkout" class="dinee-btn dinee-btn-noir w-full text-center py-4">
+                        <span>Proceed to Checkout</span>
+                        <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                    </a>
+
+                    <div class="mt-5 flex items-center justify-center gap-4 text-[0.58rem] uppercase tracking-[0.16em] text-muted">
+                        <span><i class="fa-solid fa-lock text-[0.56rem] mr-1"></i>SSL Secured</span>
+                        <span>&middot;</span>
+                        <span><i class="fa-solid fa-rotate-left text-[0.56rem] mr-1"></i>14-Day Exchange</span>
+                    </div>
+                </div>
+
+                <!-- Concierge Assistance Block -->
+                <div class="bg-white border border-[#E8E5E0] p-6 text-xs space-y-2 text-muted">
+                    <h3 class="font-editorial text-lg font-normal text-noir mb-1">Client Concierge</h3>
+                    <p class="leading-relaxed m-0">Need sizing guidance or express Colombo courier scheduling?</p>
+                    <p class="leading-relaxed m-0">Tel: <strong class="text-noir font-medium">+94 11 268 5500</strong> &middot; <a href="/contact" class="text-noir underline underline-offset-4 hover:text-gold-dark">Contact Salon</a></p>
+                    <p class="text-[0.68rem] m-0">Available 7 days a week, 9:00 AM – 9:00 PM IST.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Curated Matching Recommendations -->
+        <section id="cartRecommendationsSection" class="hidden mt-20 pt-12 border-t border-[#E8E5E0]">
+            <div class="flex items-end justify-between mb-9 gap-4" data-anim="section-header">
+                <div>
+                    <span data-anim="eyebrow" class="dinee-eyebrow mb-1.5">Curated For Your Bag</span>
+                    <h2 data-anim="split-heading" class="font-editorial text-3xl sm:text-4xl font-normal tracking-[0.03em] text-noir mb-0">Complete the Look</h2>
+                </div>
+                <a data-anim="section-cta" href="/events" class="text-[0.64rem] uppercase tracking-[0.18em] font-semibold text-noir hover:text-gold-dark border-b border-noir hover:border-gold-dark pb-0.5 transition-colors">Browse All &rarr;</a>
+            </div>
+            <div id="cartRecommendationsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6"></div>
+        </section>
+
+    </main>
+
+    <!-- ==================== LUXURY BLACK FOOTER ==================== -->
+    <footer class="dinee-footer" data-anim="footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span class="text-white/35 mx-1.5">|</span> <span class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+                <a href="/track" class="hover:text-white transition-colors">Track Order</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MOBILE NAVIGATION DRAWER ==================== -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button type="button" onclick="closeMobileMenu()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shop All Collections</a>
+                    <div class="dinee-mobile-nav-group grid grid-cols-2 gap-y-2.5 gap-x-3 py-3 border-b border-[#F0EDE8] text-[0.7rem] font-normal normal-case tracking-normal text-muted">
+                        <a href="/events?category=Dresses" class="hover:text-noir">Dresses</a>
+                        <a href="/events?category=Tops+%26+Blouses" class="hover:text-noir">Tops &amp; Blouses</a>
+                        <a href="/events?category=Trousers+%26+Pants" class="hover:text-noir">Trousers &amp; Pants</a>
+                        <a href="/events?category=Denim+%26+Jeans" class="hover:text-noir">Denim &amp; Jeans</a>
+                        <a href="/events?category=Co-ord+Sets" class="hover:text-noir">Co-ord Sets</a>
+                        <a href="/events?category=Skirts" class="hover:text-noir">Skirts</a>
+                        <a href="/events?category=Shorts" class="hover:text-noir">Shorts</a>
+                        <a href="/events?category=Menswear" class="hover:text-noir">Menswear</a>
+                        <a href="/events?category=Basics" class="hover:text-noir">Basics</a>
+                        <a href="/events?category=Accessories" class="hover:text-noir">Accessories</a>
+                    </div>
+                    <a href="/events?category=New Arrivals" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">New Arrivals</a>
+                    <a href="/events?category=Best Sellers" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Best Sellers</a>
+                    <a href="/events?category=Sale" class="block py-2.5 text-[#9E2A2B] border-b border-[#F0EDE8]">Sale</a>
+                    <a href="/cart" class="block py-2.5 text-gold-dark border-b border-[#F0EDE8]">Shopping Bag</a>
+                    <a href="/track" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Track Order</a>
+                    <a href="/contact" class="block py-2.5 text-noir hover:text-gold-dark">Contact Us</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a th:if="${!isLoggedIn}" href="/user/login" class="dinee-btn dinee-btn-noir w-full text-center">Sign In / Register</a>
+                <a th:if="${isLoggedIn}" href="/user/profile" class="dinee-btn dinee-btn-outline w-full text-center">My Account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FALLBACK_IMG = '/images/lunva-image-required.svg';
+        let cart = JSON.parse(localStorage.getItem('dinee_cart') || '[]');
+        let promoDiscount = 0;
+        let activePromo = localStorage.getItem('dinee_active_coupon') || '';
+        let currentShippingFee = 350;
+        let freeShippingThreshold = 15000;
+        let cartStockCaps = {};
+
+        function openMobileMenu() {
+            const ov = document.getElementById('mobileDrawerOverlay');
+            const dr = document.getElementById('mobileDrawer');
+            ov?.classList.remove('opacity-0', 'pointer-events-none');
+            dr?.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            const ov = document.getElementById('mobileDrawerOverlay');
+            const dr = document.getElementById('mobileDrawer');
+            ov?.classList.add('opacity-0', 'pointer-events-none');
+            dr?.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('mobileDrawerOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'mobileDrawerOverlay') closeMobileMenu();
+        });
+
+        function fmtLkr(val) {
+            return 'LKR ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function showCartToast(msg) {
+            let toast = document.getElementById('dineeCartToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'dineeCartToast';
+                toast.className = 'fixed bottom-6 right-6 z-50 bg-noir text-white border border-gold/50 px-5 py-3 shadow-2xl text-[0.68rem] uppercase tracking-[0.16em] flex items-center gap-2.5 transition-all duration-300';
+                document.body.appendChild(toast);
+            }
+            toast.innerHTML = `<i class="fa-solid fa-check text-gold"></i><span>${esc(msg)}</span>`;
+            toast.style.opacity = '1';
+            clearTimeout(window._cartToastTimer);
+            window._cartToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3200);
+        }
+
+        function renderCartItemsOnly() {
+            const emptyState = document.getElementById('emptyCartState');
+            const activeLayout = document.getElementById('activeCartLayout');
+            const host = document.getElementById('cartPageItemsHost');
+            const totalPieces = cart.reduce((acc, i) => acc + (i.quantity || 1), 0);
+
+            document.getElementById('cartHeaderCount').innerText = totalPieces;
+            document.getElementById('cartItemCountLabel').innerText = totalPieces + (totalPieces === 1 ? ' Piece' : ' Pieces');
+
+            if (cart.length === 0) {
+                emptyState.classList.remove('hidden');
+                activeLayout.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            activeLayout.classList.remove('hidden');
+
+            host.innerHTML = cart.map((item, idx) => {
+                const qty = item.quantity || 1;
+                const unitPrice = Number(item.price || 0);
+                const lineTotal = unitPrice * qty;
+                const isPending = String(item.image || '').includes('lunva-image-required') || String(item.image || '').includes('dinee-image-pending');
+                return `
+                    <div class="dinee-cart-item-row py-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center" data-page-row="${idx}">
+                        <div class="sm:col-span-6 flex items-start gap-4">
+                            <a href="/events/${item.id}" class="w-24 sm:w-28 aspect-[3/4] bg-ivory border border-[#E8E5E0] overflow-hidden shrink-0 block group">
+                                <img src="${esc(item.image || FALLBACK_IMG)}" alt="${esc(item.name)}"
+                                     onerror="this.src='${FALLBACK_IMG}'; this.classList.add('dinee-img-pending');"
+                                     class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ${isPending ? 'dinee-img-pending' : ''}"/>
+                            </a>
+                            <div class="min-w-0 flex-1 space-y-2">
+                                <a href="/events/${item.id}" class="font-editorial text-lg sm:text-xl font-normal text-noir hover:text-gold-dark block leading-snug transition-colors">${esc(item.name)}</a>
+                                <div class="text-xs text-muted">${fmtLkr(unitPrice)} each</div>
+                                <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[0.6rem] uppercase tracking-[0.15em]">
+                                    <span class="px-2.5 py-0.5 bg-ivory border border-[#E8E5E0] text-noir font-medium">Size: ${esc(item.size || 'M')}</span>
+                                    <span class="px-2.5 py-0.5 bg-ivory border border-[#E8E5E0] text-muted">${esc(item.color || 'Signature')}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-4 pt-2">
+                                    <button type="button" onclick="movePageItemToWishlist(${idx})" class="text-[0.6rem] uppercase tracking-[0.14em] text-muted hover:text-gold-dark font-medium inline-flex items-center gap-1.5 transition-colors">
+                                        <i class="fa-regular fa-heart"></i> Save to Wishlist
+                                    </button>
+                                    <button type="button" onclick="removePageItem(${idx}, this)" class="text-[0.6rem] uppercase tracking-[0.14em] text-muted hover:text-red-700 font-medium inline-flex items-center gap-1 transition-colors">
+                                        <i class="fa-regular fa-trash-can"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-3 flex sm:justify-center items-center">
+                            <div class="inline-flex items-center border border-[#E8E5E0] bg-white">
+                                <button type="button" onclick="updatePageQty(${idx}, -1)" class="w-9 h-9 flex items-center justify-center text-noir hover:bg-noir hover:text-white transition-colors" aria-label="Decrease quantity">&minus;</button>
+                                <span id="pageQty-${idx}" class="w-10 text-center text-xs font-semibold text-noir">${qty}</span>
+                                <button type="button" onclick="updatePageQty(${idx}, 1)" class="w-9 h-9 flex items-center justify-center text-noir hover:bg-noir hover:text-white transition-colors" aria-label="Increase quantity">+</button>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-3 flex sm:block items-center justify-between text-right">
+                            <span class="sm:hidden text-[0.62rem] uppercase tracking-[0.16em] text-muted">Subtotal</span>
+                            <div class="text-sm font-semibold text-noir">${fmtLkr(lineTotal)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCartPage() {
+            renderCartItemsOnly();
+            recalculateCartSummary();
+            fetchCartValidationAndMatches();
+        }
+
+        function updatePageQty(idx, delta) {
+            if (!cart[idx]) return;
+            const next = (cart[idx].quantity || 1) + delta;
+            if (next <= 0) {
+                removePageItem(idx);
+                return;
+            }
+            const cap = Math.min(10, Number(cartStockCaps[String(cart[idx].id)] || 10));
+            if (next > cap) {
+                const alertBox = document.getElementById('cartStockAlert');
+                if (alertBox) {
+                    alertBox.innerHTML = `<strong class="uppercase tracking-[0.14em] text-[0.62rem] block mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Stock Limit</strong><div>Only ${cap} piece(s) of ${esc(cart[idx].name)} are currently available.</div>`;
+                    alertBox.classList.remove('hidden');
+                }
+                return;
+            }
+            cart[idx].quantity = next;
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            renderCartItemsOnly();
+            recalculateCartSummary();
+            if (activePromo) applyCartPagePromo(true);
+            const qEl = document.getElementById('pageQty-' + idx);
+            if (qEl) {
+                qEl.classList.remove('dinee-qty-bump');
+                void qEl.offsetWidth;
+                qEl.classList.add('dinee-qty-bump');
+            }
+        }
+
+        function removePageItem(idx, btn) {
+            const row = btn ? btn.closest('.dinee-cart-item-row') : document.querySelector(`[data-page-row="${idx}"]`);
+            const commit = () => {
+                cart.splice(idx, 1);
+                localStorage.setItem('dinee_cart', JSON.stringify(cart));
+                renderCartPage();
+                if (activePromo && cart.length > 0) applyCartPagePromo(true);
+            };
+            if (row) {
+                row.classList.add('removing');
+                setTimeout(commit, 220);
+            } else {
+                commit();
+            }
+        }
+
+        function movePageItemToWishlist(idx) {
+            const item = cart[idx];
+            if (!item) return;
+            let wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            if (!wishlist.some(w => String(w.id) === String(item.id))) {
+                wishlist.push({ id: item.id, name: item.name, price: Number(item.price || 0), image: item.image || FALLBACK_IMG });
+                localStorage.setItem('dinee_wishlist', JSON.stringify(wishlist));
+            }
+            showCartToast(`Saved '${item.name}' to your Wishlist`);
+            removePageItem(idx);
+        }
+
+        function clearEntireCart() {
+            cart = [];
+            localStorage.setItem('dinee_cart', '[]');
+            localStorage.removeItem('dinee_active_coupon');
+            promoDiscount = 0;
+            activePromo = '';
+            renderCartPage();
+        }
+
+        function recalculateCartSummary() {
+            const subtotal = cart.reduce((acc, i) => acc + (Number(i.price || 0) * (i.quantity || 1)), 0);
+            const rawLoc = document.getElementById('cartDistrictSelect')?.value || 'Western Province|Colombo';
+            const [province, district] = rawLoc.split('|');
+
+            fetch(`/api/delivery/calculate?province=${encodeURIComponent(province)}&district=${encodeURIComponent(district)}&subtotal=${subtotal}`)
+                .then(r => r.json())
+                .then(data => {
+                    currentShippingFee = Number(data.fee || 0);
+                    freeShippingThreshold = Number(data.freeThreshold || 15000);
+                    const etaEl = document.getElementById('cartEtaDisplay');
+                    if (etaEl && data.estimatedDeliveryDate) {
+                        etaEl.innerText = `Expected Delivery to ${district}: ${data.estimatedDeliveryDate}`;
+                    }
+                    updateSummaryDisplay(subtotal);
+                })
+                .catch(() => {
+                    currentShippingFee = subtotal >= 15000 ? 0 : (province === 'Western Province' ? 350 : 550);
+                    updateSummaryDisplay(subtotal);
+                });
+        }
+
+        function updateSummaryDisplay(subtotal) {
+            const pct = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+            const bar = document.getElementById('cartFreeShipBar');
+            const pctEl = document.getElementById('cartFreeShipPct');
+            const txtEl = document.getElementById('cartFreeShipText');
+            if (bar) bar.style.width = pct + '%';
+            if (pctEl) pctEl.innerText = subtotal >= freeShippingThreshold ? 'UNLOCKED' : (pct + '%');
+            if (txtEl) {
+                txtEl.innerText = subtotal >= freeShippingThreshold
+                    ? 'Complimentary islandwide Sri Lankan courier unlocked!'
+                    : `Add ${fmtLkr(freeShippingThreshold - subtotal)} more for complimentary islandwide courier`;
+            }
+
+            const total = Math.max(0, subtotal - promoDiscount + currentShippingFee);
+            document.getElementById('cartSummarySubtotal').innerText = fmtLkr(subtotal);
+            document.getElementById('cartSummaryShipping').innerText = currentShippingFee === 0 ? 'Complimentary' : fmtLkr(currentShippingFee);
+            document.getElementById('cartSummaryTotal').innerText = fmtLkr(total);
+
+            const discRow = document.getElementById('cartSummaryDiscountRow');
+            if (promoDiscount > 0) {
+                discRow.classList.remove('hidden');
+                document.getElementById('cartSummaryDiscount').innerText = '- ' + fmtLkr(promoDiscount);
+            } else {
+                discRow.classList.add('hidden');
+            }
+        }
+
+        function applyCartPagePromo(silent = false) {
+            const input = document.getElementById('cartPagePromoInput');
+            const fb = document.getElementById('cartPagePromoFeedback');
+            const code = input ? input.value.trim() : '';
+            if (!code) return;
+            const subtotal = cart.reduce((acc, i) => acc + (Number(i.price || 0) * (i.quantity || 1)), 0);
+
+            fetch(`/api/coupons/validate?code=${encodeURIComponent(code)}&subtotal=${subtotal}`)
+                .then(r => r.json())
+                .then(data => {
+                    fb.classList.remove('hidden');
+                    if (data.valid) {
+                        promoDiscount = Number(data.discountAmount || 0);
+                        activePromo = code;
+                        localStorage.setItem('dinee_active_coupon', code);
+                        fb.className = 'text-[0.66rem] font-medium mt-2 text-emerald-700';
+                        fb.innerText = `Code '${code.toUpperCase()}' applied — saved ${fmtLkr(promoDiscount)}`;
+                    } else {
+                        promoDiscount = 0;
+                        activePromo = '';
+                        localStorage.removeItem('dinee_active_coupon');
+                        fb.className = 'text-[0.66rem] font-medium mt-2 text-red-600';
+                        fb.innerText = data.message || 'Invalid promo code.';
+                    }
+                    updateSummaryDisplay(subtotal);
+                })
+                .catch(() => {
+                    if (!silent) {
+                        fb.classList.remove('hidden');
+                        fb.className = 'text-[0.66rem] font-medium mt-2 text-red-600';
+                        fb.innerText = 'Could not verify promo code right now.';
+                    }
+                });
+        }
+
+        function fetchCartValidationAndMatches() {
+            fetch('/api/cart/validate-and-suggest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const validated = Array.isArray(data.hydratedItems) ? data.hydratedItems : (Array.isArray(data.items) ? data.items : []);
+                if (validated.length > 0) {
+                    let synced = false;
+                    const byKey = new Map(validated.map(h => [`${h.id}|${(h.color || '').toLowerCase()}`, h]));
+                    validated.forEach(h => {
+                        if (h.availableStock != null) cartStockCaps[String(h.id)] = Math.max(1, Number(h.availableStock));
+                    });
+                    cart = cart.map(item => {
+                        const match = byKey.get(`${item.id}|${(item.color || '').toLowerCase()}`) || validated.find(h => String(h.id) === String(item.id));
+                        if (!match) return item;
+                        const nextImg = match.image || FALLBACK_IMG;
+                        const nextPrice = Number(match.price != null ? match.price : item.price) || 0;
+                        if (item.image !== nextImg || Number(item.price) !== nextPrice || (match.variantId && item.variantId !== match.variantId)) {
+                            synced = true;
+                            return { ...item, name: match.name || item.name, price: nextPrice, image: nextImg, variantId: match.variantId || item.variantId || null };
+                        }
+                        return item;
+                    });
+                    if (synced) {
+                        localStorage.setItem('dinee_cart', JSON.stringify(cart));
+                        renderCartItemsOnly();
+                        recalculateCartSummary();
+                    }
+                }
+
+                const alertBox = document.getElementById('cartStockAlert');
+                if (alertBox) {
+                    if (data.warnings && data.warnings.length > 0) {
+                        alertBox.innerHTML = `<strong class="uppercase tracking-[0.14em] text-[0.62rem] block mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Stock Notice</strong>` +
+                            data.warnings.map(w => `<div>• ${esc(w)}</div>`).join('');
+                        alertBox.classList.remove('hidden');
+                    } else {
+                        alertBox.classList.add('hidden');
+                    }
+                }
+
+                const recSec = document.getElementById('cartRecommendationsSection');
+                const recGrid = document.getElementById('cartRecommendationsGrid');
+                if (recSec && recGrid && Array.isArray(data.suggestedProducts) && data.suggestedProducts.length > 0) {
+                    recSec.classList.remove('hidden');
+                    recGrid.innerHTML = data.suggestedProducts.map(p => `
+                        <div class="dinee-card bg-white border border-[#E8E5E0] group flex flex-col justify-between">
+                            <div>
+                                <a href="/events/${p.id}" class="block aspect-[3/4] overflow-hidden bg-ivory">
+                                    <img src="${esc(p.image || FALLBACK_IMG)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"/>
+                                </a>
+                                <div class="p-3.5">
+                                    <span class="text-[0.58rem] uppercase tracking-[0.18em] text-gold-dark font-semibold block">${esc(p.category || 'Collection')}</span>
+                                    <a href="/events/${p.id}" class="text-xs sm:text-[0.82rem] font-medium text-noir hover:text-gold-dark block truncate mt-0.5">${esc(p.name)}</a>
+                                    <div class="text-xs font-semibold text-noir mt-1">${fmtLkr(p.price)}</div>
+                                </div>
+                            </div>
+                            <div class="p-3.5 pt-0">
+                                <button type="button"
+                                        onclick="quickAddRecommended(${p.id}, '${esc(p.name)}', ${Number(p.price || 0)}, '${esc(p.image || FALLBACK_IMG)}', '${esc(p.defaultColor || 'Signature')}')"
+                                        class="dinee-card-btn w-full py-2.5 bg-noir text-white hover:bg-charcoal text-[0.62rem] font-semibold uppercase tracking-[0.16em]">
+                                    + Add to Bag
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(() => {});
+        }
+
+        function quickAddRecommended(id, name, price, image, color) {
+            const existing = cart.find(i => String(i.id) === String(id) && (i.size || 'M') === 'M' && (i.color || 'Signature') === color);
+            if (existing) existing.quantity = Math.min(10, (existing.quantity || 1) + 1);
+            else cart.push({ id, name, price: Number(price) || 0, image, quantity: 1, size: 'M', color });
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            showCartToast(`Added '${name}' to your Shopping Bag`);
+            renderCartPage();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCartPage();
+            if (activePromo) {
+                const inp = document.getElementById('cartPagePromoInput');
+                if (inp) inp.value = activePromo;
+                applyCartPagePromo(true);
+            }
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+</body>
+</html>

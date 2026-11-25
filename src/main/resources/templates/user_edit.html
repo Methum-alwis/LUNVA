@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Account — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta name="description" content="Manage your LUNVA profile, Sri Lankan delivery addresses, saved wishlist, and live order tracking."/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              champagne: '#EBE5DC',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.26em',
+              'editorial': '0.16em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Announcement Bar -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="dinee-ticker-rotator mx-auto">
+            <span id="dineeAnnouncementText"
+                  data-messages="Complimentary Islandwide Courier on Orders Over LKR 15,000|10% Off First Orders Over LKR 10,000 — Code: LUNVA10|Complimentary 14-Day Size Exchanges Islandwide"
+                  class="dinee-ticker-slide text-[0.58rem] sm:text-[0.64rem] font-normal tracking-[0.16em] text-white/95">
+                Complimentary Islandwide Courier on Orders Over LKR 15,000
+            </span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+            <button type="button" onclick="openMobileMenu()" class="lg:hidden text-noir hover:text-gold-dark p-1.5 -ml-1.5 transition-colors" aria-label="Open Navigation Menu">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <a href="/" class="hidden sm:inline-flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir transition-colors">
+                <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+                <span>Store</span>
+            </a>
+            <a href="/events" class="hidden lg:inline text-[0.66rem] uppercase tracking-[0.16em] text-muted hover:text-noir transition-colors">Collections</a>
+        </div>
+
+        <a href="/" class="dinee-brand-wordmark shrink-0" aria-label="LUNVA Home">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl text-noir font-medium">LUNVA</span>
+        </a>
+
+        <div class="flex items-center justify-end gap-3.5 sm:gap-5 flex-1 min-w-0">
+            <a href="/cart" class="relative text-noir hover:text-gold-dark transition-colors p-1.5" title="Shopping Bag" aria-label="Shopping Bag">
+                <i class="fa-solid fa-bag-shopping text-[0.95rem]"></i>
+                <span id="accountBagBadge" class="absolute -top-0.5 -right-1 bg-noir text-white text-[0.56rem] font-semibold rounded-full w-4 h-4 flex items-center justify-center">0</span>
+            </a>
+            <a href="/user/logout" class="text-[0.64rem] sm:text-[0.66rem] font-medium tracking-[0.16em] uppercase text-muted hover:text-red-700 transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i><span class="hidden sm:inline">Sign Out</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Minimal Client Dashboard -->
+    <main class="py-10 sm:py-16 px-4 sm:px-8 lg:px-14 max-w-6xl mx-auto w-full flex-1">
+
+        <!-- Alerts -->
+        <div th:if="${successMessage}" class="mb-6 p-4 bg-white border border-noir text-noir text-xs tracking-[0.12em] flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-700 text-sm"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="mb-6 p-4 bg-red-50 border border-red-300 text-red-700 text-xs tracking-[0.12em] flex items-center gap-3">
+            <i class="fa-solid fa-circle-exclamation text-sm"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- Client Header & KPI Strip -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-8 border-b border-[#E8E5E0]" data-anim="page-enter">
+            <div>
+                <span class="dinee-eyebrow mb-2">Client Dashboard</span>
+                <h1 class="font-editorial text-4xl sm:text-5xl font-normal tracking-[0.03em] text-noir mb-1">
+                    <span th:text="${user.firstName + ' ' + user.lastName}">Client Name</span>
+                </h1>
+                <p class="text-xs text-muted m-0" th:text="${user.email}">client@email.com</p>
+            </div>
+
+            <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-2.5 text-xs">
+                <div class="px-4 py-3 bg-white border border-[#E8E5E0] text-center min-w-[92px]">
+                    <span class="text-[0.56rem] uppercase tracking-[0.18em] text-muted block mb-0.5">Orders</span>
+                    <strong class="text-base font-semibold text-noir" th:text="${totalOrdersCount != null ? totalOrdersCount : 0}">0</strong>
+                </div>
+                <div class="px-4 py-3 bg-white border border-[#E8E5E0] text-center min-w-[92px]">
+                    <span class="text-[0.56rem] uppercase tracking-[0.18em] text-muted block mb-0.5">Active</span>
+                    <strong class="text-base font-semibold text-emerald-700" th:text="${activeShipmentsCount != null ? activeShipmentsCount : 0}">0</strong>
+                </div>
+                <div class="px-4 py-3 bg-white border border-[#E8E5E0] text-center min-w-[116px]">
+                    <span class="text-[0.56rem] uppercase tracking-[0.18em] text-muted block mb-0.5">Total Spend</span>
+                    <strong class="text-sm font-semibold text-noir" th:text="'LKR ' + ${#numbers.formatDecimal(totalSpent != null ? totalSpent : 0, 0, 'COMMA', 0, 'POINT')}">LKR 0</strong>
+                </div>
+                <a th:if="${user.role == 'ROLE_ADMIN'}" href="/admin-events" class="col-span-3 sm:col-span-1 dinee-btn dinee-btn-noir px-5 py-3 text-[0.62rem]">
+                    <i class="fa-solid fa-crown text-gold text-xs"></i>
+                    <span>Admin Portal</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Editorial Hairline Tabs -->
+        <div class="flex border-b border-[#E8E5E0] gap-6 sm:gap-9 mb-9 overflow-x-auto scrollbar-none" data-anim="page-enter">
+            <button type="button" onclick="switchAccountTab('tabOrders')" id="btnTabOrders" class="dinee-account-tab active">
+                Orders &amp; Tracking (<span th:text="${totalOrdersCount != null ? totalOrdersCount : 0}">0</span>)
+            </button>
+            <button type="button" onclick="switchAccountTab('tabWishlist')" id="btnTabWishlist" class="dinee-account-tab">
+                Wishlist &amp; Viewed
+            </button>
+            <button type="button" onclick="switchAccountTab('tabAddress')" id="btnTabAddress" class="dinee-account-tab">
+                Delivery Address
+            </button>
+            <button type="button" onclick="switchAccountTab('tabPayments')" id="btnTabPayments" class="dinee-account-tab">
+                Payment Methods (<span id="savedCardsTabCount" th:text="${savedCards != null ? #lists.size(savedCards) : 0}">0</span>)
+            </button>
+            <button type="button" onclick="switchAccountTab('tabProfile')" id="btnTabProfile" class="dinee-account-tab">
+                Account Settings
+            </button>
+        </div>
+
+        <!-- TAB 1: ORDERS & LIVE TRACKING -->
+        <div id="tabOrders" class="space-y-5" data-anim="page-enter">
+            <div th:if="${userOrders == null or userOrders.empty}" class="bg-white border border-[#E8E5E0] py-16 px-6 text-center">
+                <div class="w-14 h-14 border border-[#E8E5E0] bg-ivory flex items-center justify-center mx-auto mb-5 text-noir/40">
+                    <i class="fa-solid fa-box-open text-xl"></i>
+                </div>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-normal text-noir mb-2">No Orders Yet</h2>
+                <p class="text-xs text-muted font-light max-w-sm mx-auto mb-6">Explore our current ready-to-wear collection crafted for effortless elegance.</p>
+                <a href="/events" class="dinee-btn dinee-btn-noir">Explore Collections</a>
+            </div>
+
+            <div th:each="order : ${userOrders}"
+                 th:with="statusLower=${order.deliveryStatus != null ? order.deliveryStatus.toLowerCase() : 'confirmed'},
+                          stepPct=${statusLower.contains('deliver') and !statusLower.contains('out') and !statusLower.contains('fail') ? 100 : (statusLower.contains('out for') ? 84 : (statusLower.contains('ship') ? 68 : (statusLower.contains('pack') ? 52 : (statusLower.contains('process') or statusLower.contains('tailor') ? 34 : 18))))},
+                          historyList=${orderHistories != null ? orderHistories[order.id] : null}"
+                 class="bg-white border border-[#E8E5E0] p-5 sm:p-7 hover:border-[#CFCAC2] transition-colors">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E8E5E0] gap-3 mb-5">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[0.6rem] uppercase tracking-[0.2em] text-gold-dark font-semibold">Order Ref</span>
+                            <span class="font-mono text-xs sm:text-sm text-noir font-semibold" th:text="${order.trackingNumber != null ? order.trackingNumber : ('LNV-' + order.id)}">LNV-100234</span>
+                            <span th:if="${order.paymentMethod != null}" class="px-2 py-0.5 text-[0.58rem] uppercase tracking-[0.14em] bg-ivory border border-[#E8E5E0] text-muted font-medium" th:text="${order.paymentMethod == 'COD' ? 'Cash on Delivery' : (order.paymentMethod == 'BANK_TRANSFER' ? 'Bank Transfer' : order.paymentMethod)}">COD</span>
+                        </div>
+                        <div class="text-xs text-muted mt-1">
+                            Placed <span th:text="${#temporals.format(order.bookingDate, 'dd MMMM yyyy, HH:mm')}">14 Nov 2026</span>
+                            <span th:if="${order.estimatedDeliveryDate != null}" class="ml-2 text-noir">• Est: <strong class="font-medium" th:text="${order.estimatedDeliveryDate}">1–2 Days</strong></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.16em] bg-noir text-white"
+                              th:text="${order.deliveryStatus != null ? order.deliveryStatus : 'Confirmed'}">
+                            Confirmed
+                        </span>
+                        <a th:href="@{'/track?ref=' + ${order.trackingNumber != null ? order.trackingNumber : order.id}}" class="dinee-btn dinee-btn-outline text-[0.6rem] py-2 px-4">
+                            Track Order &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Visual Delivery Progress Bar -->
+                <div class="mb-5">
+                    <div class="flex justify-between text-[0.56rem] uppercase tracking-[0.14em] text-muted font-medium mb-2">
+                        <span>Confirmed</span>
+                        <span>Processing</span>
+                        <span>Packed</span>
+                        <span>Shipped</span>
+                        <span>Delivered</span>
+                    </div>
+                    <div class="w-full h-1 bg-[#E8E5E0] overflow-hidden">
+                        <div class="h-full bg-noir transition-all duration-700" th:style="'width:' + ${stepPct} + '%'"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a th:if="${order.event != null}" th:href="@{'/events/' + ${order.event.id}}" class="shrink-0 w-16 aspect-[3/4] bg-ivory border border-[#E8E5E0] overflow-hidden block">
+                        <img th:src="${order.event.displayImageUrl}"
+                             th:classappend="${order.event.needsImage} ? 'dinee-img-pending' : ''"
+                             onerror="this.src='/images/lunva-image-required.svg'; this.classList.add('dinee-img-pending');"
+                             class="w-full h-full object-cover object-top"/>
+                    </a>
+                    <div class="flex-1 min-w-0 text-xs">
+                        <h3 class="font-editorial text-lg font-normal text-noir truncate m-0" th:text="${order.event != null ? order.event.eventName : 'LUNVA Garment'}">Garment</h3>
+                        <div class="text-muted text-[0.7rem] mt-1">
+                            Size: <strong class="text-noir font-medium" th:text="${order.selectedSize != null ? order.selectedSize : 'M'}">M</strong> &middot;
+                            Colour: <strong class="text-noir font-medium" th:text="${order.selectedColor != null ? order.selectedColor : 'Signature'}">Signature</strong> &middot;
+                            Qty: <strong class="text-noir font-medium" th:text="${order.numberOfSeats}">1</strong>
+                        </div>
+                        <div th:if="${order.city != null}" class="text-[0.68rem] text-muted mt-0.5">
+                            <i class="fa-solid fa-location-dot text-gold-dark mr-1"></i>
+                            <span th:text="${order.city + (order.district != null ? ', ' + order.district : '')}">Colombo</span>
+                            <span th:if="${order.courierName != null}" th:text="' • Courier: ' + ${order.courierName}"></span>
+                        </div>
+                        <div class="text-sm font-semibold text-noir mt-2"
+                             th:text="'LKR ' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : (order.event != null ? order.event.price : 0), 0, 'COMMA', 2, 'POINT')}">
+                            LKR 28,500.00
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latest Delivery Milestone -->
+                <div th:if="${historyList != null and !historyList.isEmpty()}"
+                     th:with="latest=${historyList[historyList.size() - 1]}"
+                     class="mt-5 pt-3.5 border-t border-[#F0EDE8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[0.7rem] bg-ivory px-4 py-3">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-gold-dark mt-0.5"></i>
+                        <div>
+                            <strong class="text-noir font-medium" th:text="${latest.statusTitle}">Order Confirmed</strong>
+                            <span class="text-muted"> — </span>
+                            <span class="text-muted" th:text="${latest.statusDescription}">Prepared for dispatch.</span>
+                        </div>
+                    </div>
+                    <span class="text-[0.6rem] uppercase tracking-[0.16em] text-gold-dark font-semibold shrink-0" th:text="${latest.location}">LUNVA Colombo 07</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: WISHLIST & RECENTLY VIEWED -->
+        <div id="tabWishlist" class="hidden space-y-6">
+            <div class="bg-white border border-[#E8E5E0] p-6 sm:p-8">
+                <div class="flex flex-wrap items-end justify-between gap-3 pb-4 mb-6 border-b border-[#E8E5E0]">
+                    <div>
+                        <span class="dinee-eyebrow mb-1">Curated Pieces</span>
+                        <h2 class="font-editorial text-2xl sm:text-3xl font-normal text-noir m-0">Saved Wishlist</h2>
+                    </div>
+                    <a href="/events" class="text-[0.64rem] uppercase tracking-[0.16em] font-semibold text-noir hover:text-gold-dark border-b border-noir pb-0.5">Explore Store &rarr;</a>
+                </div>
+
+                <div id="accountWishlistGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+                    <div class="col-span-full py-10 text-center text-xs text-muted">
+                        <i class="fa-regular fa-heart text-2xl text-muted/40 mb-2 block"></i>
+                        Your wishlist is currently empty. Explore our <a href="/events" class="text-noir font-semibold underline">collections</a> to save pieces.
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-[#E8E5E0] p-6 sm:p-8">
+                <div id="personalizedShoppingApp"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SAVED DELIVERY ADDRESS -->
+        <div id="tabAddress" class="hidden bg-white border border-[#E8E5E0] p-6 sm:p-10 max-w-3xl">
+            <div class="pb-4 mb-6 border-b border-[#E8E5E0]">
+                <span class="dinee-eyebrow mb-1">Sri Lankan Courier</span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-normal text-noir m-0">Default Delivery Address</h2>
+            </div>
+
+            <form th:action="@{/user/profile}" th:object="${user}" method="post" class="space-y-6">
+                <input type="hidden" th:field="*{firstName}"/>
+                <input type="hidden" th:field="*{lastName}"/>
+                <input type="hidden" th:field="*{email}"/>
+                <input type="hidden" th:field="*{phoneNumber}"/>
+
+                <div>
+                    <label class="dinee-label">Street Address</label>
+                    <input type="text" th:field="*{address}" placeholder="No. 45, Alfred House Gardens" class="dinee-line-input"/>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                        <label class="dinee-label">City / Town</label>
+                        <input type="text" th:field="*{city}" placeholder="Colombo" class="dinee-line-input"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">District / Province</label>
+                        <input type="text" th:field="*{district}" placeholder="Western Province" class="dinee-line-input"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Postal Code</label>
+                        <input type="text" th:field="*{postalCode}" placeholder="00300" class="dinee-line-input font-mono"/>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="dinee-btn dinee-btn-noir">Save Delivery Address</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 3.5: SAVED PAYMENT METHODS (PAYHERE HOSTED TOKENIZATION) -->
+        <div id="tabPayments" class="hidden space-y-6 max-w-4xl">
+            <div class="bg-white border border-[#E8E5E0] p-6 sm:p-10 space-y-6">
+                <div class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-[#E8E5E0]">
+                    <div>
+                        <span class="dinee-eyebrow mb-1">Tokenized Card Vault</span>
+                        <h2 class="font-editorial text-2xl sm:text-3xl font-normal text-noir m-0">Saved Payment Methods</h2>
+                        <p class="text-xs text-muted mt-1 m-0">Visa and Mastercard tokenization powered by PayHere. LUNVA never collects or stores raw card numbers or CVVs.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-lg text-noir/80">
+                        <i class="fa-brands fa-cc-visa" title="Visa"></i>
+                        <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>
+                        <span class="ml-1 px-2.5 py-1 bg-ivory border border-[#E8E5E0] text-[0.58rem] uppercase tracking-[0.16em] font-semibold text-gold-dark">
+                            <i class="fa-solid fa-lock mr-1"></i>PayHere Hosted
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Status Feedback Banner -->
+                <div id="savedCardsFeedback" class="hidden p-3.5 text-xs font-medium border"></div>
+
+                <!-- Saved Cards List -->
+                <div id="savedCardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div th:if="${savedCards == null or #lists.isEmpty(savedCards)}" class="sm:col-span-2 py-10 px-6 bg-ivory border border-[#E8E5E0] text-center space-y-2">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-white border border-[#E8E5E0] flex items-center justify-center text-gold-dark">
+                            <i class="fa-regular fa-credit-card text-lg"></i>
+                        </div>
+                        <h3 class="font-editorial text-xl text-noir font-normal m-0">No Saved Cards Yet</h3>
+                        <p class="text-xs text-muted max-w-md mx-auto m-0">Add a Visa or Mastercard securely via PayHere's hosted tokenization page for faster future checkouts.</p>
+                    </div>
+
+                    <div th:each="card : ${savedCards}"
+                         class="p-5 bg-ivory border transition-all flex flex-col justify-between gap-4"
+                         th:classappend="${card.isDefault} ? 'border-noir shadow-sm' : 'border-[#E8E5E0]'">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 bg-white border border-[#E8E5E0] flex items-center justify-center text-xl text-noir">
+                                    <i th:class="${card.cardBrand == 'MASTERCARD'} ? 'fa-brands fa-cc-mastercard' : 'fa-brands fa-cc-visa'"></i>
+                                </span>
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-[0.14em] text-noir" th:text="${card.cardBrand}">VISA</div>
+                                    <div class="font-mono text-sm font-semibold text-noir tracking-wider mt-0.5" th:text="${card.maskedNumber}">•••• •••• •••• 4242</div>
+                                </div>
+                            </div>
+                            <span th:if="${card.isDefault}" class="px-2 py-0.5 bg-noir text-white text-[0.55rem] uppercase tracking-[0.16em] font-semibold">Default</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[0.68rem] text-muted pt-3 border-t border-[#E8E5E0]">
+                            <div>
+                                <span class="block text-noir font-medium uppercase" th:text="${card.cardHolderName}">CLIENT</span>
+                                <span>Expires <strong class="font-mono text-noir" th:text="${card.formattedExpiry}">12/28</strong></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button th:if="${!card.isDefault}" type="button" th:onclick="'setDefaultSavedCard(' + ${card.id} + ')'"
+                                        class="px-2.5 py-1.5 bg-white border border-[#E8E5E0] hover:border-noir text-[0.6rem] uppercase tracking-[0.14em] font-semibold text-noir transition-colors">
+                                    Set Default
+                                </button>
+                                <button type="button" th:onclick="'removeSavedCard(' + ${card.id} + ')'"
+                                        class="px-2.5 py-1.5 bg-white border border-red-200 hover:bg-red-50 text-[0.6rem] uppercase tracking-[0.14em] font-semibold text-red-700 transition-colors">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add New Card Section (PayHere Hosted Tokenization + Explicit Consent) -->
+                <div class="pt-6 border-t border-[#E8E5E0] space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-editorial text-xl font-normal text-noir m-0">Add New Card</h3>
+                        <span th:if="${payhereTokenizationAvailable and payhereSandbox}" class="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-[0.58rem] uppercase tracking-[0.16em] font-bold">PayHere Sandbox</span>
+                        <span th:if="${payhereTokenizationAvailable and !payhereSandbox}" class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[0.58rem] uppercase tracking-[0.16em] font-bold">PayHere Live</span>
+                        <span th:if="${!payhereTokenizationAvailable}" class="px-2.5 py-0.5 bg-stone-200 text-noir text-[0.58rem] uppercase tracking-[0.16em] font-bold">Disabled — Awaiting PayHere Tokenization</span>
+                    </div>
+
+                    <div th:if="${!payhereTokenizationAvailable}" class="p-4 bg-ivory border border-amber-200 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+                        <p class="font-semibold m-0"><i class="fa-solid fa-shield-halved text-gold-dark mr-1.5"></i>PayHere Card Tokenization Is Currently Disabled</p>
+                        <p class="text-muted m-0">
+                            To protect your security, LUNVA only saves Visa and Mastercard payment methods through PayHere's official hosted Preapproval API (never collecting raw card numbers or CVVs on our servers).
+                            Once PayHere merchant credentials and tokenization access (<code>PAYHERE_MERCHANT_ID</code>, <code>PAYHERE_MERCHANT_SECRET</code>, <code>PAYHERE_TOKENIZATION_ENABLED=true</code>) are configured, you can add cards here.
+                        </p>
+                    </div>
+
+                    <label class="flex items-start gap-3 p-4 bg-ivory border border-[#E8E5E0] cursor-pointer text-xs">
+                        <input type="checkbox" id="addCardConsentCheckbox" class="mt-0.5 accent-noir w-4 h-4 shrink-0"
+                               th:disabled="${!payhereTokenizationAvailable}"/>
+                        <span class="text-muted leading-relaxed">
+                            <strong class="text-noir">Explicit Card-Saving Consent:</strong>
+                            I authorize LUNVA and PayHere (hosted payment provider) to tokenize and save my Visa or Mastercard reference for my account. I understand LUNVA stores only masked card metadata and a revocable provider token, never my full card number or CVV, and that I may remove my card at any time.
+                        </span>
+                    </label>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" id="btnAddNewCard" onclick="initiateAddNewCard()"
+                                th:disabled="${!payhereTokenizationAvailable}"
+                                class="dinee-btn dinee-btn-noir py-3.5 px-7 text-xs disabled:opacity-45 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-plus text-[0.65rem]"></i>
+                            <span>Add New Card via PayHere</span>
+                        </button>
+                        <span class="text-[0.66rem] text-muted">
+                            <i class="fa-solid fa-lock text-gold-dark mr-1"></i>256-bit TLS &middot; 3D Secure Authentication
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: PROFILE & ACCOUNT SETTINGS -->
+        <div id="tabProfile" class="hidden bg-white border border-[#E8E5E0] p-6 sm:p-10 max-w-3xl">
+            <div class="pb-4 mb-6 border-b border-[#E8E5E0]">
+                <span class="dinee-eyebrow mb-1">Personal Details</span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-normal text-noir m-0">Profile &amp; Account Settings</h2>
+            </div>
+
+            <form th:action="@{/user/profile}" th:object="${user}" method="post" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="dinee-label" for="firstName">First Name</label>
+                        <input type="text" id="firstName" th:field="*{firstName}" required class="dinee-line-input"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label" for="lastName">Last Name</label>
+                        <input type="text" id="lastName" th:field="*{lastName}" required class="dinee-line-input"/>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="dinee-label" for="email">Email Address</label>
+                        <input type="email" id="email" th:field="*{email}" required class="dinee-line-input text-muted cursor-not-allowed" readonly/>
+                    </div>
+                    <div>
+                        <label class="dinee-label" for="phoneNumber">Contact Phone</label>
+                        <input type="tel" id="phoneNumber" th:field="*{phoneNumber}" placeholder="+94 77 123 4567" class="dinee-line-input"/>
+                    </div>
+                </div>
+
+                <div class="pt-5 border-t border-[#E8E5E0]">
+                    <span class="text-[0.64rem] uppercase tracking-[0.18em] font-semibold text-noir block mb-3">Update Password</span>
+                    <label class="dinee-label" for="newPassword">New Password (leave blank to keep current)</label>
+                    <input type="password" id="newPassword" name="newPassword" placeholder="Minimum 6 characters" class="dinee-line-input max-w-sm"/>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="dinee-btn dinee-btn-noir">Save Profile Changes</button>
+                </div>
+            </form>
+        </div>
+
+    </main>
+
+    <!-- Luxury Black Footer -->
+    <footer class="dinee-footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span class="text-white/35 mx-1.5">|</span> <span class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/" class="hover:text-white transition-colors">Home</a>
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+                <a href="/track" class="hover:text-white transition-colors">Track Order</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button type="button" onclick="closeMobileMenu()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shop All Collections</a>
+                    <div class="dinee-mobile-nav-group grid grid-cols-2 gap-y-2.5 gap-x-3 py-3 border-b border-[#F0EDE8] text-[0.7rem] font-normal normal-case tracking-normal text-muted">
+                        <a href="/events?category=Dresses" class="hover:text-noir">Dresses</a>
+                        <a href="/events?category=Tops+%26+Blouses" class="hover:text-noir">Tops &amp; Blouses</a>
+                        <a href="/events?category=Trousers+%26+Pants" class="hover:text-noir">Trousers &amp; Pants</a>
+                        <a href="/events?category=Denim+%26+Jeans" class="hover:text-noir">Denim &amp; Jeans</a>
+                        <a href="/events?category=Co-ord+Sets" class="hover:text-noir">Co-ord Sets</a>
+                        <a href="/events?category=Skirts" class="hover:text-noir">Skirts</a>
+                        <a href="/events?category=Shorts" class="hover:text-noir">Shorts</a>
+                        <a href="/events?category=Menswear" class="hover:text-noir">Menswear</a>
+                        <a href="/events?category=Basics" class="hover:text-noir">Basics</a>
+                        <a href="/events?category=Accessories" class="hover:text-noir">Accessories</a>
+                    </div>
+                    <a href="/cart" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shopping Bag</a>
+                    <a href="/track" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Track Order</a>
+                    <a href="/contact" class="block py-2.5 text-noir hover:text-gold-dark">Contact Us</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a href="/user/logout" class="dinee-btn dinee-btn-outline w-full text-center">Sign Out</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('mobileDrawerOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'mobileDrawerOverlay') closeMobileMenu();
+        });
+
+        function escHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function switchAccountTab(tabId) {
+            ['tabOrders', 'tabProfile', 'tabAddress', 'tabWishlist', 'tabPayments'].forEach(id => {
+                document.getElementById(id)?.classList.add('hidden');
+            });
+            document.querySelectorAll('.dinee-account-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeEl = document.getElementById(tabId);
+            if (activeEl) {
+                activeEl.classList.remove('hidden');
+                if (window.DineeAnim && typeof window.DineeAnim.revealPanel === 'function') {
+                    window.DineeAnim.revealPanel(activeEl);
+                }
+            }
+
+            const activeBtn = document.getElementById('btn' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+            if (activeBtn) activeBtn.classList.add('active');
+            if (tabId === 'tabWishlist') {
+                renderAccountWishlist();
+            }
+        }
+
+        function renderAccountWishlist() {
+            const grid = document.getElementById('accountWishlistGrid');
+            if (!grid) return;
+            const wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            if (wishlist.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-xs text-muted">
+                        <i class="fa-regular fa-heart text-2xl text-muted/40 mb-2 block"></i>
+                        Your wishlist is currently empty. Explore our <a href="/events" class="text-noir font-semibold underline">collections</a> to save pieces.
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = wishlist.map((item, idx) => `
+                <div class="border border-[#E8E5E0] bg-white p-3 flex flex-col justify-between group">
+                    <div>
+                        <a href="/events/${item.id}" class="block aspect-[3/4] overflow-hidden bg-ivory border border-[#E8E5E0] mb-3">
+                            <img src="${escHtml(item.image || '/images/lunva-image-required.svg')}"
+                                 alt="${escHtml(item.name)}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+                        </a>
+                        <h4 class="font-sans text-xs font-medium text-noir line-clamp-1 m-0">${escHtml(item.name)}</h4>
+                        <div class="text-xs font-semibold text-noir mt-1 mb-3">LKR ${Number(item.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="moveWishlistToBag(${idx})" class="flex-1 py-2 bg-noir text-white hover:bg-charcoal text-[0.6rem] uppercase tracking-[0.14em] font-semibold transition-colors">
+                            + Add to Bag
+                        </button>
+                        <button type="button" onclick="removeWishlistItem(${idx})" class="px-2.5 py-2 border border-[#E8E5E0] bg-white text-muted hover:text-red-700 text-xs transition-colors" title="Remove" aria-label="Remove from wishlist">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAccountBagBadge() {
+            const cart = JSON.parse(localStorage.getItem('dinee_cart') || '[]');
+            const total = cart.reduce((acc, i) => acc + (i.quantity || 1), 0);
+            const badge = document.getElementById('accountBagBadge');
+            if (badge) badge.innerText = total;
+        }
+
+        function showAccountToast(message) {
+            let toast = document.getElementById('accountLuxuryToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'accountLuxuryToast';
+                toast.className = 'fixed bottom-6 right-6 z-50 bg-noir text-white border border-gold/50 px-5 py-3 shadow-2xl text-[0.68rem] uppercase tracking-[0.15em] flex items-center gap-3 transition-all duration-300';
+                document.body.appendChild(toast);
+            }
+            toast.innerHTML = `<i class="fa-solid fa-check text-gold"></i><span>${escHtml(message)}</span><a href="/checkout" class="underline text-gold ml-2 font-semibold">Checkout &rarr;</a>`;
+            toast.style.opacity = '1';
+            clearTimeout(window._accToastTimer);
+            window._accToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3800);
+        }
+
+        function addToCart(id, name, price, image, size = 'M', color = 'Signature') {
+            const cart = JSON.parse(localStorage.getItem('dinee_cart') || '[]');
+            const existing = cart.find(c => String(c.id) === String(id) && (c.size || 'M') === size && (c.color || 'Signature') === color);
+            if (existing) existing.quantity = Math.min(10, (existing.quantity || 1) + 1);
+            else cart.push({ id, name, price: Number(price) || 0, image, size, color, quantity: 1 });
+            localStorage.setItem('dinee_cart', JSON.stringify(cart));
+            updateAccountBagBadge();
+            showAccountToast(`'${name}' added to your bag`);
+        }
+        window.addToCart = addToCart;
+
+        function moveWishlistToBag(idx) {
+            const wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            const item = wishlist[idx];
+            if (!item) return;
+            addToCart(item.id, item.name, Number(item.price) || 0, item.image || '/images/lunva-image-required.svg', 'M', 'Signature');
+        }
+
+        function removeWishlistItem(idx) {
+            const wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            wishlist.splice(idx, 1);
+            localStorage.setItem('dinee_wishlist', JSON.stringify(wishlist));
+            renderAccountWishlist();
+        }
+
+        async function syncAccountWishlistFromServer() {
+            const wishlist = JSON.parse(localStorage.getItem('dinee_wishlist') || '[]');
+            if (!wishlist.length) return;
+            try {
+                const ids = wishlist.map(w => w.id).filter(Boolean).join(',');
+                if (!ids) return;
+                const res = await fetch('/api/recommendations?wishlistIds=' + encodeURIComponent(ids));
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!Array.isArray(data.wishlistItems) || !data.wishlistItems.length) return;
+                const liveMap = new Map(data.wishlistItems.map(p => [String(p.id), p]));
+                let changed = false;
+                const updated = wishlist.map(item => {
+                    const live = liveMap.get(String(item.id));
+                    if (!live) return item;
+                    const nextImg = live.image || '/images/lunva-image-required.svg';
+                    if (item.image !== nextImg || Number(item.price) !== Number(live.price) || item.name !== live.name) {
+                        changed = true;
+                        return { ...item, name: live.name, price: Number(live.price) || 0, image: nextImg };
+                    }
+                    return item;
+                });
+                if (changed) {
+                    localStorage.setItem('dinee_wishlist', JSON.stringify(updated));
+                    renderAccountWishlist();
+                }
+            } catch (_) {}
+        }
+
+        function showSavedCardsFeedback(msg, isError) {
+            const box = document.getElementById('savedCardsFeedback');
+            if (!box) return;
+            box.textContent = msg;
+            box.className = isError
+                ? 'p-3.5 text-xs font-medium border bg-red-50 border-red-200 text-red-800'
+                : 'p-3.5 text-xs font-medium border bg-ivory border-noir text-noir';
+            box.classList.remove('hidden');
+        }
+
+        async function initiateAddNewCard() {
+            const cb = document.getElementById('addCardConsentCheckbox');
+            if (!cb || !cb.checked) {
+                showSavedCardsFeedback('Please tick the explicit card-saving consent box before continuing to PayHere.', true);
+                return;
+            }
+            const btn = document.getElementById('btnAddNewCard');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/saved-cards/initiate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ consentGiven: true })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success || !data.preapproveUrl || !data.params) {
+                    showSavedCardsFeedback(data.message || 'Unable to start PayHere card tokenization.', true);
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = data.preapproveUrl;
+                Object.entries(data.params).forEach(([k, v]) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = k;
+                    input.value = v != null ? String(v) : '';
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            } catch (e) {
+                showSavedCardsFeedback('Network error initiating PayHere card verification.', true);
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function setDefaultSavedCard(cardId) {
+            try {
+                const res = await fetch('/api/saved-cards/' + encodeURIComponent(cardId) + '/default', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    window.location.href = '/user/profile?tab=payments';
+                } else {
+                    showSavedCardsFeedback(data.message || 'Could not update default card.', true);
+                }
+            } catch (e) {
+                showSavedCardsFeedback('Network error updating default card.', true);
+            }
+        }
+
+        async function removeSavedCard(cardId) {
+            if (!confirm('Remove this saved card and revoke its payment token?')) return;
+            try {
+                const res = await fetch('/api/saved-cards/' + encodeURIComponent(cardId), { method: 'DELETE' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    window.location.href = '/user/profile?tab=payments';
+                } else {
+                    showSavedCardsFeedback(data.message || 'Could not remove saved card.', true);
+                }
+            } catch (e) {
+                showSavedCardsFeedback('Network error removing saved card.', true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAccountWishlist();
+            updateAccountBagBadge();
+            syncAccountWishlistFromServer();
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            if (tab === 'payments') switchAccountTab('tabPayments');
+            else if (tab === 'wishlist') switchAccountTab('tabWishlist');
+            else if (tab === 'address') switchAccountTab('tabAddress');
+            else if (tab === 'profile') switchAccountTab('tabProfile');
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+    <script th:src="@{/js/lunva-commerce.js}" src="/js/lunva-commerce.js" defer></script>
+</body>
+</html>

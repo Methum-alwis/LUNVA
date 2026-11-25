@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Product Image Studio &amp; Validation Audit — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#111111',
+              charcoal: '#262626',
+              white: '#FFFFFF',
+              ivory: '#FAF8F5',
+              'ivory-soft': '#F5F2EB',
+              muted: '#756E66',
+              gold: '#C8A879',
+              'gold-dark': '#A58454'
+            },
+            fontFamily: {
+              editorial: ['Cinzel', 'serif'],
+              serif: ['Playfair Display', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'ultra': '0.24em',
+              'editorial': '0.14em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar('images')}"></aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('images')}"></div>
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.26em] text-gold-dark font-bold block">LUNVA Visual Integrity System</span>
+                <h1 class="font-editorial text-base sm:text-lg tracking-editorial uppercase text-noir font-bold">Product Image Studio &amp; Validation Audit</h1>
+                <p class="text-[0.7rem] text-muted">Upload, replace, reorder, and bind front/back/detail photography to products &amp; colour variants. Cross-product duplicates are blocked automatically.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="runLiveAuditBtn" onclick="loadImageAuditReport(true)" class="lunva-btn lunva-btn-outline text-[0.64rem] py-2 px-4">
+                    <i class="fa-solid fa-globe text-xs"></i>
+                    <span>Run Live URL Audit</span>
+                </button>
+                <button type="button" onclick="loadImageAuditReport(false)" class="lunva-btn lunva-btn-noir text-[0.64rem] py-2 px-4">
+                    <i class="fa-solid fa-rotate text-xs"></i>Refresh
+                </button>
+            </div>
+        </header>
+
+        <main class="lunva-admin-main p-6 sm:p-8 space-y-6 flex-1 max-w-[1600px] w-full mx-auto">
+            <!-- Live Toast / Feedback Banner -->
+            <div id="imgStudioFeedback" class="hidden p-3.5 border text-xs font-medium flex items-center justify-between"></div>
+
+            <!-- Integrity KPI Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-white border border-[#EAE6DF] p-4 shadow-sm">
+                    <div class="text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-1">Verified Photos</div>
+                    <div class="text-2xl font-bold text-emerald-700" id="kpiVerified">—</div>
+                    <div class="text-[0.62rem] text-muted mt-0.5" id="kpiTotalProducts">of 0 products</div>
+                </div>
+                <button type="button" onclick="switchStudioTab('catalog'); filterProducts('IMAGE_REQUIRED')" class="text-left bg-white border border-amber-300 hover:border-amber-500 p-4 shadow-sm transition-colors">
+                    <div class="text-[0.58rem] uppercase tracking-[0.18em] text-amber-700 font-bold mb-1">Image Required</div>
+                    <div class="text-2xl font-bold text-amber-700" id="kpiNeedsImage">—</div>
+                    <div class="text-[0.62rem] text-muted mt-0.5">Unpublished • Click to filter &rarr;</div>
+                </button>
+                <button type="button" onclick="switchStudioTab('report')" class="text-left bg-white border border-[#EAE6DF] hover:border-noir p-4 shadow-sm transition-colors">
+                    <div class="text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-1">Duplicates (URL/Hash)</div>
+                    <div class="text-2xl font-bold text-noir" id="kpiDuplicates">—</div>
+                    <div class="text-[0.62rem] text-muted mt-0.5">URL &amp; SHA-256 conflicts</div>
+                </button>
+                <button type="button" onclick="switchStudioTab('report')" class="text-left bg-white border border-[#EAE6DF] hover:border-noir p-4 shadow-sm transition-colors">
+                    <div class="text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-1">Broken URLs</div>
+                    <div class="text-2xl font-bold text-noir" id="kpiBroken">—</div>
+                    <div class="text-[0.62rem] text-muted mt-0.5" id="kpiLiveStatus">Local files checked</div>
+                </button>
+                <button type="button" onclick="switchStudioTab('report')" class="text-left bg-white border border-[#EAE6DF] hover:border-noir p-4 shadow-sm transition-colors">
+                    <div class="text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-1">Category Checks</div>
+                    <div class="text-2xl font-bold text-noir" id="kpiCatMismatch">—</div>
+                    <div class="text-[0.62rem] text-muted mt-0.5">Mismatched depts</div>
+                </button>
+                <button type="button" onclick="switchStudioTab('report')" class="text-left bg-white border border-[#EAE6DF] hover:border-noir p-4 shadow-sm transition-colors">
+                    <div class="text-[0.58rem] uppercase tracking-[0.18em] text-muted mb-1">Variant Gaps</div>
+                    <div class="text-2xl font-bold text-gold-dark" id="kpiVariantGaps">—</div>
+                    <div class="text-[0.62rem] text-muted mt-0.5">Colours needing shoots</div>
+                </button>
+            </div>
+
+            <!-- Main View Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tabBtnCatalog" onclick="switchStudioTab('catalog')" class="px-4 py-2 text-xs uppercase tracking-[0.16em] font-bold bg-noir text-white transition-colors">
+                        <i class="fa-solid fa-grid-2 mr-1.5"></i>Product Image Catalog
+                    </button>
+                    <button type="button" id="tabBtnReport" onclick="switchStudioTab('report')" class="px-4 py-2 text-xs uppercase tracking-[0.16em] font-bold bg-white border border-[#EAE6DF] text-noir hover:border-noir transition-colors">
+                        <i class="fa-solid fa-clipboard-check mr-1.5 text-gold-dark"></i>Validation Report
+                    </button>
+                </div>
+
+                <!-- Catalog Filters -->
+                <div id="catalogControls" class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="filterProducts('ALL')" data-filter="ALL" class="img-filter-btn px-3 py-1.5 text-[0.62rem] uppercase tracking-wider font-bold bg-noir text-white">All</button>
+                    <button type="button" onclick="filterProducts('VERIFIED')" data-filter="VERIFIED" class="img-filter-btn px-3 py-1.5 text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-[#EAE6DF] text-noir">Verified</button>
+                    <button type="button" onclick="filterProducts('IMAGE_REQUIRED')" data-filter="IMAGE_REQUIRED" class="img-filter-btn px-3 py-1.5 text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-amber-300 text-amber-800">Image Required</button>
+                    <button type="button" onclick="filterProducts('VARIANT_GAPS')" data-filter="VARIANT_GAPS" class="img-filter-btn px-3 py-1.5 text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-[#EAE6DF] text-noir">Missing Variant Photos</button>
+                    <input type="text" id="catalogSearchInput" oninput="renderCatalogGrid()" placeholder="Filter by product or category..." class="dinee-input text-xs py-1.5 px-3 w-52 bg-white"/>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 1: PRODUCT IMAGE CATALOG GRID ==================== -->
+            <section id="panelCatalog">
+                <div id="productImageCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    <div class="col-span-full py-16 text-center text-xs text-muted">Loading LUNVA product image catalog...</div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: VALIDATION & INTEGRITY REPORT ==================== -->
+            <section id="panelReport" class="hidden space-y-6">
+                <!-- 1. Image Required Products (Unpublished until Verified Upload) -->
+                <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                    <div class="px-5 py-4 border-b border-[#EAE6DF] flex items-center justify-between">
+                        <div>
+                            <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">1. Products Marked "Image Required" (Unpublished)</h2>
+                            <p class="text-[0.68rem] text-muted">Products kept unpublished in Draft until verified garment photography matching the exact name, gender, and colour is uploaded.</p>
+                        </div>
+                        <span id="badgeMissingCount" class="px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider bg-amber-100 text-amber-900">0</span>
+                    </div>
+                    <div id="reportMissingTable" class="p-5 text-xs"></div>
+                </div>
+
+                <!-- 2. Cross-Product Duplicate Images (URL & SHA-256 File Hash) -->
+                <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                    <div class="px-5 py-4 border-b border-[#EAE6DF] flex items-center justify-between">
+                        <div>
+                            <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">2. Cross-Product Duplicate URL &amp; SHA-256 Hash Audit</h2>
+                            <p class="text-[0.68rem] text-muted">Detects both normalized URLs and identical image file SHA-256 hashes reused across different products (multiple angles of the same product are permitted).</p>
+                        </div>
+                        <span id="badgeDupCount" class="px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">0</span>
+                    </div>
+                    <div id="reportDuplicatesTable" class="p-5 text-xs"></div>
+                </div>
+
+                <!-- 3. Broken / Unreachable Image URLs -->
+                <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                    <div class="px-5 py-4 border-b border-[#EAE6DF] flex items-center justify-between">
+                        <div>
+                            <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">3. Broken &amp; Unreachable URL Audit</h2>
+                            <p class="text-[0.68rem] text-muted">Verifies local `/uploads/` &amp; `/images/` files on disk and probes external CDN URLs when Live Audit is triggered.</p>
+                        </div>
+                        <span id="badgeBrokenCount" class="px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">0</span>
+                    </div>
+                    <div id="reportBrokenTable" class="p-5 text-xs"></div>
+                </div>
+
+                <!-- 4. Category Mismatches -->
+                <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                    <div class="px-5 py-4 border-b border-[#EAE6DF] flex items-center justify-between">
+                        <div>
+                            <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">4. Category &amp; Product Alignment Check</h2>
+                            <p class="text-[0.68rem] text-muted">Flags products whose garment title does not match their assigned department.</p>
+                        </div>
+                        <span id="badgeCatMismatchCount" class="px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">0</span>
+                    </div>
+                    <div id="reportCategoryTable" class="p-5 text-xs"></div>
+                </div>
+
+                <!-- 5. Colour Variants Missing Studio Photos -->
+                <div class="bg-white border border-[#EAE6DF] shadow-sm">
+                    <div class="px-5 py-4 border-b border-[#EAE6DF] flex items-center justify-between">
+                        <div>
+                            <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">5. Colour Variants Awaiting Matching Photography</h2>
+                            <p class="text-[0.68rem] text-muted">Colourways cleanly marked as pending studio shoots rather than reusing another product's image or fake colour filters.</p>
+                        </div>
+                        <span id="badgeVarGapsCount" class="px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider bg-ivory text-noir border border-[#EAE6DF]">0</span>
+                    </div>
+                    <div id="reportVariantGapsTable" class="p-5 text-xs"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== PRODUCT IMAGE GALLERY MANAGER MODAL ==================== -->
+    <div id="productGalleryModal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-[#EAE6DF] max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-6 sm:p-8 space-y-6">
+            <div class="flex items-start justify-between gap-4 border-b border-[#EAE6DF] pb-4">
+                <div>
+                    <span class="text-[0.6rem] uppercase tracking-[0.24em] text-gold-dark font-bold block">Gallery &amp; Colour Variant Binding</span>
+                    <h2 id="gmProductTitle" class="font-editorial text-lg sm:text-xl uppercase tracking-[0.12em] text-noir font-bold mt-0.5">Product</h2>
+                    <div id="gmProductMeta" class="text-[0.68rem] text-muted mt-1"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="markCurrentProductNeedsImage()" class="px-3 py-1.5 border border-amber-400 text-amber-800 hover:bg-amber-50 text-[0.62rem] uppercase tracking-wider font-bold transition-colors">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>Mark Image Required
+                    </button>
+                    <button type="button" onclick="closeGalleryModal()" class="text-muted hover:text-noir text-xl p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="gmModalFeedback" class="hidden p-3 border text-xs font-medium"></div>
+
+            <!-- Active Ordered Gallery -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-editorial uppercase tracking-editorial text-noir font-bold">
+                        Current Gallery Images <span id="gmImageCount" class="text-gold-dark font-sans"></span>
+                    </h3>
+                    <span class="text-[0.65rem] text-muted">Use arrows to reorder • First image becomes primary storefront photo</span>
+                </div>
+                <div id="gmGalleryList" class="space-y-3"></div>
+            </div>
+
+            <!-- Upload & Add Forms (2 Columns) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2 border-t border-[#EAE6DF]">
+                <!-- Upload Local File -->
+                <form id="gmUploadForm" onsubmit="submitGalleryUpload(event)" class="bg-ivory border border-[#EAE6DF] p-5 space-y-3.5">
+                    <h4 class="text-xs font-editorial uppercase tracking-editorial text-noir font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-gold-dark"></i> Upload Verified Studio Photo
+                    </h4>
+                    <div>
+                        <label class="dinee-label">Image File (JPG, PNG, WEBP) *</label>
+                        <input type="file" id="gmUploadFile" accept=".jpg,.jpeg,.png,.webp" required class="dinee-input text-xs bg-white py-2"/>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="dinee-label">View Angle</label>
+                            <select id="gmUploadView" class="dinee-input text-xs bg-white">
+                                <option value="FRONT">FRONT (Primary View)</option>
+                                <option value="BACK">BACK (Reverse View)</option>
+                                <option value="DETAIL">DETAIL (Fabric / Trim)</option>
+                                <option value="SIDE">SIDE (Profile View)</option>
+                                <option value="LIFESTYLE">LIFESTYLE (Editorial)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Bind Colour Variant</label>
+                            <select id="gmUploadVariant" class="dinee-input text-xs bg-white"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Alt Text (Optional)</label>
+                        <input type="text" id="gmUploadAlt" placeholder="e.g. Front view in Obsidian Noir" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                        <input type="checkbox" id="gmUploadPrimary" class="accent-noir w-4 h-4"/>
+                        <span class="font-semibold">Set as Primary Product Image</span>
+                    </label>
+                    <button type="submit" class="dinee-btn dinee-btn-noir w-full text-center py-2.5 text-xs font-bold tracking-editorial">
+                        <i class="fa-solid fa-upload mr-1.5"></i>Upload &amp; Attach to Product
+                    </button>
+                </form>
+
+                <!-- Attach Verified Image URL -->
+                <form id="gmUrlForm" onsubmit="submitGalleryUrl(event)" class="bg-ivory border border-[#EAE6DF] p-5 space-y-3.5">
+                    <h4 class="text-xs font-editorial uppercase tracking-editorial text-noir font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-link text-gold-dark"></i> Add Verified Image URL
+                    </h4>
+                    <div>
+                        <label class="dinee-label">Verified Image URL (Must be Unique to This Product) *</label>
+                        <input type="text" id="gmAddUrl" required placeholder="/uploads/products/... or https://..." class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="dinee-label">View Angle</label>
+                            <select id="gmUrlView" class="dinee-input text-xs bg-white">
+                                <option value="FRONT">FRONT (Primary View)</option>
+                                <option value="BACK">BACK (Reverse View)</option>
+                                <option value="DETAIL">DETAIL (Fabric / Trim)</option>
+                                <option value="SIDE">SIDE (Profile View)</option>
+                                <option value="LIFESTYLE">LIFESTYLE (Editorial)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="dinee-label">Bind Colour Variant</label>
+                            <select id="gmUrlVariant" class="dinee-input text-xs bg-white"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Alt Text (Optional)</label>
+                        <input type="text" id="gmUrlAlt" placeholder="Describe garment &amp; angle" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                        <input type="checkbox" id="gmUrlPrimary" class="accent-noir w-4 h-4"/>
+                        <span class="font-semibold">Set as Primary Product Image</span>
+                    </label>
+                    <button type="submit" class="dinee-btn dinee-btn-outline w-full text-center py-2.5 text-xs font-bold tracking-editorial">
+                        <i class="fa-solid fa-plus mr-1.5"></i>Attach Image URL (Duplicate Guard Active)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const FOCUS_PRODUCT_ID = /*[[${focusProductId}]]*/ null;
+        /*]]>*/
+
+        let auditReport = null;
+        let currentFilter = 'ALL';
+        let activeProductId = null;
+        let activeProductData = null;
+
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function showFeedback(elId, message, isError) {
+            const box = document.getElementById(elId);
+            if (!box) return;
+            box.className = isError
+                ? 'p-3.5 bg-red-50 border border-red-400 text-red-700 text-xs font-semibold flex items-center justify-between'
+                : 'p-3.5 bg-emerald-50 border border-emerald-400 text-emerald-800 text-xs font-semibold flex items-center justify-between';
+            box.innerHTML = `<span><i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'} mr-2"></i>${esc(message)}</span>
+                <button type="button" onclick="this.parentElement.classList.add('hidden')" class="text-xs opacity-70 hover:opacity-100">&times;</button>`;
+            box.classList.remove('hidden');
+        }
+
+        function switchStudioTab(tab) {
+            const isCatalog = tab === 'catalog';
+            document.getElementById('panelCatalog').classList.toggle('hidden', !isCatalog);
+            document.getElementById('panelReport').classList.toggle('hidden', isCatalog);
+            document.getElementById('catalogControls').classList.toggle('hidden', !isCatalog);
+            document.getElementById('tabBtnCatalog').className = isCatalog
+                ? 'px-4 py-2 text-xs uppercase tracking-[0.16em] font-bold bg-noir text-white transition-colors'
+                : 'px-4 py-2 text-xs uppercase tracking-[0.16em] font-bold bg-white border border-[#EAE6DF] text-noir hover:border-noir transition-colors';
+            document.getElementById('tabBtnReport').className = !isCatalog
+                ? 'px-4 py-2 text-xs uppercase tracking-[0.16em] font-bold bg-noir text-white transition-colors'
+                : 'px-4 py-2 text-xs uppercase tracking-[0.16em] font-bold bg-white border border-[#EAE6DF] text-noir hover:border-noir transition-colors';
+        }
+
+        function filterProducts(mode) {
+            currentFilter = mode;
+            document.querySelectorAll('.img-filter-btn').forEach(btn => {
+                const active = btn.getAttribute('data-filter') === mode;
+                btn.className = active
+                    ? 'img-filter-btn px-3 py-1.5 text-[0.62rem] uppercase tracking-wider font-bold bg-noir text-white'
+                    : 'img-filter-btn px-3 py-1.5 text-[0.62rem] uppercase tracking-wider font-semibold bg-white border border-[#EAE6DF] text-noir hover:border-noir';
+            });
+            renderCatalogGrid();
+        }
+
+        async function loadImageAuditReport(checkLive) {
+            const btn = document.getElementById('runLiveAuditBtn');
+            if (checkLive && btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Auditing URLs...</span>';
+            }
+            try {
+                const res = await fetch('/api/admin/product-images/validation-report?checkLive=' + (checkLive ? 'true' : 'false'));
+                if (!res.ok) throw new Error('Failed to load validation report (HTTP ' + res.status + ')');
+                auditReport = await res.json();
+                renderKpis();
+                renderCatalogGrid();
+                renderValidationReport();
+                if (checkLive) {
+                    showFeedback('imgStudioFeedback', 'Live URL & catalog integrity audit completed across all ' + auditReport.summary.totalProducts + ' products.', false);
+                }
+            } catch (err) {
+                showFeedback('imgStudioFeedback', err.message, true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-globe text-xs"></i><span>Run Live URL Audit</span>';
+                }
+            }
+        }
+
+        function renderKpis() {
+            const s = auditReport.summary;
+            document.getElementById('kpiVerified').innerText = s.verifiedProducts;
+            document.getElementById('kpiTotalProducts').innerText = `of ${s.totalProducts} products (${s.healthScore}% health)`;
+            document.getElementById('kpiNeedsImage').innerText = s.needsImageCount;
+            const dupEl = document.getElementById('kpiDuplicates');
+            dupEl.innerText = s.duplicateConflictCount;
+            dupEl.className = 'text-2xl font-bold ' + (s.duplicateConflictCount === 0 ? 'text-emerald-700' : 'text-red-600');
+            const brkEl = document.getElementById('kpiBroken');
+            brkEl.innerText = s.brokenUrlCount;
+            brkEl.className = 'text-2xl font-bold ' + (s.brokenUrlCount === 0 ? 'text-emerald-700' : 'text-red-600');
+            document.getElementById('kpiLiveStatus').innerText = s.liveUrlCheckPerformed ? 'Live HTTP + Disk verified' : 'Disk checked (click Live Audit)';
+            const catEl = document.getElementById('kpiCatMismatch');
+            catEl.innerText = s.categoryMismatchCount;
+            catEl.className = 'text-2xl font-bold ' + (s.categoryMismatchCount === 0 ? 'text-emerald-700' : 'text-amber-700');
+            document.getElementById('kpiVariantGaps').innerText = s.variantsMissingImageCount;
+        }
+
+        function renderCatalogGrid() {
+            const container = document.getElementById('productImageCatalogGrid');
+            if (!auditReport || !auditReport.products) return;
+            const q = (document.getElementById('catalogSearchInput')?.value || '').trim().toLowerCase();
+
+            const list = auditReport.products.filter(p => {
+                if (currentFilter === 'VERIFIED' && p.needsImage) return false;
+                if ((currentFilter === 'IMAGE_REQUIRED' || currentFilter === 'NEEDS_IMAGE') && !p.needsImage) return false;
+                if (currentFilter === 'VARIANT_GAPS' && !(p.variantCount > p.variantsWithImages)) return false;
+                if (q && !(String(p.name).toLowerCase().includes(q) || String(p.category).toLowerCase().includes(q) || String(p.id) === q)) {
+                    return false;
+                }
+                return true;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white border border-[#EAE6DF] p-10 text-center text-xs text-muted">No products match this filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((p, idx) => {
+                const badge = p.needsImage
+                    ? `<span class="px-2 py-0.5 text-[0.56rem] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">Image Required</span>`
+                    : `<span class="px-2 py-0.5 text-[0.56rem] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">Verified</span>`;
+                const imgClass = p.needsImage ? 'w-full h-full object-contain bg-[#F6F3ED]' : 'w-full h-full object-cover object-top';
+                return `
+                    <div class="bg-white border ${p.needsImage ? 'border-amber-300' : 'border-[#EAE6DF]'} flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="relative aspect-[3/4] bg-ivory overflow-hidden border-b border-[#EAE6DF]">
+                                <img src="${esc(p.displayImageUrl)}" alt="${esc(p.name)}" loading="${idx < 8 ? 'eager' : 'lazy'}" class="${imgClass}"/>
+                                <div class="absolute top-2.5 left-2.5 flex flex-col gap-1">
+                                    ${badge}
+                                    <span class="bg-white/92 px-2 py-0.5 text-[0.55rem] uppercase tracking-wider font-semibold text-noir border border-[#EAE6DF]">#${p.id} • ${esc(p.category)}</span>
+                                </div>
+                                <div class="absolute bottom-2 right-2 bg-noir/85 text-white px-2 py-0.5 text-[0.56rem] font-semibold">
+                                    ${p.galleryCount} photo${p.galleryCount === 1 ? '' : 's'}
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <a href="/events/${p.id}" target="_blank" class="font-semibold text-xs text-noir hover:text-gold-dark line-clamp-1 block">${esc(p.name)}</a>
+                                <div class="text-[0.65rem] text-muted mt-1 flex items-center justify-between">
+                                    <span>Colours: <strong class="text-noir">${p.variantsWithImages}/${p.variantCount}</strong></span>
+                                    <span class="font-bold text-noir">LKR ${Number(p.price || 0).toLocaleString('en-US')}</span>
+                                </div>
+                                ${p.imageAuditNote ? `<p class="text-[0.63rem] text-amber-800 bg-amber-50 border border-amber-200 p-2 mt-2.5 leading-relaxed">${esc(p.imageAuditNote)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="p-4 pt-0 flex gap-2">
+                            <button type="button" onclick="openGalleryModal(${p.id})" class="flex-1 py-2 bg-noir hover:bg-gold-dark text-white text-[0.62rem] uppercase tracking-[0.14em] font-bold transition-colors">
+                                <i class="fa-solid fa-images mr-1"></i>Manage Gallery
+                            </button>
+                            <a href="/events/${p.id}" target="_blank" class="px-2.5 py-2 border border-[#EAE6DF] hover:border-noir text-noir text-xs flex items-center" title="Preview Product Page">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[0.65rem]"></i>
+                            </a>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderValidationReport() {
+            const missing = auditReport.missingImages || [];
+            const dups = auditReport.duplicateImages || [];
+            const hashDups = auditReport.duplicateFileHashes || [];
+            const unusedUploads = auditReport.unusedUploadedFiles || [];
+            const totalDups = dups.length + hashDups.length;
+            const broken = auditReport.brokenUrls || [];
+            const catMis = auditReport.categoryMismatches || [];
+            const varGaps = auditReport.variantGaps || [];
+
+            document.getElementById('badgeMissingCount').innerText = missing.length;
+            document.getElementById('badgeDupCount').innerText = totalDups;
+            document.getElementById('badgeDupCount').className = 'px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider ' + (totalDups === 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-800');
+            document.getElementById('badgeBrokenCount').innerText = broken.length;
+            document.getElementById('badgeBrokenCount').className = 'px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider ' + (broken.length === 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-800');
+            document.getElementById('badgeCatMismatchCount').innerText = catMis.length;
+            document.getElementById('badgeVarGapsCount').innerText = varGaps.length;
+
+            // 1. Missing
+            document.getElementById('reportMissingTable').innerHTML = missing.length === 0
+                ? `<div class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>All catalog products have verified photography!</div>`
+                : `<div class="overflow-x-auto"><table class="w-full text-left border-collapse">
+                    <thead><tr class="border-b border-[#EAE6DF] text-[0.62rem] uppercase tracking-wider text-muted"><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Product</th><th class="py-2 pr-3">Category</th><th class="py-2 pr-3">Audit Reason</th><th class="py-2 text-right">Action</th></tr></thead>
+                    <tbody class="divide-y divide-[#F0EBE2]">
+                        ${missing.map(m => `<tr>
+                            <td class="py-2.5 pr-3 font-mono font-bold">#${m.productId}</td>
+                            <td class="py-2.5 pr-3 font-semibold text-noir">${esc(m.name)}</td>
+                            <td class="py-2.5 pr-3"><span class="dinee-badge">${esc(m.category)}</span></td>
+                            <td class="py-2.5 pr-3 text-muted">${esc(m.auditNote)}</td>
+                            <td class="py-2.5 text-right"><button type="button" onclick="openGalleryModal(${m.productId})" class="px-3 py-1 bg-noir text-white hover:bg-gold-dark text-[0.6rem] uppercase tracking-wider font-bold">Upload Photo</button></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table></div>`;
+
+            // 2. Duplicates (Normalized URLs + SHA-256 File Hashes)
+            let dupHtml = '';
+            if (totalDups === 0) {
+                dupHtml = `<div class="text-emerald-700 font-semibold"><i class="fa-solid fa-shield-check mr-1.5"></i>Zero cross-product duplicate URLs or SHA-256 file hashes detected. Every product uses its own unique photography.</div>`;
+            } else {
+                dupHtml += dups.map(d => `<div class="p-3 bg-red-50 border border-red-300 mb-2">
+                    <div class="text-[0.58rem] uppercase tracking-wider font-bold text-red-900 mb-0.5">Duplicate Image URL</div>
+                    <div class="font-mono text-[0.68rem] text-red-800 break-all font-bold">${esc(d.normalizedUrl)}</div>
+                    <div class="mt-1 text-red-700">Shared across ${d.productCount} products: ${(d.products || []).map(p => `#${p.productId} ${esc(p.name)} (${esc(p.slot)})`).join(' • ')}</div>
+                </div>`).join('');
+                dupHtml += hashDups.map(h => `<div class="p-3 bg-red-50 border border-red-300 mb-2">
+                    <div class="text-[0.58rem] uppercase tracking-wider font-bold text-red-900 mb-0.5">Duplicate SHA-256 Image File Hash</div>
+                    <div class="font-mono text-[0.68rem] text-red-800 break-all font-bold">${esc(h.sha256 || h.fileHash)}</div>
+                    <div class="mt-1 text-red-700">Identical image bytes shared across ${h.productCount} products: ${(h.products || []).map(p => `#${p.productId} ${esc(p.name)} (${esc(p.imageUrl)})`).join(' • ')}</div>
+                </div>`).join('');
+            }
+            if (unusedUploads.length > 0) {
+                dupHtml += `<div class="mt-3 p-3 bg-amber-50 border border-amber-300 text-amber-900">
+                    <strong>Unused Uploaded Files Detected (${unusedUploads.length}):</strong>
+                    <span class="font-mono text-[0.65rem] ml-1">${unusedUploads.map(u => esc(u)).join(', ')}</span>
+                </div>`;
+            }
+            document.getElementById('reportDuplicatesTable').innerHTML = dupHtml;
+
+            // 3. Broken URLs
+            document.getElementById('reportBrokenTable').innerHTML = broken.length === 0
+                ? `<div class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>Zero broken image URLs detected (${auditReport.summary.liveUrlCheckPerformed ? 'Live HTTP + disk check passed' : 'Click Run Live URL Audit to verify external CDN HTTP responses'}).</div>`
+                : broken.map(b => `<div class="p-3 bg-red-50 border border-red-300 mb-2">
+                    <div class="font-bold text-red-800">${esc(b.error)} — <span class="font-mono font-normal">${esc(b.url)}</span></div>
+                    <div class="text-red-700 mt-0.5">${(b.usedBy || []).map(u => esc(u)).join(', ')}</div>
+                </div>`).join('');
+
+            // 4. Category Mismatches
+            document.getElementById('reportCategoryTable').innerHTML = catMis.length === 0
+                ? `<div class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>All products are accurately aligned with their fashion departments.</div>`
+                : catMis.map(c => `<div class="p-3 bg-amber-50 border border-amber-300 mb-2">
+                    <strong>#${c.productId} ${esc(c.name)}</strong> (${esc(c.currentCategory)}): ${esc(c.recommendation)}
+                </div>`).join('');
+
+            // 5. Variant Gaps
+            document.getElementById('reportVariantGapsTable').innerHTML = varGaps.length === 0
+                ? `<div class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>Every colour variant has verified studio photography!</div>`
+                : `<div class="overflow-x-auto max-h-80 overflow-y-auto"><table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 bg-white"><tr class="border-b border-[#EAE6DF] text-[0.62rem] uppercase tracking-wider text-muted"><th class="py-2 pr-3">Product</th><th class="py-2 pr-3">Colourway</th><th class="py-2 text-right">Action</th></tr></thead>
+                    <tbody class="divide-y divide-[#F0EBE2]">
+                        ${varGaps.map(v => `<tr>
+                            <td class="py-2 pr-3 font-semibold">#${v.productId} ${esc(v.productName)} <span class="text-muted font-normal">(${esc(v.category)})</span></td>
+                            <td class="py-2 pr-3"><span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border border-gray-400 inline-block" style="background:${esc(v.colorHex || '#111')}"></span>${esc(v.colorName)}</span></td>
+                            <td class="py-2 text-right"><button type="button" onclick="openGalleryModal(${v.productId}, ${v.variantId})" class="px-2.5 py-1 border border-noir text-noir hover:bg-noir hover:text-white text-[0.58rem] uppercase font-bold">Attach Photo</button></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table></div>`;
+        }
+
+        async function openGalleryModal(productId, preselectVariantId) {
+            activeProductId = productId;
+            document.getElementById('gmModalFeedback').classList.add('hidden');
+            document.getElementById('productGalleryModal').classList.remove('hidden');
+            await refreshActiveGallery(preselectVariantId);
+        }
+
+        function closeGalleryModal() {
+            document.getElementById('productGalleryModal').classList.add('hidden');
+            activeProductId = null;
+            loadImageAuditReport(false);
+        }
+
+        async function refreshActiveGallery(preselectVariantId) {
+            if (!activeProductId) return;
+            const res = await fetch('/api/admin/product-images/' + activeProductId);
+            if (!res.ok) {
+                showFeedback('gmModalFeedback', 'Failed to load product gallery.', true);
+                return;
+            }
+            activeProductData = await res.json();
+            const p = activeProductData.product;
+            const imgs = activeProductData.images || [];
+            const vars = activeProductData.variants || [];
+
+            document.getElementById('gmProductTitle').innerText = `#${p.id} — ${p.name}`;
+            document.getElementById('gmProductMeta').innerHTML = `Department: <strong>${esc(p.category)}</strong> • Status: <strong class="${p.needsImage ? 'text-amber-700' : 'text-emerald-700'}">${esc(p.imageStatus)}</strong>` +
+                (p.imageAuditNote ? ` • <span class="text-amber-800">${esc(p.imageAuditNote)}</span>` : '');
+            document.getElementById('gmImageCount').innerText = `(${imgs.length})`;
+
+            // Populate variant dropdowns
+            const varOptions = `<option value="">Product-Level (All / Default)</option>` +
+                vars.map(v => `<option value="${v.id}">${esc(v.colorName)} (${v.hasMatchingImages ? 'Has Photo' : 'Needs Photo'})</option>`).join('');
+            document.getElementById('gmUploadVariant').innerHTML = varOptions;
+            document.getElementById('gmUrlVariant').innerHTML = varOptions;
+            if (preselectVariantId) {
+                document.getElementById('gmUploadVariant').value = String(preselectVariantId);
+                document.getElementById('gmUrlVariant').value = String(preselectVariantId);
+            }
+
+            // Render gallery list with Reorder, Replace URL, Change View/Variant, Set Primary, Delete
+            const listEl = document.getElementById('gmGalleryList');
+            if (imgs.length === 0) {
+                listEl.innerHTML = `<div class="p-6 bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center gap-3">
+                    <i class="fa-solid fa-camera-retro text-lg"></i>
+                    <div><strong>Image Required (Unpublished Draft)</strong> — Upload verified front, back, and detail views below before publishing. No unrelated stock photos are assigned.</div>
+                </div>`;
+                return;
+            }
+
+            listEl.innerHTML = imgs.map((img, idx) => `
+                <div class="border ${img.isPrimary ? 'border-noir bg-white' : 'border-[#EAE6DF] bg-ivory/40'} p-3.5 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex flex-col gap-1">
+                            <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="moveGalleryImage(${idx}, -1)" class="w-6 h-6 border border-[#EAE6DF] bg-white hover:border-noir text-[0.6rem] disabled:opacity-30" title="Move Up"><i class="fa-solid fa-chevron-up"></i></button>
+                            <button type="button" ${idx === imgs.length - 1 ? 'disabled' : ''} onclick="moveGalleryImage(${idx}, 1)" class="w-6 h-6 border border-[#EAE6DF] bg-white hover:border-noir text-[0.6rem] disabled:opacity-30" title="Move Down"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <img src="${esc(img.imageUrl)}" alt="${esc(img.altText || '')}" class="w-16 h-22 aspect-[3/4] object-cover object-top border border-[#EAE6DF] bg-white"/>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-2 w-full">
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${img.isPrimary ? '<span class="px-2 py-0.5 bg-noir text-white text-[0.55rem] uppercase tracking-wider font-bold">Primary</span>' : ''}
+                            <span class="px-2 py-0.5 bg-white border border-[#EAE6DF] text-[0.56rem] uppercase tracking-wider font-bold text-noir">${esc(img.viewType)}</span>
+                            ${img.colorName ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-gold text-[0.56rem] uppercase font-semibold text-noir"><span class="w-2.5 h-2.5 rounded-full border border-gray-400" style="background:${esc(img.colorHex || '#111')}"></span>${esc(img.colorName)}</span>` : '<span class="text-[0.6rem] text-muted">Product-Level View</span>'}
+                            <span class="text-[0.58rem] font-mono text-muted ml-auto">Img #${img.id}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="rep-url-${img.id}" value="${esc(img.imageUrl)}" class="sm:col-span-6 dinee-input text-[0.68rem] py-1.5 bg-white"/>
+                            <select id="rep-view-${img.id}" class="sm:col-span-3 dinee-input text-[0.68rem] py-1.5 bg-white">
+                                ${['FRONT','BACK','DETAIL','SIDE','LIFESTYLE'].map(v => `<option value="${v}" ${img.viewType === v ? 'selected' : ''}>${v}</option>`).join('')}
+                            </select>
+                            <select id="rep-var-${img.id}" class="sm:col-span-3 dinee-input text-[0.68rem] py-1.5 bg-white">
+                                <option value="">Product-Level</option>
+                                ${vars.map(v => `<option value="${v.id}" ${img.variantId === v.id ? 'selected' : ''}>${esc(v.colorName)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                            <button type="button" onclick="saveImageReplacement(${img.id}, false)" class="px-2.5 py-1 bg-noir text-white hover:bg-gold-dark text-[0.58rem] uppercase font-bold">Save Changes</button>
+                            ${!img.isPrimary ? `<button type="button" onclick="saveImageReplacement(${img.id}, true)" class="px-2.5 py-1 border border-noir text-noir hover:bg-noir hover:text-white text-[0.58rem] uppercase font-bold">Set Primary</button>` : ''}
+                            <button type="button" onclick="deleteGalleryImage(${img.id})" class="px-2.5 py-1 text-red-600 hover:bg-red-50 text-[0.58rem] uppercase font-bold ml-auto"><i class="fa-solid fa-trash-can mr-1"></i>Remove</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        async function submitGalleryUpload(e) {
+            e.preventDefault();
+            if (!activeProductId) return;
+            const fileInput = document.getElementById('gmUploadFile');
+            if (!fileInput.files || !fileInput.files[0]) return;
+
+            const fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            fd.append('viewType', document.getElementById('gmUploadView').value);
+            const varId = document.getElementById('gmUploadVariant').value;
+            if (varId) fd.append('variantId', varId);
+            fd.append('altText', document.getElementById('gmUploadAlt').value);
+            fd.append('isPrimary', document.getElementById('gmUploadPrimary').checked ? 'true' : 'false');
+
+            const res = await fetch(`/api/admin/product-images/${activeProductId}/upload`, { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                showFeedback('gmModalFeedback', data.error || 'Upload failed.', true);
+                return;
+            }
+            document.getElementById('gmUploadForm').reset();
+            showFeedback('gmModalFeedback', 'Verified image uploaded and linked to product gallery.', false);
+            await refreshActiveGallery();
+        }
+
+        async function submitGalleryUrl(e) {
+            e.preventDefault();
+            if (!activeProductId) return;
+            const payload = {
+                imageUrl: document.getElementById('gmAddUrl').value.trim(),
+                viewType: document.getElementById('gmUrlView').value,
+                variantId: document.getElementById('gmUrlVariant').value || null,
+                altText: document.getElementById('gmUrlAlt').value.trim(),
+                isPrimary: document.getElementById('gmUrlPrimary').checked
+            };
+            const res = await fetch(`/api/admin/product-images/${activeProductId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                showFeedback('gmModalFeedback', data.error || 'Failed to add image URL.', true);
+                return;
+            }
+            document.getElementById('gmUrlForm').reset();
+            showFeedback('gmModalFeedback', 'Verified image URL attached to gallery.', false);
+            await refreshActiveGallery();
+        }
+
+        async function saveImageReplacement(imageId, makePrimary) {
+            const payload = {
+                imageUrl: document.getElementById('rep-url-' + imageId).value.trim(),
+                viewType: document.getElementById('rep-view-' + imageId).value,
+                variantId: document.getElementById('rep-var-' + imageId).value || null
+            };
+            if (makePrimary) payload.isPrimary = true;
+
+            const res = await fetch(`/api/admin/product-images/${imageId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                showFeedback('gmModalFeedback', data.error || 'Failed to update image.', true);
+                return;
+            }
+            showFeedback('gmModalFeedback', 'Image updated and synchronized with product & colour variant.', false);
+            await refreshActiveGallery();
+        }
+
+        async function moveGalleryImage(index, delta) {
+            if (!activeProductData || !activeProductData.images) return;
+            const imgs = [...activeProductData.images];
+            const target = index + delta;
+            if (target < 0 || target >= imgs.length) return;
+            const [moved] = imgs.splice(index, 1);
+            imgs.splice(target, 0, moved);
+            const orderedIds = imgs.map(i => i.id);
+
+            const res = await fetch(`/api/admin/product-images/${activeProductId}/reorder`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ imageIds: orderedIds })
+            });
+            if (res.ok) {
+                showFeedback('gmModalFeedback', 'Gallery order updated.', false);
+                await refreshActiveGallery();
+            }
+        }
+
+        async function deleteGalleryImage(imageId) {
+            if (!confirm('Remove this image from the product gallery?')) return;
+            const res = await fetch(`/api/admin/product-images/${imageId}`, { method: 'DELETE' });
+            if (res.ok) {
+                showFeedback('gmModalFeedback', 'Image removed from gallery.', false);
+                await refreshActiveGallery();
+            }
+        }
+
+        async function markCurrentProductNeedsImage() {
+            if (!activeProductId) return;
+            const note = prompt('Optional audit note explaining what photography is needed:', 'Awaiting verified studio garment shoot.');
+            if (note === null) return;
+            const res = await fetch(`/api/admin/product-images/${activeProductId}/mark-needs-image`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ auditNote: note })
+            });
+            if (res.ok) {
+                showFeedback('gmModalFeedback', 'Product marked as Image Required and moved to Draft (unpublished).', false);
+                await refreshActiveGallery();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadImageAuditReport(false);
+            if (FOCUS_PRODUCT_ID) {
+                openGalleryModal(FOCUS_PRODUCT_ID);
+            }
+        });
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

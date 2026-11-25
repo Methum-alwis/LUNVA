@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Client Concierge &amp; Contact — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <meta name="description" content="Contact LUNVA Colombo 07 client concierge for sizing advice, order support, and islandwide Sri Lankan courier inquiries."/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#171717',
+              charcoal: '#2B2B2B',
+              white: '#FFFFFF',
+              ivory: '#F7F5F1',
+              'ivory-soft': '#F2EFE9',
+              muted: '#777777',
+              gold: '#B99A75',
+              'gold-dark': '#967856'
+            },
+            fontFamily: {
+              editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+              wordmark: ['Cinzel', 'Georgia', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Announcement Bar -->
+    <div class="dinee-ticker-bar flex items-center justify-between px-4 sm:px-8">
+        <div class="hidden md:block text-[0.58rem] text-white/55 tracking-[0.24em]">COLOMBO 07 • SRI LANKA</div>
+        <div class="dinee-ticker-rotator mx-auto">
+            <span id="dineeAnnouncementText"
+                  data-messages="Complimentary Islandwide Courier on Orders Over LKR 15,000|10% Off First Orders Over LKR 10,000 — Code: LUNVA10|Complimentary 14-Day Size Exchanges Islandwide"
+                  class="dinee-ticker-slide text-[0.58rem] sm:text-[0.64rem] font-normal tracking-[0.16em] text-white/95">
+                Complimentary Islandwide Courier on Orders Over LKR 15,000
+            </span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[0.58rem] text-white/70 tracking-[0.18em]">
+            <a href="/track" class="hover:text-white transition-colors">TRACK ORDER</a>
+            <span class="text-white/25">•</span>
+            <span class="text-gold">LKR</span>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+            <button type="button" onclick="openMobileMenu()" class="lg:hidden text-noir hover:text-gold-dark p-1.5 -ml-1.5 transition-colors" aria-label="Open Navigation Menu">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <a href="/" class="hidden sm:inline-flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.16em] font-medium text-muted hover:text-noir transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+                <span>Return to Store</span>
+            </a>
+        </div>
+
+        <a href="/" class="dinee-brand-wordmark shrink-0">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl text-noir font-medium">LUNVA</span>
+        </a>
+
+        <div class="flex items-center justify-end gap-5 flex-1 min-w-0">
+            <a href="/events" class="text-[0.66rem] font-medium tracking-[0.16em] uppercase text-muted hover:text-noir transition-colors whitespace-nowrap">Collections</a>
+            <a href="/about" class="hidden sm:inline text-[0.66rem] font-medium tracking-[0.16em] uppercase text-muted hover:text-noir transition-colors">Heritage</a>
+        </div>
+    </header>
+
+    <!-- Main Concierge & Inquiry Workspace -->
+    <main class="py-14 sm:py-20 px-4 sm:px-8 lg:px-14 max-w-6xl mx-auto w-full flex-1">
+
+        <div class="text-center max-w-2xl mx-auto mb-14" data-anim="page-enter">
+            <span class="dinee-eyebrow mb-2">Customer Care</span>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-normal tracking-[0.03em] text-noir mb-4">
+                Client Concierge
+            </h1>
+            <div class="w-12 h-[1px] bg-gold mx-auto mb-5"></div>
+            <p class="text-sm text-muted font-light leading-relaxed m-0">
+                Connect with our Colombo 07 salon team for sizing guidance, fabric details, and islandwide delivery support.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start" data-anim="page-enter">
+
+            <!-- Left: Flagship & Support Channels -->
+            <div class="md:col-span-5 space-y-6">
+                <div class="bg-white border border-[#E8E5E0] p-7 space-y-6">
+                    <h2 class="font-editorial text-2xl font-normal text-noir pb-3 border-b border-[#E8E5E0] m-0">
+                        Colombo Flagship
+                    </h2>
+
+                    <div class="space-y-1.5">
+                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-gold-dark font-semibold block">Address &amp; Telephone</span>
+                        <p class="text-xs text-muted leading-relaxed m-0">
+                            No. 45 Ward Place, Colombo 07, Sri Lanka<br/>
+                            Tel: <strong class="text-noir font-medium">+94 11 268 5500</strong><br/>
+                            concierge@lunva-fashion.com
+                        </p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-gold-dark font-semibold block">Direct Assistance</span>
+                        <p class="text-xs text-muted leading-relaxed m-0">
+                            WhatsApp: <strong class="text-noir font-medium">+94 77 123 4567</strong><br/>
+                            Daily: 9:00 AM — 9:00 PM IST
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-7 bg-white border border-[#E8E5E0] text-xs text-muted leading-relaxed">
+                    <h3 class="font-editorial text-xl font-normal text-noir mb-2">Complimentary 14-Day Exchanges</h3>
+                    <p class="font-light m-0">We provide complimentary 14-day size exchanges across Sri Lanka for all unworn garments with original tags intact.</p>
+                </div>
+            </div>
+
+            <!-- Right: Inquiry Form -->
+            <div class="md:col-span-7 bg-white border border-[#E8E5E0] p-7 sm:p-10">
+                <h2 class="font-editorial text-2xl font-normal text-noir mb-6 pb-3 border-b border-[#E8E5E0]">
+                    Send a Message
+                </h2>
+
+                <form onsubmit="handleConciergeSubmit(event)" class="space-y-5" id="conciergeForm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="dinee-label" for="conciergeName">Full Name *</label>
+                            <input type="text" id="conciergeName" required placeholder="Amaya Perera" class="dinee-line-input"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label" for="conciergeCategory">Topic</label>
+                            <select id="conciergeCategory" class="dinee-line-input bg-transparent cursor-pointer">
+                                <option value="All">General Inquiry</option>
+                                <option value="New Arrivals">New Arrivals</option>
+                                <option value="Dresses">Dresses</option>
+                                <option value="Tops">Tops &amp; Blouses</option>
+                                <option value="Trousers">Tailored Trousers</option>
+                                <option value="Denim">Japanese Denim</option>
+                                <option value="Co-ord Sets">Co-ord Sets</option>
+                                <option value="Skirts">Skirts</option>
+                                <option value="Shorts">Shorts</option>
+                                <option value="Menswear">Menswear</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Order Support">Order &amp; Delivery Support</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="dinee-label" for="conciergeEmail">Email Address *</label>
+                            <input type="email" id="conciergeEmail" required placeholder="amaya@example.com" class="dinee-line-input"/>
+                        </div>
+                        <div>
+                            <label class="dinee-label" for="conciergePhone">Contact Phone</label>
+                            <input type="text" id="conciergePhone" placeholder="+94 77 123 4567" class="dinee-line-input"/>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="dinee-label" for="conciergeMessage">Your Message *</label>
+                        <textarea id="conciergeMessage" rows="4" placeholder="Share any questions regarding sizing, textiles, or order status..." class="dinee-input text-xs resize-none" required></textarea>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" id="conciergeSubmitBtn" class="dinee-btn dinee-btn-noir w-full py-4">
+                            Submit Inquiry
+                        </button>
+                    </div>
+
+                    <div id="conciergeConfirmation" class="hidden p-4 bg-ivory border border-noir text-noir text-xs text-center"></div>
+                </form>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Luxury Black Footer -->
+    <footer class="dinee-footer" data-anim="footer">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span class="text-white/35 mx-1.5">|</span> <span class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/" class="hover:text-white transition-colors">Home</a>
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+                <a href="/about" class="hover:text-white transition-colors">Heritage</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2800] opacity-0 pointer-events-none">
+        <div id="mobileDrawer" class="absolute top-0 left-0 h-full w-[86vw] max-w-xs bg-white border-r border-[#E8E5E0] p-6 flex flex-col justify-between -translate-x-full shadow-2xl overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                    <div>
+                        <span class="font-wordmark text-xl tracking-[0.3em] text-noir font-medium block">LUNVA</span>
+                        <span class="text-[0.52rem] uppercase tracking-[0.24em] text-gold-dark">Defined by Elegance</span>
+                    </div>
+                    <button type="button" onclick="closeMobileMenu()" class="text-muted hover:text-noir text-xl p-1" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-1 text-xs font-medium uppercase tracking-[0.16em]">
+                    <a href="/" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Home</a>
+                    <a href="/events" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shop All Collections</a>
+                    <a href="/about" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Brand Story</a>
+                    <a href="/cart" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Shopping Bag</a>
+                    <a href="/track" class="block py-2.5 text-noir hover:text-gold-dark border-b border-[#F0EDE8]">Track Order</a>
+                    <a href="/contact" class="block py-2.5 text-gold-dark">Contact Us</a>
+                </div>
+            </div>
+            <div class="border-t border-[#E8E5E0] pt-4 mt-6">
+                <a th:if="${!isLoggedIn}" href="/user/login" class="dinee-btn dinee-btn-noir w-full text-center">Sign In / Register</a>
+                <a th:if="${isLoggedIn}" href="/user/profile" class="dinee-btn dinee-btn-outline w-full text-center">My Account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            document.getElementById('mobileDrawerOverlay')?.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('mobileDrawer')?.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('mobileDrawerOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'mobileDrawerOverlay') closeMobileMenu();
+        });
+
+        async function handleConciergeSubmit(e) {
+            e.preventDefault();
+            const form = document.getElementById('conciergeForm');
+            const conf = document.getElementById('conciergeConfirmation');
+            const btn = document.getElementById('conciergeSubmitBtn');
+            const payload = {
+                fullName: document.getElementById('conciergeName').value.trim(),
+                category: document.getElementById('conciergeCategory').value,
+                email: document.getElementById('conciergeEmail').value.trim(),
+                phone: document.getElementById('conciergePhone').value.trim(),
+                message: document.getElementById('conciergeMessage').value.trim()
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Recording Inquiry...';
+            try {
+                const res = await fetch('/api/concierge/inquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                conf.className = data.success
+                    ? 'p-4 bg-ivory border border-noir text-noir text-xs text-center'
+                    : 'p-4 bg-red-50 border border-red-300 text-red-700 text-xs text-center';
+                conf.innerHTML = data.success
+                    ? `<i class="fa-solid fa-check text-emerald-700 mr-2"></i>${data.message} <strong class="font-mono">(${data.referenceId})</strong>`
+                    : `<i class="fa-solid fa-circle-exclamation mr-2"></i>${data.message || 'Please check your inquiry fields.'}`;
+                conf.classList.remove('hidden');
+                if (data.success) form.reset();
+            } catch (err) {
+                conf.className = 'p-4 bg-red-50 border border-red-300 text-red-700 text-xs text-center';
+                conf.innerText = 'Unable to connect to LUNVA Concierge right now. Please try again.';
+                conf.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Submit Inquiry';
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+</body>
+</html>

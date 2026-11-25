@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Settlement — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- LUNVA Modern Editorial Luxury Design System -->
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        noir: '#171717',
+                        charcoal: '#2B2B2B',
+                        white: '#FFFFFF',
+                        ivory: '#F7F5F1',
+                        'ivory-soft': '#F2EFE9',
+                        muted: '#777777',
+                        gold: '#B99A75',
+                        'gold-dark': '#967856'
+                    },
+                    fontFamily: {
+                        editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+                        wordmark: ['Cinzel', 'Georgia', 'serif'],
+                        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .luxury-card-preview {
+            background: linear-gradient(135deg, #242424 0%, #171717 100%);
+            border: 1px solid rgba(185, 154, 117, 0.35);
+            box-shadow: 0 14px 32px rgba(23, 23, 23, 0.14);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header id="mainHeader" class="dinee-header flex items-center justify-between">
+        <a href="/track"
+            class="text-[0.66rem] font-medium tracking-[0.16em] uppercase text-muted hover:text-noir transition-colors inline-flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left-long text-[0.62rem]"></i>
+            <span>Orders</span>
+        </a>
+
+        <a href="/" class="dinee-brand-wordmark">
+            <span class="tracking-[0.34em] font-wordmark text-xl sm:text-2xl text-noir font-medium">LUNVA</span>
+        </a>
+
+        <div class="flex items-center gap-2 text-[0.64rem] uppercase tracking-[0.16em] text-muted">
+            <i class="fa-solid fa-lock text-gold-dark"></i>
+            <span class="hidden sm:inline">SSL Verified</span>
+        </div>
+    </header>
+
+    <!-- Main Settlement Container -->
+    <main class="py-12 sm:py-16 px-4 sm:px-8 max-w-4xl mx-auto w-full flex-1" data-anim="page-enter">
+        <div class="text-center mb-10">
+            <span class="dinee-eyebrow mb-1.5">Verified Settlement</span>
+            <h1 class="font-editorial text-3xl sm:text-5xl font-normal text-noir mb-2">
+                Order Settlement
+            </h1>
+            <p class="text-xs text-muted m-0">Select your verified settlement option to confirm your LUNVA order.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <!-- Left: Summary -->
+            <div class="md:col-span-5 flex flex-col gap-6">
+                <div
+                    class="luxury-card-preview p-6 relative aspect-[1.58/1] flex flex-col justify-between overflow-hidden text-white">
+                    <div class="flex justify-between items-start">
+                        <div class="w-9 h-6 bg-gradient-to-br from-[#D5BD9F] to-[#967856] border border-[#7D5E2D]">
+                        </div>
+                        <span class="font-wordmark text-[0.65rem] tracking-[0.28em] text-gold">LUNVA CLIENT</span>
+                    </div>
+
+                    <div class="my-auto py-1">
+                        <div class="font-mono text-sm tracking-[0.2em] text-white" id="cardDisplayNumber">
+                            CASH ON COURIER
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end text-[0.6rem] uppercase tracking-[0.16em] text-white/60">
+                        <div>
+                            <div class="text-[0.5rem] text-white/40 mb-0.5">Client</div>
+                            <div class="font-medium text-white tracking-wider truncate max-w-[150px]"
+                                id="cardDisplayName">CLIENT NAME</div>
+                        </div>
+                        <div class="text-gold text-[0.58rem]">NO RAW PAN/CVV</div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-[#E8E5E0] p-6" th:if="${booking}">
+                    <h2 class="font-editorial text-xl font-normal text-noir mb-4 pb-3 border-b border-[#E8E5E0]">Order
+                        Summary</h2>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between text-muted">
+                            <span>Garment</span>
+                            <span class="text-noir font-medium text-right" th:text="${booking.eventName}">Piece
+                                Name</span>
+                        </div>
+                        <div class="flex justify-between text-muted">
+                            <span>Client</span>
+                            <span class="text-noir" th:text="${booking.customerName}">Client Name</span>
+                        </div>
+                        <div class="flex justify-between text-muted">
+                            <span>Quantity</span>
+                            <span class="text-noir" th:text="${booking.numberOfSeats} + ' Piece(s)'">1 Piece</span>
+                        </div>
+                        <div
+                            class="flex justify-between items-baseline text-base font-semibold pt-3.5 border-t border-[#E8E5E0]">
+                            <span class="font-editorial text-lg font-normal text-noir">Total</span>
+                            <span class="text-noir font-sans text-lg"
+                                th:text="'LKR ' + ${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 2, 'POINT')}">LKR
+                                28,500.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Settlement Form -->
+            <div class="md:col-span-7 bg-white border border-[#E8E5E0] p-6 sm:p-9">
+                <form id="payment-form" class="space-y-5">
+                    <input type="hidden" id="booking-id" th:value="${booking?.bookingId}">
+
+                    <div>
+                        <label class="dinee-label" for="cardholder-name">Client Full Name</label>
+                        <input type="text" id="cardholder-name" required th:value="${booking?.customerName}"
+                            placeholder="e.g. AMAYA PERERA" class="dinee-line-input uppercase text-xs" />
+                    </div>
+
+                    <div>
+                        <label class="dinee-label" for="payment-method">Settlement Method</label>
+                        <select id="payment-method" class="dinee-line-input text-xs bg-transparent cursor-pointer"
+                            onchange="togglePaymentRefField(this.value)">
+                            <option value="COD">Cash on Delivery (LKR Cash or LankaQR)</option>
+                            <option value="BANK_TRANSFER">Direct Bank Transfer (Commercial Bank)</option>
+                            <option value="GATEWAY">Verified Payment Gateway Token (Hosted)</option>
+                        </select>
+                    </div>
+
+                    <div id="payment-ref-wrapper" class="hidden">
+                        <label class="dinee-label" id="payment-ref-label" for="payment-ref">Bank Transfer Reference /
+                            Slip Number *</label>
+                        <input type="text" id="payment-ref"
+                            placeholder="Enter bank transfer reference or verified gateway token"
+                            class="dinee-line-input font-mono text-xs" />
+                    </div>
+
+                    <div
+                        class="p-3.5 bg-ivory border border-[#E8E5E0] flex items-start gap-2.5 text-[0.68rem] text-muted">
+                        <i class="fa-solid fa-shield-halved text-gold-dark text-xs mt-0.5"></i>
+                        <span>Hosted Gateway Policy: LUNVA never collects or stores raw card numbers, expiry dates, or
+                            CVVs, and never simulates card approvals.</span>
+                    </div>
+
+                    <div id="payment-error-msg"
+                        class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+                    <div class="pt-2 flex flex-col gap-3">
+                        <button type="submit" id="submit-payment" class="dinee-btn dinee-btn-noir w-full py-4">
+                            <span id="submit-text"><i class="fa-solid fa-lock mr-2 text-xs"></i>Confirm
+                                Settlement</span>
+                            <span id="loading-text" class="hidden"><i
+                                    class="fa-solid fa-spinner fa-spin mr-2"></i>Processing...</span>
+                        </button>
+                        <a href="/track"
+                            class="text-center text-[0.64rem] uppercase tracking-[0.18em] text-muted hover:text-noir transition-colors">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Black Footer -->
+    <footer class="dinee-footer">
+        <div
+            class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+            <span class="font-wordmark uppercase tracking-[0.3em] text-white font-medium text-sm">LUNVA <span
+                    class="text-white/35 mx-1.5">|</span> <span
+                    class="font-sans text-[0.58rem] tracking-[0.22em] text-white/60">Defined by Elegance</span></span>
+            <span>&copy; 2026 LUNVA. Colombo 07, Sri Lanka.</span>
+            <div class="flex gap-6 text-[0.68rem] uppercase tracking-[0.16em]">
+                <a href="/" class="hover:text-white transition-colors">Home</a>
+                <a href="/events" class="hover:text-white transition-colors">Collections</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function togglePaymentRefField(method) {
+            const wrapper = document.getElementById('payment-ref-wrapper');
+            const label = document.getElementById('payment-ref-label');
+            const displayNum = document.getElementById('cardDisplayNumber');
+            if (method === 'COD') {
+                wrapper.classList.add('hidden');
+                if (displayNum) displayNum.innerText = 'CASH ON COURIER';
+            } else if (method === 'BANK_TRANSFER') {
+                wrapper.classList.remove('hidden');
+                label.innerText = 'Bank Transfer Reference / Slip Number *';
+                if (displayNum) displayNum.innerText = 'BANK TRANSFER';
+            } else {
+                wrapper.classList.remove('hidden');
+                label.innerText = 'Verified Gateway Token *';
+                if (displayNum) displayNum.innerText = 'GATEWAY TOKEN';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('payment-form');
+            const submitBtn = document.getElementById('submit-payment');
+            const submitText = document.getElementById('submit-text');
+            const loadingText = document.getElementById('loading-text');
+            const cardHolderInput = document.getElementById('cardholder-name');
+            const cardDisplayName = document.getElementById('cardDisplayName');
+            const errBox = document.getElementById('payment-error-msg');
+
+            togglePaymentRefField('COD');
+            if (cardHolderInput.value) cardDisplayName.innerText = cardHolderInput.value.toUpperCase();
+
+            cardHolderInput.addEventListener('input', function (e) {
+                cardDisplayName.innerText = e.target.value.toUpperCase() || 'CLIENT NAME';
+            });
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                errBox.classList.add('hidden');
+
+                const bookingId = document.getElementById('booking-id').value;
+                const cardHolderName = cardHolderInput.value;
+                const paymentMethod = document.getElementById('payment-method').value;
+                const paymentReference = document.getElementById('payment-ref').value.trim();
+
+                submitBtn.disabled = true;
+                submitText.classList.add('hidden');
+                loadingText.classList.remove('hidden');
+
+                fetch('/payment/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bookingId: parseInt(bookingId),
+                        paymentMethod,
+                        paymentReference,
+                        cardHolderName
+                    })
+                })
+                    .then(async res => {
+                        if (!res.ok) {
+                            const txt = await res.text();
+                            throw new Error(txt || 'Payment verification failed');
+                        }
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.paymentId) window.location.href = '/payment/success/' + data.paymentId;
+                        else throw new Error('Could not complete settlement.');
+                    })
+                    .catch(err => {
+                        errBox.innerText = err.message || 'Error processing settlement.';
+                        errBox.classList.remove('hidden');
+                        submitBtn.disabled = false;
+                        submitText.classList.remove('hidden');
+                        loadingText.classList.add('hidden');
+                    });
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script th:src="@{/js/lunva-animations.js}" src="/js/lunva-animations.js" defer></script>
+</body>
+
+</html>

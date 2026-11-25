@@ -1,0 +1,648 @@
+/**
+ * LUNVA — Creative Modern Editorial Luxury Admin & Cashier POS Design System
+ * Palette: White #FFFFFF | Ivory #F7F5F1 | Charcoal #171717 | Champagne #B99A75
+ * Lightweight GPU-composited animations with full prefers-reduced-motion compliance.
+ */
+
+:root {
+  --lunva-white: #FFFFFF;
+  --lunva-ivory: #F7F5F1;
+  --lunva-ivory-deep: #EFECE5;
+  --lunva-charcoal: #171717;
+  --lunva-charcoal-soft: #2B2B2B;
+  --lunva-muted: #726D66;
+  --lunva-champagne: #B99A75;
+  --lunva-champagne-dark: #967856;
+  --lunva-champagne-soft: rgba(185, 154, 117, 0.14);
+  --lunva-border: #E8E4DC;
+  --lunva-border-soft: #F1EEE8;
+  --lunva-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lunva-shadow-xs: 0 1px 2px rgba(23, 23, 23, 0.03);
+  --lunva-shadow-sm: 0 2px 6px rgba(23, 23, 23, 0.035), 0 12px 28px -14px rgba(23, 23, 23, 0.08);
+  --lunva-shadow-md: 0 8px 24px -6px rgba(23, 23, 23, 0.09), 0 2px 6px rgba(23, 23, 23, 0.04);
+  --lunva-shadow-lg: 0 22px 48px -12px rgba(23, 23, 23, 0.16);
+  --lunva-sidebar-w: 258px;
+  --lunva-sidebar-collapsed-w: 78px;
+}
+
+/* ==================== SHELL & COLLAPSIBLE LUXURY SIDEBAR ==================== */
+body.lunva-admin-body,
+body.lunva-pos-body {
+  background-color: var(--lunva-ivory);
+  color: var(--lunva-charcoal);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lunva-sidebar {
+  width: var(--lunva-sidebar-w);
+  min-width: var(--lunva-sidebar-w);
+  background: var(--lunva-white);
+  border-right: 1px solid var(--lunva-border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.34s var(--lunva-ease), min-width 0.34s var(--lunva-ease);
+  z-index: 40;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(185, 154, 117, 0.35) transparent;
+}
+
+.lunva-sidebar.is-collapsed {
+  width: var(--lunva-sidebar-collapsed-w);
+  min-width: var(--lunva-sidebar-collapsed-w);
+}
+
+.lunva-sidebar .lunva-brand-full,
+.lunva-sidebar .lunva-nav-label,
+.lunva-sidebar .lunva-nav-group-title,
+.lunva-sidebar .lunva-pos-label {
+  transition: opacity 0.22s var(--lunva-ease), transform 0.26s var(--lunva-ease);
+  white-space: nowrap;
+}
+
+.lunva-sidebar.is-collapsed .lunva-brand-full,
+.lunva-sidebar.is-collapsed .lunva-nav-label,
+.lunva-sidebar.is-collapsed .lunva-nav-group-title,
+.lunva-sidebar.is-collapsed .lunva-pos-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+
+.lunva-sidebar .lunva-brand-mini {
+  display: none;
+}
+
+.lunva-sidebar.is-collapsed .lunva-brand-mini {
+  display: flex;
+}
+
+.lunva-sidebar.is-collapsed .lunva-nav-link {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.lunva-sidebar.is-collapsed .lunva-sidebar-pad {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.lunva-nav-group-title {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #9C968E;
+  padding: 0.85rem 0.85rem 0.35rem;
+}
+
+.lunva-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 12px;
+  font-size: 0.73rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #5E5953;
+  text-decoration: none;
+  transition: background-color 0.22s var(--lunva-ease), color 0.22s var(--lunva-ease), transform 0.22s var(--lunva-ease), box-shadow 0.22s var(--lunva-ease);
+}
+
+.lunva-nav-link i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #8C857D;
+  transition: color 0.22s ease, transform 0.22s var(--lunva-ease);
+  flex-shrink: 0;
+}
+
+.lunva-nav-link:hover {
+  background: var(--lunva-ivory);
+  color: var(--lunva-charcoal);
+}
+
+.lunva-nav-link:hover i {
+  color: var(--lunva-champagne-dark);
+  transform: scale(1.08);
+}
+
+.lunva-nav-link.is-active {
+  background: var(--lunva-charcoal);
+  color: var(--lunva-white);
+  font-weight: 600;
+  box-shadow: 0 8px 20px -10px rgba(23, 23, 23, 0.48);
+}
+
+.lunva-nav-link.is-active i {
+  color: var(--lunva-champagne);
+}
+
+.lunva-nav-link.is-active::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--lunva-champagne);
+}
+
+.lunva-pos-launch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.78rem 0.9rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #171717 0%, #2A2622 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(185, 154, 117, 0.45);
+  box-shadow: 0 10px 24px -12px rgba(23, 23, 23, 0.55);
+  text-decoration: none;
+  transition: transform 0.25s var(--lunva-ease), box-shadow 0.25s var(--lunva-ease), border-color 0.25s ease;
+}
+
+.lunva-pos-launch:hover {
+  transform: translateY(-1px);
+  border-color: var(--lunva-champagne);
+  box-shadow: 0 14px 28px -10px rgba(23, 23, 23, 0.62);
+}
+
+.lunva-sidebar.is-collapsed .lunva-pos-launch {
+  justify-content: center;
+  padding: 0.78rem 0;
+}
+
+/* ==================== MODERN TOP NAVIGATION BAR ==================== */
+.lunva-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--lunva-border);
+}
+
+.lunva-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--lunva-ivory);
+  border: 1px solid var(--lunva-border);
+  border-radius: 999px;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.lunva-search-box:focus-within {
+  background: var(--lunva-white);
+  border-color: var(--lunva-charcoal);
+  box-shadow: 0 0 0 3px rgba(185, 154, 117, 0.16);
+}
+
+.lunva-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: var(--lunva-white);
+  border: 1px solid var(--lunva-border);
+  border-radius: 16px;
+  box-shadow: var(--lunva-shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.985);
+  transition: opacity 0.24s var(--lunva-ease), transform 0.26s var(--lunva-ease), visibility 0s linear 0.24s;
+  z-index: 60;
+}
+
+.lunva-popover.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.24s var(--lunva-ease), transform 0.26s var(--lunva-ease), visibility 0s linear 0s;
+}
+
+/* ==================== ROUNDED LUXURY DASHBOARD CARDS ==================== */
+.lunva-card {
+  background: var(--lunva-white);
+  border: 1px solid var(--lunva-border);
+  border-radius: 18px;
+  box-shadow: var(--lunva-shadow-sm);
+  transition: border-color 0.26s var(--lunva-ease), box-shadow 0.28s var(--lunva-ease), transform 0.28s var(--lunva-ease);
+}
+
+.lunva-card-interactive:hover {
+  border-color: rgba(185, 154, 117, 0.65);
+  box-shadow: var(--lunva-shadow-md);
+  transform: translateY(-2px);
+}
+
+.lunva-kpi-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--lunva-white);
+  border: 1px solid var(--lunva-border);
+  border-radius: 18px;
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--lunva-shadow-sm);
+  transition: transform 0.28s var(--lunva-ease), box-shadow 0.28s var(--lunva-ease), border-color 0.28s ease;
+}
+
+.lunva-kpi-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--lunva-champagne) 50%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lunva-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lunva-shadow-md);
+  border-color: rgba(185, 154, 117, 0.55);
+}
+
+.lunva-kpi-card:hover::after {
+  opacity: 1;
+}
+
+.lunva-kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lunva-ivory);
+  border: 1px solid var(--lunva-border);
+  color: var(--lunva-champagne-dark);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--lunva-ease);
+}
+
+.lunva-kpi-card:hover .lunva-kpi-icon {
+  background: var(--lunva-charcoal);
+  color: var(--lunva-champagne);
+  transform: scale(1.06);
+}
+
+/* Welcome Editorial Hero Card */
+.lunva-welcome-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #171717 0%, #24211D 58%, #342B22 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(185, 154, 117, 0.32);
+  box-shadow: 0 18px 42px -18px rgba(23, 23, 23, 0.45);
+}
+
+.lunva-welcome-banner::before {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 300px;
+  height: 300px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(185, 154, 117, 0.26) 0%, rgba(185, 154, 117, 0) 70%);
+  pointer-events: none;
+}
+
+/* ==================== BUTTONS, PILLS & TABLES ==================== */
+.lunva-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.68rem 1.2rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.22s var(--lunva-ease), box-shadow 0.24s var(--lunva-ease), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.lunva-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.lunva-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.lunva-btn-noir {
+  background: var(--lunva-charcoal);
+  color: var(--lunva-white);
+  border: 1px solid var(--lunva-charcoal);
+  box-shadow: 0 8px 20px -10px rgba(23, 23, 23, 0.5);
+}
+
+.lunva-btn-noir:hover:not(:disabled) {
+  background: #2C2722;
+  border-color: var(--lunva-champagne-dark);
+  box-shadow: 0 12px 24px -10px rgba(23, 23, 23, 0.58);
+}
+
+.lunva-btn-champagne {
+  background: var(--lunva-champagne);
+  color: var(--lunva-white);
+  border: 1px solid var(--lunva-champagne);
+  box-shadow: 0 8px 20px -10px rgba(150, 120, 86, 0.55);
+}
+
+.lunva-btn-champagne:hover:not(:disabled) {
+  background: var(--lunva-champagne-dark);
+  border-color: var(--lunva-champagne-dark);
+}
+
+.lunva-btn-outline {
+  background: var(--lunva-white);
+  color: var(--lunva-charcoal);
+  border: 1px solid var(--lunva-border);
+}
+
+.lunva-btn-outline:hover:not(:disabled) {
+  border-color: var(--lunva-charcoal);
+  background: var(--lunva-ivory);
+}
+
+.lunva-btn-ghost-light {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.lunva-btn-ghost-light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(185, 154, 117, 0.8);
+}
+
+.lunva-pill-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--lunva-ivory);
+  border: 1px solid var(--lunva-border);
+  border-radius: 12px;
+  padding: 0.24rem;
+}
+
+.lunva-pill-tab {
+  padding: 0.42rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lunva-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 0.22s var(--lunva-ease), color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.lunva-pill-tab:hover {
+  color: var(--lunva-charcoal);
+}
+
+.lunva-pill-tab.is-active {
+  background: var(--lunva-charcoal);
+  color: var(--lunva-white);
+  box-shadow: 0 4px 12px -4px rgba(23, 23, 23, 0.35);
+}
+
+.lunva-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.78rem;
+}
+
+.lunva-table thead th {
+  background: #FAF8F5;
+  border-bottom: 1px solid var(--lunva-border);
+  padding: 0.78rem 1.15rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7D776F;
+  white-space: nowrap;
+}
+
+.lunva-table tbody td {
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--lunva-border-soft);
+  vertical-align: middle;
+}
+
+.lunva-table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+.lunva-table tbody tr:hover {
+  background: #FAF8F5;
+}
+
+.lunva-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ==================== STAGGERED REVEAL, SKELETON & MODAL MOTION ==================== */
+.lunva-anim-ready [data-dash-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+[data-dash-reveal] {
+  transition: opacity 0.48s var(--lunva-ease), transform 0.52s var(--lunva-ease);
+  will-change: opacity, transform;
+}
+
+.lunva-anim-ready [data-dash-reveal].is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lunva-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #EFECE5;
+  border-radius: 12px;
+}
+
+.lunva-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.68), transparent);
+  animation: lunvaShimmer 1.35s infinite;
+}
+
+@keyframes lunvaShimmer {
+  100% { transform: translateX(100%); }
+}
+
+.lunva-modal-card {
+  border-radius: 20px;
+  border: 1px solid var(--lunva-border);
+  box-shadow: var(--lunva-shadow-lg);
+  animation: lunvaModalIn 0.26s var(--lunva-ease) both;
+}
+
+@keyframes lunvaModalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Toast Notification */
+.lunva-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 14px;
+  background: var(--lunva-charcoal);
+  color: #FFFFFF;
+  border: 1px solid rgba(185, 154, 117, 0.55);
+  box-shadow: var(--lunva-shadow-lg);
+  font-size: 0.78rem;
+  transform: translateY(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s var(--lunva-ease), opacity 0.26s var(--lunva-ease);
+}
+
+.lunva-toast.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==================== POS FAST INTERACTION & PAYMENT FEEDBACK ==================== */
+.pos-product-card {
+  background: var(--lunva-white);
+  border: 1px solid var(--lunva-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--lunva-shadow-xs);
+  transition: transform 0.2s var(--lunva-ease), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.pos-product-card:hover:not(.is-soldout) {
+  border-color: var(--lunva-charcoal);
+  box-shadow: var(--lunva-shadow-md);
+  transform: translateY(-2px);
+}
+
+.pos-product-card.pos-added-flash {
+  border-color: var(--lunva-champagne);
+  box-shadow: 0 0 0 3px rgba(185, 154, 117, 0.35);
+}
+
+.pos-cart-row {
+  background: var(--lunva-white);
+  border: 1px solid var(--lunva-border);
+  border-radius: 14px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--lunva-ease);
+}
+
+.pos-cart-row.pos-item-pop {
+  animation: posCartPop 0.26s var(--lunva-ease);
+}
+
+@keyframes posCartPop {
+  0% { transform: scale(0.97); border-color: var(--lunva-champagne); background: #FCF8F2; }
+  100% { transform: scale(1); border-color: var(--lunva-border); background: #FFFFFF; }
+}
+
+.pos-badge-bump {
+  animation: posBadgeBump 0.28s var(--lunva-ease);
+}
+
+@keyframes posBadgeBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+
+.pos-payment-check-ring {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 2px solid #10B981;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: posCheckPop 0.42s var(--lunva-ease) both;
+}
+
+@keyframes posCheckPop {
+  0% { transform: scale(0.65); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Soft rounded upgrade for shared admin sub-page panels */
+.lunva-admin-main > .bg-white,
+.lunva-admin-main section.bg-white,
+.lunva-admin-main .grid > .bg-white,
+.lunva-admin-main .grid > a.bg-white {
+  border-radius: 16px;
+}
+
+/* Custom sleek scrollbars for POS & Admin panes */
+.lunva-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.lunva-scroll::-webkit-scrollbar-track { background: transparent; }
+.lunva-scroll::-webkit-scrollbar-thumb { background: rgba(185, 154, 117, 0.35); border-radius: 999px; }
+.lunva-scroll::-webkit-scrollbar-thumb:hover { background: rgba(150, 120, 86, 0.6); }
+
+/* ==================== STRICT REDUCED MOTION SUPPORT ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .lunva-sidebar,
+  .lunva-nav-link,
+  .lunva-card,
+  .lunva-kpi-card,
+  .lunva-btn,
+  .lunva-popover,
+  .lunva-toast,
+  .pos-product-card,
+  .pos-cart-row,
+  [data-dash-reveal] {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .lunva-anim-ready [data-dash-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .lunva-skeleton::after {
+    animation: none !important;
+  }
+}

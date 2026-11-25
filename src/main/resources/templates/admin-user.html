@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Staff, Cashier Roles &amp; Customers — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { noir: '#171717', charcoal: '#2B2B2B', white: '#FFFFFF', ivory: '#F7F5F1', 'ivory-soft': '#F2EFE9', muted: '#777777', gold: '#B99A75', 'gold-dark': '#967856' },
+            fontFamily: { editorial: ['Cormorant Garamond', 'serif'], wordmark: ['Cinzel', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar('users')}"></aside>
+
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('users')}"></div>
+
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-[0.58rem] uppercase tracking-[0.26em] text-gold-dark font-semibold block">Role-Based Access Governance</span>
+                <h1 class="font-editorial text-2xl text-noir font-normal m-0">Staff, Cashier Roles &amp; Customer Directory</h1>
+            </div>
+            <button type="button" onclick="document.getElementById('addUserModal').classList.remove('hidden')"
+                    class="lunva-btn lunva-btn-noir text-[0.64rem] py-2 px-4">
+                <i class="fa-solid fa-user-plus"></i>Create Staff / Customer Account
+            </button>
+        </header>
+
+        <main class="lunva-admin-main p-6 sm:p-8 space-y-6 flex-1 max-w-[1600px] w-full mx-auto">
+            <div th:if="${success}" class="p-4 bg-white border border-noir text-noir text-xs flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-400 text-red-700 text-xs flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Role Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-2 text-[0.64rem] uppercase tracking-[0.16em]">
+                <a href="/admin-user?roleFilter=ALL"
+                   th:classappend="${activeRoleFilter == 'ALL'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#E8E5E0] text-muted hover:text-noir'"
+                   class="px-4 py-2 transition-colors">All (<span th:text="${allUsersCount}">0</span>)</a>
+                <a href="/admin-user?roleFilter=ADMIN"
+                   th:classappend="${activeRoleFilter == 'ADMIN'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#E8E5E0] text-muted hover:text-noir'"
+                   class="px-4 py-2 transition-colors">Admins (<span th:text="${adminCount}">0</span>)</a>
+                <a href="/admin-user?roleFilter=CASHIER"
+                   th:classappend="${activeRoleFilter == 'CASHIER'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#E8E5E0] text-muted hover:text-noir'"
+                   class="px-4 py-2 transition-colors">Cashiers (<span th:text="${cashierCount}">0</span>)</a>
+                <a href="/admin-user?roleFilter=CUSTOMER"
+                   th:classappend="${activeRoleFilter == 'CUSTOMER'} ? 'bg-noir text-white font-semibold' : 'bg-white border border-[#E8E5E0] text-muted hover:text-noir'"
+                   class="px-4 py-2 transition-colors">Customers (<span th:text="${customerCount}">0</span>)</a>
+            </div>
+
+            <!-- Accounts Table -->
+            <div class="bg-white border border-[#E8E5E0] shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-[#E8E5E0] flex flex-wrap justify-between items-center gap-3 bg-[#FCFAF8]">
+                    <h2 class="font-editorial text-xl text-noir font-normal m-0">Registered Accounts &amp; Permissions</h2>
+                    <input type="text" id="accountSearch" oninput="filterAccountRows()" placeholder="Search by name or email..." class="px-3 py-1.5 bg-white border border-[#E8E5E0] text-xs outline-none focus:border-noir w-60"/>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-ivory border-b border-[#E8E5E0] text-muted uppercase tracking-[0.14em] text-[0.6rem]">
+                            <tr>
+                                <th class="py-3 px-5">Account Holder</th>
+                                <th class="py-3 px-5">Email</th>
+                                <th class="py-3 px-5">Phone</th>
+                                <th class="py-3 px-5">Role &amp; Access</th>
+                                <th class="py-3 px-5">Update Permissions</th>
+                                <th class="py-3 px-5 text-right">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountsTbody" class="divide-y divide-[#F0EDE8]">
+                            <tr th:each="u : ${users}" class="account-row hover:bg-ivory/60 transition-colors">
+                                <td class="py-3.5 px-5 font-semibold text-noir">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-full bg-ivory border border-[#E8E5E0] flex items-center justify-center font-bold text-[0.66rem]"
+                                             th:text="${u.firstName != null and !u.firstName.isEmpty() ? #strings.substring(u.firstName, 0, 1) : 'U'}">U</div>
+                                        <div>
+                                            <div th:text="${u.fullName}">Name</div>
+                                            <div class="text-[0.6rem] text-muted font-normal" th:text="${u.createdAt != null ? #temporals.format(u.createdAt, 'dd MMM yyyy') : '—'}">Date</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-5 font-mono text-muted" th:text="${u.email}">email</td>
+                                <td class="py-3.5 px-5 text-muted" th:text="${u.phoneNumber != null ? u.phoneNumber : '—'}">—</td>
+                                <td class="py-3.5 px-5">
+                                    <span class="px-2 py-0.5 text-[0.58rem] uppercase tracking-wider font-bold"
+                                          th:classappend="${u.role == 'ROLE_ADMIN'} ? 'bg-noir text-white' : (${u.role == 'ROLE_CASHIER'} ? 'bg-ivory border border-[#B99A75] text-gold-dark' : 'bg-ivory border border-[#E8E5E0] text-muted')"
+                                          th:text="${u.role == 'ROLE_ADMIN' ? 'ADMIN' : (u.role == 'ROLE_CASHIER' ? 'CASHIER (POS)' : 'CUSTOMER')}">CUSTOMER</span>
+                                    <span th:if="${u.isActive == false}" class="ml-1 px-1.5 py-0.5 bg-red-100 text-red-700 text-[0.55rem] uppercase font-bold">Suspended</span>
+                                </td>
+                                <td class="py-3.5 px-5">
+                                    <form th:action="@{'/admin-user/' + ${u.id} + '/role'}" method="POST" class="flex items-center gap-1.5">
+                                        <select name="role" class="px-2 py-1 border border-[#E8E5E0] bg-white text-[0.68rem]">
+                                            <option value="ROLE_CUSTOMER" th:selected="${u.role != 'ROLE_ADMIN' and u.role != 'ROLE_CASHIER'}">Customer</option>
+                                            <option value="ROLE_CASHIER" th:selected="${u.role == 'ROLE_CASHIER'}">Cashier (POS)</option>
+                                            <option value="ROLE_ADMIN" th:selected="${u.role == 'ROLE_ADMIN'}">Admin</option>
+                                        </select>
+                                        <select name="isActive" class="px-2 py-1 border border-[#E8E5E0] bg-white text-[0.68rem]">
+                                            <option value="true" th:selected="${u.isActive == null or u.isActive}">Active</option>
+                                            <option value="false" th:selected="${u.isActive == false}">Suspended</option>
+                                        </select>
+                                        <button type="submit" class="px-2.5 py-1 bg-noir text-white text-[0.58rem] uppercase tracking-wider hover:bg-gold-dark">Save</button>
+                                    </form>
+                                </td>
+                                <td class="py-3.5 px-5 text-right">
+                                    <button th:if="${u.email != 'admin@lunva.lk'}" th:onclick="'deleteUser(' + ${u.id} + ')'"
+                                            class="text-red-600 hover:text-red-800 text-xs px-2 py-1" title="Delete Account">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                    <span th:if="${u.email == 'admin@lunva.lk'}" class="text-[0.58rem] uppercase text-muted">Primary</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Staff / Cashier / Customer Modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-noir/45 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-[#E8E5E0] p-7 max-w-lg w-full shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#E8E5E0] pb-4 mb-5">
+                <div>
+                    <span class="text-[0.58rem] uppercase tracking-[0.22em] text-gold-dark font-semibold block">Account Provisioning</span>
+                    <h3 class="font-editorial text-2xl text-noir m-0">Create Staff or Customer Account</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('addUserModal').classList.add('hidden')" class="text-muted hover:text-noir text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form th:action="@{/admin-user}" th:object="${user}" method="POST" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="dinee-label">First Name *</label>
+                        <input type="text" th:field="*{firstName}" required placeholder="Nethmi" class="dinee-input text-xs"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Last Name *</label>
+                        <input type="text" th:field="*{lastName}" required placeholder="Silva" class="dinee-input text-xs"/>
+                    </div>
+                </div>
+                <div>
+                    <label class="dinee-label">Email Address *</label>
+                    <input type="email" th:field="*{email}" required placeholder="staff@lunva.lk" class="dinee-input text-xs"/>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="dinee-label">Account Role *</label>
+                        <select name="accountRole" class="dinee-input text-xs bg-white">
+                            <option value="ROLE_CASHIER">Cashier (POS Access Only)</option>
+                            <option value="ROLE_ADMIN">Administrator (Full Access)</option>
+                            <option value="ROLE_CUSTOMER">Customer (Storefront Only)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Contact Phone</label>
+                        <input type="text" th:field="*{phoneNumber}" placeholder="+94 77 000 0000" class="dinee-input text-xs"/>
+                    </div>
+                </div>
+                <div>
+                    <label class="dinee-label">Initial Password *</label>
+                    <input type="password" th:field="*{password}" required placeholder="Minimum 6 characters" class="dinee-input text-xs"/>
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button type="submit" class="dinee-btn dinee-btn-noir flex-1 py-3 text-xs">Create Account</button>
+                    <button type="button" onclick="document.getElementById('addUserModal').classList.add('hidden')" class="dinee-btn dinee-btn-outline flex-1 py-3 text-xs">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function filterAccountRows() {
+            const q = document.getElementById('accountSearch').value.toLowerCase();
+            document.querySelectorAll('#accountsTbody .account-row').forEach(tr => {
+                tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+        function getCsrfToken() {
+            const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+            return m ? decodeURIComponent(m[1]) : '';
+        }
+        async function deleteUser(id) {
+            if (!confirm('Delete this user account permanently?')) return;
+            const res = await fetch('/api/users/' + id, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': getCsrfToken() } });
+            if (res.ok) location.reload();
+            else alert('Could not delete user.');
+        }
+    </script>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

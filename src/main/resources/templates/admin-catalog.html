@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Categories &amp; Discounts — LUNVA Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-luxury.css}" href="/css/lunva-luxury.css"/>
+    <link rel="stylesheet" th:href="@{/css/lunva-dashboard.css(v=2026dash1)}" href="/css/lunva-dashboard.css?v=2026dash1"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              noir: '#111111',
+              charcoal: '#262626',
+              white: '#FFFFFF',
+              ivory: '#FAF8F5',
+              muted: '#756E66',
+              gold: '#C8A879',
+              'gold-dark': '#A58454'
+            },
+            fontFamily: {
+              editorial: ['Cinzel', 'serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif']
+            },
+            letterSpacing: {
+              'editorial': '0.14em'
+            }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="lunva-admin-body bg-ivory text-noir font-sans selection:bg-noir selection:text-white min-h-screen flex">
+
+    <aside th:replace="~{fragments/admin-nav :: sidebar('catalog')}"></aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div th:replace="~{fragments/admin-nav :: mobileNav('catalog')}"></div>
+
+        <header class="bg-white/75 border-b border-[#E8E4DC] px-6 sm:px-8 py-4 flex items-center justify-between">
+            <div>
+                <h1 class="font-editorial text-base tracking-editorial uppercase text-noir font-semibold">Categories &amp; Discount Codes</h1>
+                <p class="text-[0.7rem] text-muted">Organize MEN &amp; WOMEN clothing departments and manage promotional discount codes.</p>
+            </div>
+        </header>
+
+        <main class="lunva-admin-main p-6 sm:p-8 space-y-8 flex-1 max-w-[1600px] w-full mx-auto">
+            <!-- Alerts -->
+            <div th:if="${success}" class="p-4 bg-white border border-noir text-noir text-xs tracking-wide flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="p-4 bg-red-50 border border-red-400 text-red-700 text-xs tracking-wide flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- ==================== DISCOUNT CODES SECTION ==================== -->
+            <section id="discounts" class="bg-white border border-[#EAE6DF] shadow-sm scroll-mt-24">
+                <div class="p-5 border-b border-[#EAE6DF] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">Discount &amp; Promo Codes</h2>
+                        <p class="text-[0.7rem] text-muted">Active codes work automatically at Cart, Checkout, and Cashier POS.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-muted" th:text="${coupons != null ? coupons.size() + ' Codes' : '0 Codes'}">0 Codes</span>
+                        <a href="/admin-discounts" class="text-[0.64rem] uppercase tracking-[0.14em] font-semibold text-gold-dark hover:text-noir">Open Full Discounts Studio &rarr;</a>
+                    </div>
+                </div>
+
+                <!-- Add / Update Coupon Form -->
+                <form th:action="@{/admin-catalog/coupon}" method="post" class="p-5 bg-ivory/60 border-b border-[#EAE6DF] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                    <input type="hidden" name="returnTo" value="/admin-catalog"/>
+                    <div>
+                        <label class="dinee-label">Promo Code*</label>
+                        <input type="text" name="code" required placeholder="e.g. SAVE15" class="dinee-input text-xs uppercase bg-white"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Type</label>
+                        <select name="discountType" class="dinee-input text-xs bg-white">
+                            <option value="PERCENT">Percentage (%)</option>
+                            <option value="AMOUNT">Fixed LKR Amount</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Value*</label>
+                        <input type="number" name="discountValue" required min="0.01" step="any" placeholder="10" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Min. Spend (LKR)</label>
+                        <input type="number" name="minimumSpend" min="0" step="any" value="0" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Description</label>
+                        <input type="text" name="description" placeholder="15% off seasonal order" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <button type="submit" class="dinee-btn dinee-btn-noir w-full py-2.5 text-[0.66rem]">
+                            <i class="fa-solid fa-plus mr-1"></i> Save Code
+                        </button>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-ivory border-b border-[#EAE6DF] text-muted uppercase tracking-editorial text-[0.64rem]">
+                            <tr>
+                                <th class="py-3 px-5">Code</th>
+                                <th class="py-3 px-5">Discount</th>
+                                <th class="py-3 px-5">Min. Spend</th>
+                                <th class="py-3 px-5">Description</th>
+                                <th class="py-3 px-5">Status</th>
+                                <th class="py-3 px-5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAE6DF]">
+                            <tr th:each="c : ${coupons}" class="hover:bg-ivory/50">
+                                <td class="py-3 px-5 font-mono font-bold text-noir" th:text="${c.code}">LUXE10</td>
+                                <td class="py-3 px-5 font-semibold text-noir">
+                                    <span th:if="${c.discountPercent != null and c.discountPercent > 0}" th:text="${(c.discountPercent % 1 == 0) ? #numbers.formatDecimal(c.discountPercent, 0, 0) + '% OFF' : #numbers.formatDecimal(c.discountPercent, 1, 2) + '% OFF'}">10% OFF</span>
+                                    <span th:if="${c.discountAmount != null and c.discountAmount > 0}" th:text="'LKR ' + ${#numbers.formatDecimal(c.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' OFF'">LKR 5,000 OFF</span>
+                                </td>
+                                <td class="py-3 px-5 text-muted font-mono" th:text="'LKR ' + ${#numbers.formatDecimal(c.minimumSpend != null ? c.minimumSpend : 0, 0, 'COMMA', 0, 'POINT')}">LKR 10,000</td>
+                                <td class="py-3 px-5 text-muted" th:text="${c.description}">Description</td>
+                                <td class="py-3 px-5">
+                                    <span th:if="${c.isActive}" class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.6rem] uppercase font-bold">Active</span>
+                                    <span th:if="${!c.isActive}" class="px-2 py-0.5 bg-ivory text-muted border border-[#EAE6DF] text-[0.6rem] uppercase font-bold">Paused</span>
+                                </td>
+                                <td class="py-3 px-5 text-right whitespace-nowrap space-x-1.5">
+                                    <form th:action="@{'/admin-catalog/coupon/' + ${c.id} + '/toggle'}" method="post" class="inline">
+                                        <input type="hidden" name="returnTo" value="/admin-catalog"/>
+                                        <button type="submit" class="px-2.5 py-1 border border-[#EAE6DF] hover:border-noir text-[0.62rem] uppercase font-semibold text-noir" th:text="${c.isActive ? 'Pause' : 'Activate'}">Pause</button>
+                                    </form>
+                                    <form th:action="@{'/admin-catalog/coupon/' + ${c.id} + '/delete'}" method="post" class="inline" onsubmit="return confirm('Delete this discount code?')">
+                                        <input type="hidden" name="returnTo" value="/admin-catalog"/>
+                                        <button type="submit" class="px-2 py-1 text-red-600 hover:text-red-800 text-xs" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== CATEGORIES SECTION ==================== -->
+            <section class="bg-white border border-[#EAE6DF] shadow-sm">
+                <div class="p-5 border-b border-[#EAE6DF] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-editorial text-sm uppercase tracking-editorial text-noir font-bold">10 Canonical Clothing Categories</h2>
+                        <p class="text-[0.7rem] text-muted">Ordered 01–10 across Homepage, Mega Menu, and Collections. <em>New Arrivals</em>, <em>Best Sellers</em>, and <em>Sale</em> are maintained automatically as dynamic collections.</p>
+                    </div>
+                    <span class="text-xs text-muted" th:text="${categories != null ? categories.size() + ' Main Departments' : '0 Categories'}">10 Main Departments</span>
+                </div>
+
+                <!-- Add / Update Category Form -->
+                <form th:action="@{/admin-catalog/category}" method="post" class="p-5 bg-ivory/60 border-b border-[#EAE6DF] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                    <div>
+                        <label class="dinee-label">Category Name*</label>
+                        <input type="text" name="name" required placeholder="e.g. Knitwear" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Division (MEN / WOMEN)</label>
+                        <select name="gender" class="dinee-input text-xs bg-white">
+                            <option value="WOMEN">WOMEN</option>
+                            <option value="MEN">MEN</option>
+                            <option value="UNISEX">UNISEX</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Description</label>
+                        <input type="text" name="description" placeholder="Short description" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Cover Image URL</label>
+                        <input type="url" name="imageUrl" placeholder="https://..." class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <label class="dinee-label">Sort Order</label>
+                        <input type="number" name="displayOrder" value="11" min="1" max="99" class="dinee-input text-xs bg-white"/>
+                    </div>
+                    <div>
+                        <button type="submit" class="dinee-btn dinee-btn-noir w-full py-2.5 text-[0.66rem]">
+                            <i class="fa-solid fa-plus mr-1"></i> Save Category
+                        </button>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-ivory border-b border-[#EAE6DF] text-muted uppercase tracking-editorial text-[0.64rem]">
+                            <tr>
+                                <th class="py-3 px-5">Order</th>
+                                <th class="py-3 px-5">Category</th>
+                                <th class="py-3 px-5">Product Count</th>
+                                <th class="py-3 px-5">Inventory Health (Min 6)</th>
+                                <th class="py-3 px-5">Status</th>
+                                <th class="py-3 px-5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAE6DF]">
+                            <tr th:each="cat : ${categories}"
+                                th:with="catTotal=${categoryCounts != null and categoryCounts[cat.name] != null ? categoryCounts[cat.name] : 0}"
+                                class="hover:bg-ivory/50">
+                                <td class="py-3 px-5 font-mono text-muted" th:text="${cat.displayOrder}">1</td>
+                                <td class="py-3 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <img th:src="${cat.imageUrl != null and !cat.imageUrl.isEmpty() ? cat.imageUrl : '/images/lunva-image-required.svg'}"
+                                             alt="" class="w-9 h-11 object-cover object-top border border-[#EAE6DF] shrink-0"/>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <a th:href="@{/admin-events(category=${cat.name})}" class="font-semibold text-noir hover:text-gold-dark" th:text="${cat.name}">Dresses</a>
+                                                <span class="px-1.5 py-0.5 text-[0.52rem] uppercase tracking-wider font-bold bg-ivory border border-[#EAE6DF] text-gold-dark" th:text="${cat.gender}">WOMEN</span>
+                                            </div>
+                                            <div class="text-[0.64rem] text-muted line-clamp-1" th:text="${cat.description}"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-5 font-semibold text-noir" th:text="${catTotal} + ' products'">6 products</td>
+                                <td class="py-3 px-5">
+                                    <span th:if="${catTotal >= 6}" class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.6rem] uppercase font-bold">Meets Min 6</span>
+                                    <span th:if="${catTotal < 6}" class="px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 text-[0.6rem] uppercase font-bold">Below Minimum (&lt; 6)</span>
+                                </td>
+                                <td class="py-3 px-5">
+                                    <span th:if="${cat.isActive}" class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.6rem] uppercase font-bold">Active</span>
+                                    <span th:if="${!cat.isActive}" class="px-2 py-0.5 bg-ivory text-muted border border-[#EAE6DF] text-[0.6rem] uppercase font-bold">Hidden</span>
+                                </td>
+                                <td class="py-3 px-5 text-right whitespace-nowrap space-x-1.5">
+                                    <a th:href="@{/admin-events(category=${cat.name})}" class="px-2.5 py-1 border border-[#EAE6DF] hover:border-noir text-[0.62rem] uppercase font-semibold text-noir inline-block">Manage</a>
+                                    <form th:action="@{'/admin-catalog/category/' + ${cat.id} + '/toggle'}" method="post" class="inline">
+                                        <button type="submit" class="px-2.5 py-1 border border-[#EAE6DF] hover:border-noir text-[0.62rem] uppercase font-semibold text-noir" th:text="${cat.isActive ? 'Hide' : 'Show'}">Hide</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script th:src="@{/js/lunva-dashboard.js(v=2026dash1)}" src="/js/lunva-dashboard.js?v=2026dash1"></script>
+</body>
+</html>

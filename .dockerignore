@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+.vscode/
+backups/
+uploads/
+*.log
+.env
+.env.*
+!.env.example

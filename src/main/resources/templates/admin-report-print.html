@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Executive Sales &amp; Inventory Report — LUNVA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:site_name" content="LUNVA"/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; }
+            .report-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#F7F5F1] text-[#171717] font-['Plus_Jakarta_Sans'] p-4 sm:p-8">
+    <div class="max-w-5xl mx-auto mb-5 flex items-center justify-between no-print">
+        <a href="/admin-dashboard" class="text-xs uppercase tracking-[0.16em] text-[#777777] hover:text-[#171717]">&larr; Back to Admin Dashboard</a>
+        <div class="flex gap-2">
+            <a href="/api/reports/export/csv?type=sales" class="px-4 py-2 border border-[#171717] text-xs uppercase tracking-[0.16em] bg-white">Download CSV</a>
+            <button type="button" onclick="window.print()" class="px-5 py-2 bg-[#171717] text-white text-xs uppercase tracking-[0.16em] font-semibold">Print / Save as PDF</button>
+        </div>
+    </div>
+
+    <div class="report-sheet max-w-5xl mx-auto bg-white border border-[#E8E5E0] p-8 sm:p-10 shadow-sm space-y-8">
+        <!-- Header -->
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#171717] pb-6">
+            <div>
+                <div class="font-['Cinzel'] text-3xl tracking-[0.34em] font-medium">LUNVA</div>
+                <div class="text-[0.65rem] uppercase tracking-[0.26em] text-[#967856] mt-1" th:text="${settings.storeName}">LUNVA Flagship Atelier</div>
+                <div class="text-xs text-[#777777] mt-1" th:text="${settings.storeAddress} + ' • ' + ${settings.storePhone}">Colombo 07</div>
+            </div>
+            <div class="text-right">
+                <h1 class="font-['Cormorant_Garamond'] text-2xl font-medium m-0">Executive Sales &amp; Inventory Report</h1>
+                <div class="text-xs text-[#777777] mt-1" th:text="'Generated: ' + ${#temporals.format(generatedAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+            </div>
+        </div>
+
+        <!-- KPI Summary Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="border border-[#E8E5E0] p-4 bg-[#F7F5F1]">
+                <div class="text-[0.6rem] uppercase tracking-[0.18em] text-[#777777]">Total Settled Revenue</div>
+                <div class="text-lg font-bold mt-1" th:text="'LKR ' + ${#numbers.formatDecimal(overview['totalRevenue'], 0, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+            </div>
+            <div class="border border-[#E8E5E0] p-4 bg-[#F7F5F1]">
+                <div class="text-[0.6rem] uppercase tracking-[0.18em] text-[#777777]">Online / POS Split</div>
+                <div class="text-xs font-semibold mt-1.5" th:text="'Online: LKR ' + ${#numbers.formatDecimal(overview['onlineRevenue'], 0, 'COMMA', 0, 'POINT')}">Online</div>
+                <div class="text-xs font-semibold text-[#967856]" th:text="'POS: LKR ' + ${#numbers.formatDecimal(overview['posRevenue'], 0, 'COMMA', 0, 'POINT')}">POS</div>
+            </div>
+            <div class="border border-[#E8E5E0] p-4 bg-[#F7F5F1]">
+                <div class="text-[0.6rem] uppercase tracking-[0.18em] text-[#777777]">Total Orders</div>
+                <div class="text-lg font-bold mt-1" th:text="${overview['totalOrders']}">0</div>
+                <div class="text-[0.65rem] text-[#777777]" th:text="${overview['onlineOrders']} + ' Online • ' + ${overview['posOrders']} + ' POS'">0</div>
+            </div>
+            <div class="border border-[#E8E5E0] p-4 bg-[#F7F5F1]">
+                <div class="text-[0.6rem] uppercase tracking-[0.18em] text-[#777777]">Catalog &amp; Low Stock</div>
+                <div class="text-lg font-bold mt-1" th:text="${overview['publishedProducts']} + ' Live / ' + ${overview['totalProducts']} + ' Total'">0</div>
+                <div class="text-[0.65rem] text-[#967856]" th:text="${overview['lowStockCount']} + ' Low Stock Alerts'">0</div>
+            </div>
+        </div>
+
+        <!-- Cashier Shifts Table -->
+        <div>
+            <h2 class="font-['Cormorant_Garamond'] text-xl border-b border-[#E8E5E0] pb-2 mb-3">Recent Cashier POS Shifts</h2>
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b border-[#171717] text-[0.6rem] uppercase tracking-[0.16em] text-[#777777]">
+                        <th class="py-2">Shift</th>
+                        <th class="py-2">Cashier</th>
+                        <th class="py-2">Status</th>
+                        <th class="py-2 text-right">Txns</th>
+                        <th class="py-2 text-right">Cash Sales</th>
+                        <th class="py-2 text-right">Card Sales</th>
+                        <th class="py-2 text-right">Refunds</th>
+                        <th class="py-2 text-right">Total Sales</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E8E5E0]">
+                    <tr th:if="${shifts == null or shifts.empty}"><td colspan="8" class="py-4 text-center text-[#777777]">No POS shifts recorded yet.</td></tr>
+                    <tr th:each="s : ${shifts}">
+                        <td class="py-2 font-mono" th:text="'#' + ${s.id}">#1</td>
+                        <td class="py-2 font-medium" th:text="${s.cashierName}">Cashier</td>
+                        <td class="py-2" th:text="${s.status}">OPEN</td>
+                        <td class="py-2 text-right" th:text="${s.transactionCount}">0</td>
+                        <td class="py-2 text-right" th:text="'LKR ' + ${#numbers.formatDecimal(s.cashSalesAmount, 0, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="py-2 text-right" th:text="'LKR ' + ${#numbers.formatDecimal(s.cardSalesAmount, 0, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="py-2 text-right text-red-700" th:text="'LKR ' + ${#numbers.formatDecimal(s.refundsAmount, 0, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="py-2 text-right font-semibold" th:text="'LKR ' + ${#numbers.formatDecimal(s.totalSalesAmount, 0, 'COMMA', 2, 'POINT')}">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recent Settlements Ledger -->
+        <div>
+            <h2 class="font-['Cormorant_Garamond'] text-xl border-b border-[#E8E5E0] pb-2 mb-3">Recent Sales &amp; Settlement Ledger</h2>
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b border-[#171717] text-[0.6rem] uppercase tracking-[0.16em] text-[#777777]">
+                        <th class="py-2">Transaction ID</th>
+                        <th class="py-2">Channel</th>
+                        <th class="py-2">Client</th>
+                        <th class="py-2">Method</th>
+                        <th class="py-2">Status</th>
+                        <th class="py-2 text-right">Amount (LKR)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E8E5E0]">
+                    <tr th:if="${payments == null or payments.empty}"><td colspan="6" class="py-4 text-center text-[#777777]">No payment records found.</td></tr>
+                    <tr th:each="p : ${payments}">
+                        <td class="py-2 font-mono text-[0.68rem]" th:text="${p.transactionId}">TXN</td>
+                        <td class="py-2 font-semibold" th:text="${p.booking != null ? p.booking.orderChannel : 'ONLINE'}">ONLINE</td>
+                        <td class="py-2" th:text="${p.booking != null ? p.booking.bookingName : p.cardHolderName}">Client</td>
+                        <td class="py-2" th:text="${p.paymentMethod}">CASH</td>
+                        <td class="py-2" th:text="${p.paymentStatus}">VERIFIED_PAID</td>
+                        <td class="py-2 text-right font-semibold" th:text="'LKR ' + ${#numbers.formatDecimal(p.amount != null ? p.amount : 0, 0, 'COMMA', 2, 'POINT')}">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pt-4 border-t border-[#E8E5E0] text-[0.65rem] text-[#777777] flex justify-between">
+            <span>LUNVA — Defined by Elegance • Confidential Executive Financial Report</span>
+            <span>All figures computed live from MySQL database</span>
+        </div>
+    </div>
+</body>
+</html>

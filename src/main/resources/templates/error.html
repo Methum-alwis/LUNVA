@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Page Unavailable — LUNVA | Defined by Elegance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { noir: '#171717', ivory: '#F7F5F1', muted: '#756E66', gold: '#B99A75', 'gold-dark': '#967856' },
+            fontFamily: { editorial: ['Cormorant Garamond', 'serif'], wordmark: ['Cinzel', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+          }
+        }
+      };
+    </script>
+</head>
+<body class="bg-ivory text-noir font-sans min-h-screen flex flex-col justify-between">
+    <header class="bg-white border-b border-[#E8E5E0] py-4 px-6 flex items-center justify-center">
+        <a href="/" class="font-wordmark text-xl tracking-[0.34em] text-noir font-medium">LUNVA</a>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-6 py-16">
+        <div class="max-w-lg w-full bg-white border border-[#E8E5E0] p-10 sm:p-12 text-center space-y-5 shadow-sm">
+            <span class="text-[0.62rem] uppercase tracking-[0.26em] text-gold-dark font-semibold block"
+                  th:text="'Status ' + (${status != null ? status : 'Error'})">Status 404</span>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-normal text-noir m-0"
+                th:text="${status == 404} ? 'Page Not Found' : (${status == 403} ? 'Access Restricted' : 'Something Went Wrong')">
+                Page Not Found
+            </h1>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                <span th:if="${status == 404}">The piece or page you requested is no longer available in our Colombo atelier archive.</span>
+                <span th:if="${status == 403}">You do not have permission to view this resource. Please sign in with an authorized account.</span>
+                <span th:if="${status != 404 and status != 403}">We encountered an unexpected interruption while processing your request. Please try again shortly.</span>
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <a href="/" class="px-7 py-3 bg-noir text-white text-[0.68rem] uppercase tracking-[0.18em] font-semibold hover:bg-[#2B2B2B] transition-colors w-full sm:w-auto">Return Home</a>
+                <a href="/events" class="px-7 py-3 border border-noir text-noir text-[0.68rem] uppercase tracking-[0.18em] font-semibold hover:bg-ivory transition-colors w-full sm:w-auto">Explore Collections</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-noir text-white/60 text-xs py-5 px-6 text-center">
+        &copy; 2026 LUNVA. Colombo 07, Sri Lanka.
+    </footer>
+</body>
+</html>
