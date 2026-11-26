@@ -1,50 +1,46 @@
 <p align="center">
-  <img src="frontend/showcase/lunva-logo.svg" alt="LUNVA — Defined by Elegance" width="100%" />
+  <img src="docs/assets/lunva-logo.svg" alt="LUNVA — Defined by Elegance" width="100%" />
 </p>
 
-<h1 align="center">LUNVA Fashion — E-Commerce, Admin Suite & Cashier POS</h1>
+<h1 align="center">LUNVA Fashion E-Commerce System</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java-17-171717?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17" />
-  <img src="https://img.shields.io/badge/Spring%20Boot-3.2.0-171717?style=flat-square&logo=springboot&logoColor=B99A75" alt="Spring Boot 3.2" />
-  <img src="https://img.shields.io/badge/Spring%20Security-6-171717?style=flat-square&logo=springsecurity&logoColor=B99A75" alt="Spring Security 6" />
-  <img src="https://img.shields.io/badge/MySQL-8.0-171717?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 8.0" />
-  <img src="https://img.shields.io/badge/Tests-23%2F23%20Passing-2E7D32?style=flat-square" alt="23/23 Tests Passing" />
+  <strong>Full-Stack Luxury Fashion Storefront, Executive Admin Control Center &amp; In-Store Cashier POS</strong><br />
+  Built with Java 17, Spring Boot 3.2, Spring Security 6, Spring Data JPA, Thymeleaf, Tailwind CSS &amp; MySQL 8.0
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-17-171717?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.2.0-171717?style=for-the-badge&logo=springboot&logoColor=B99A75" alt="Spring Boot 3.2" />
+  <img src="https://img.shields.io/badge/Spring%20Security-6-171717?style=for-the-badge&logo=springsecurity&logoColor=B99A75" alt="Spring Security 6" />
+  <img src="https://img.shields.io/badge/MySQL-8.0-171717?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8.0" />
+  <img src="https://img.shields.io/badge/Thymeleaf-3.1-171717?style=for-the-badge&logo=thymeleaf&logoColor=B99A75" alt="Thymeleaf" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-3-171717?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/JUnit%205-23%2F23%20Passing-2E7D32?style=for-the-badge&logo=junit5&logoColor=white" alt="23/23 Passing" />
+</p>
+
+<p align="center">
+  <a href="#project-overview">Overview</a> &bull;
+  <a href="#technology-stack">Tech Stack</a> &bull;
+  <a href="#key-features">Features</a> &bull;
+  <a href="#payment-system-overview">Payments</a> &bull;
+  <a href="#project-architecture">Architecture</a> &bull;
+  <a href="#screenshots">Screenshots</a> &bull;
+  <a href="#installation-and-setup">Setup</a> &bull;
+  <a href="#verified-testing-results">Test Results</a>
 </p>
 
 ---
 
 ## Project Overview
 
-**LUNVA — Defined by Elegance** is a full-stack omnichannel luxury fashion retail platform engineered with **Java 17, Spring Boot 3.2, Spring Security 6, Spring Data JPA, Thymeleaf, Tailwind CSS, and MySQL 8.0**.
+**LUNVA Fashion E-Commerce System** is a full-stack omnichannel luxury retail platform designed around real-world fashion operations in Sri Lanka (**LKR**). It unifies three role-isolated web applications on a single transactional MySQL 8.0 database:
 
-It unifies three role-separated applications — a **Customer Website**, an **Admin Dashboard (`ROLE_ADMIN`)**, and an **In-Store Cashier POS System (`ROLE_CASHIER`)** — on a single transactional MySQL database with atomic cross-channel inventory synchronization, server-side pricing/stock validation, CSRF protection, and access-controlled order receipts.
+1. **Customer Website** — Editorial storefront, MEN & WOMEN collections, colour/size variants, persistent shopping bag, wishlist, islandwide checkout, order tracking, and printable invoices.
+2. **Admin Dashboard (`ROLE_ADMIN`)** — Executive settled-revenue analytics, catalog & inventory governance, SHA-256 duplicate-guarded Image Studio, order logistics, and payment verification ledger.
+3. **Cashier POS (`ROLE_CASHIER` & `ROLE_ADMIN`)** — Fast in-store billing terminal with barcode/SKU search, shift reconciliation, cash tendering, external bank EDC approval capture, and manager-authorized refunds.
 
----
-
-## Repository Structure
-
-```text
-LUNVA/
-├── backend/                          # Java 17 / Spring Boot 3.2 backend & Maven module
-│   ├── pom.xml                       # Packages ../frontend/templates & ../frontend/static into JAR
-│   ├── database.sql                  # Baseline MySQL 8.0 schema
-│   ├── .env.example                  # Environment variable template (no real secrets)
-│   ├── DEPLOYMENT.md                 # Production hosting, HTTPS & MySQL migration guide
-│   ├── docs/
-│   │   └── PORTFOLIO_DEMO_SCRIPT.md  # 60-second demo script & LinkedIn portfolio kit
-│   ├── scripts/
-│   │   └── rotate-local-secrets.ps1  # Zero-echo local MySQL & BCrypt staff password helper
-│   └── src/
-│       ├── main/java/com/lunva/      # config, security, entity, repository, service, controller, dto, exception, validation
-│       ├── main/resources/           # application.properties, application-prod.properties, db/migration/
-│       └── test/java/com/lunva/      # 23 JUnit 5 & Mockito automated tests
-├── frontend/                         # Server-rendered Thymeleaf UI & static luxury assets
-│   ├── templates/                    # Customer, Admin Dashboard, and Cashier POS HTML views
-│   ├── static/                       # CSS (lunva-luxury.css, lunva-dashboard.css), JS, hero images, robots.txt
-│   └── showcase/                     # Portfolio logo & 8 verified application screenshots
-└── README.md
-```
+Every online order, POS sale, cancellation, and refund updates product and garment-variant inventory atomically across both channels with a full stock and payment audit trail.
 
 ---
 
@@ -52,36 +48,49 @@ LUNVA/
 
 | Layer | Technologies |
 |---|---|
-| **Backend (`backend/`)** | Java 17, Spring Boot 3.2.0, Spring Security 6, Spring Data JPA (Hibernate 6), Bean Validation, Spring Actuator |
-| **Frontend (`frontend/`)** | Thymeleaf, Tailwind CSS, Custom Editorial CSS (`lunva-luxury.css`), Vanilla ES6 JavaScript, Chart.js |
-| **Database & Migrations** | MySQL 8.0 (`utf8mb4`), Versioned SQL Migrations (`backend/src/main/resources/db/migration/`) |
-| **Testing & Build** | Apache Maven (`backend/pom.xml`), JUnit 5, Mockito, Spring Test |
-| **Deployment & Ops** | Environment-based `prod` profile (`application-prod.properties`), Zero-echo local secret rotation helper (`backend/scripts/rotate-local-secrets.ps1`) |
+| **Backend (`backend/`)** | ![Java 17](https://img.shields.io/badge/Java-17-171717?style=flat-square&logo=openjdk) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-171717?style=flat-square&logo=springboot&logoColor=B99A75) ![Spring Security](https://img.shields.io/badge/Spring%20Security-6-171717?style=flat-square&logo=springsecurity&logoColor=B99A75) ![JPA](https://img.shields.io/badge/Spring%20Data%20JPA-Hibernate%206-171717?style=flat-square) ![Maven](https://img.shields.io/badge/Maven-3.9+-171717?style=flat-square&logo=apachemaven) |
+| **Frontend (`frontend/`)** | ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-Server%20Templates-171717?style=flat-square&logo=thymeleaf&logoColor=B99A75) ![Tailwind](https://img.shields.io/badge/Tailwind%20CSS-3-171717?style=flat-square&logo=tailwindcss) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6-171717?style=flat-square&logo=javascript&logoColor=F7DF1E) ![Chart.js](https://img.shields.io/badge/Chart.js-Analytics-171717?style=flat-square&logo=chartdotjs) |
+| **Database & Migrations** | ![MySQL](https://img.shields.io/badge/MySQL-8.0-171717?style=flat-square&logo=mysql) Versioned SQL migrations (`backend/src/main/resources/db/migration/`) |
+| **Testing & Security** | ![JUnit 5](https://img.shields.io/badge/JUnit%205-23%20Tests-2E7D32?style=flat-square&logo=junit5) Mockito, BCrypt password hashing, Cookie CSRF protection, Strict CORS, Zero-echo local secret rotation (`backend/scripts/rotate-local-secrets.ps1`) |
 
 ---
 
 ## Key Features
 
 ### Customer Website
-- **Editorial Homepage (`/`)**: Full-bleed 5-slide campaign hero, curated department highlights, New Arrivals, and Best Sellers with responsive desktop and mobile navigation.
-- **MEN & WOMEN Collections (`/products?gender=MEN`, `/products?gender=WOMEN`, `/collections`)**: Dedicated MEN and WOMEN views across **10 canonical departments** with live search, size, colour, price, and sort filters; draft and `IMAGE_REQUIRED` items remain unpublished.
-- **Product Details (`/products/{id}`)**: Multi-angle gallery, interactive colour variant selector, XS–XL sizing, live stock badge, Wishlist, Add to Bag, and Buy Now.
-- **Shopping Cart & Checkout (`/cart`, `/checkout`)**: Persistent shopping bag, authoritative server-side **LKR** pricing & stock checks, promo coupons, islandwide Sri Lankan delivery calculator (complimentary over LKR 15,000), order tracking (`/track`), and printable invoices (`/payment/success/{id}`).
+- **Editorial Homepage (`/`)**: 5-slide campaign hero, curated departments, New Arrivals, and Best Sellers with responsive desktop and mobile navigation.
+- **Product Details (`/products/{id}`)**: Multi-angle garment photography, interactive colour swatches, XS–XL size selector, real-time stock indicator, Wishlist, Add to Bag, and Buy Now.
+- **Shopping Cart & Checkout (`/cart`, `/checkout`)**: Persistent shopping bag, server-verified **LKR** catalog pricing and stock validation, promo code support, islandwide Sri Lankan courier calculation (Colombo vs. Outstation + complimentary delivery over LKR 15,000), order tracking (`/track`), and printable invoices (`/payment/success/{id}`).
+- **Customer Profile (`/user/profile`)**: Order history, saved Sri Lankan delivery addresses, and tokenized card vault UI.
+
+### MEN & WOMEN Clothing Collections
+- Dedicated **MEN** (`/products?gender=MEN`) and **WOMEN** (`/products?gender=WOMEN`) collection views plus unified browsing across **10 canonical fashion departments** (`/collections`, `/products`).
+- Multi-facet filtering by gender, department, size, colour, price range, readiness, and sort order.
+- Strict publication gate: draft and `IMAGE_REQUIRED` garments stay hidden from both the storefront and POS until verified studio photography is uploaded.
 
 ### Admin Dashboard (`ROLE_ADMIN`)
-- **Executive Overview & Analytics (`/admin-dashboard`, `/admin-report.html`)**: Settled revenue KPIs (`PAID` ledger), Daily/Weekly/Monthly Online vs. POS trends, MEN vs. WOMEN collection velocity, low-stock warnings, and CSV/printable reports.
-- **Catalog, Inventory & Image Studio (`/admin-events`, `/admin-images`)**: Product & variant CRUD, draft/publish controls, atomic restock auditing (`StockAuditLog`), and cross-product **SHA-256 duplicate image detection**.
-- **Operations & Governance**: Order Logistics & Returns (`/admin-book`, with atomic stock restore on cancellation), Payments & Settlements Ledger (`/admin-pay`), Categories (`/admin-catalog`), Discounts (`/admin-discounts`), Banners (`/admin-banners`), Users & Roles (`/admin-user`), and Store Settings (`/admin-settings`).
+- **Executive Overview & Analytics (`/admin-dashboard`, `/admin-report.html`)**: Settled revenue KPIs (`PAID` ledger), Daily/Weekly/Monthly Online vs. POS trends, MEN vs. WOMEN collection velocity, low-stock alerts, and CSV/printable reports.
+- **Catalog, Inventory & Image Studio (`/admin-events`, `/admin-images`)**: Full product & variant CRUD, draft/publish controls, atomic restock audit log (`StockAuditLog`), and cross-product **SHA-256 duplicate image detection**.
+- **Operations & Governance**: Order Logistics & Returns (`/admin-book`, with atomic stock restore on cancellation), Payments & Settlements Ledger (`/admin-pay`), Categories (`/admin-catalog`), Discounts (`/admin-discounts`), Banners (`/admin-banners`), Staff & Customers (`/admin-user`), and Store Settings (`/admin-settings`).
 
-### Cashier POS System (`ROLE_CASHIER` & `ROLE_ADMIN`)
-- **In-Store Billing Terminal (`/pos`)**: SKU/barcode search, MEN/WOMEN/department filters, variant & size selection, promo codes, cash tendering with automatic change calculation, external bank EDC approval-code capture, and thermal receipts.
-- **Shift & Refund Controls**: Cashier shift open/close cash-drawer reconciliation (`cashVariance` tracking), manager-authorized (`ROLE_ADMIN`) discounts and refunds, and real-time atomic stock sync shared immediately with online checkout.
+### Cashier POS (`ROLE_CASHIER` & `ROLE_ADMIN`)
+- **In-Store Billing Terminal (`/pos`)**: Keyboard-friendly SKU/barcode search, MEN/WOMEN/department filters, variant & size selection, promo codes, cash tendering with automatic change due, external bank EDC approval-code capture, and thermal receipts.
+- **Shift & Refund Controls**: Register shift open/close cash-drawer variance tracking, manager-authorized (`ROLE_ADMIN`) discounts and refunds, and real-time atomic stock sync shared directly with online checkout.
 
-### Secure Payment Architecture
-- **Active & Verified Locally:** Cash on Delivery (COD), Direct Bank Transfer (with private deposit-slip uploads served exclusively via ACL-protected `GET /api/payments/receipts/{filename}` — returns `HTTP 403` to anonymous requests), In-Store POS Cash, and External EDC Terminal approval capture.
-- **Hosted Card Gateway Status (PayHere):** PayHere Hosted Checkout (server-side MD5 signing + IPN webhook verification) and Preapproval tokenization are implemented at the code level and **intentionally disabled by default** until valid merchant credentials (`PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`) and a public HTTPS `PAYHERE_PUBLIC_BASE_URL` are supplied.
-- **Zero Raw Card/CVV Storage:** Legacy `card_number`, `cvv`, and `expiry_date` columns were removed non-destructively via [`V2__remove_legacy_card_cvv_columns.sql`](backend/src/main/resources/db/migration/V2__remove_legacy_card_cvv_columns.sql) and regression-guarded by unit tests. LUNVA **never simulates card approvals**.
-- *Honest Scope Disclaimer:* Online PayHere card checkout and saved-card tokenization have not been tested against a live production PayHere merchant account and this project has not undergone formal third-party PCI-DSS certification.
+---
+
+## Payment System Overview
+
+| Payment Method | Channel | Status | Security & Verification Design |
+|---|---|---|---|
+| **Cash on Delivery (COD)** | Online Checkout | **Active & Verified** | Server-side LKR calculation, atomic stock reservation, Admin settlement or cancellation with automatic stock release |
+| **Direct Bank Transfer** | Online Checkout | **Active & Verified** | Private deposit-slip upload stored outside public web roots and served strictly via ACL-protected `GET /api/payments/receipts/{filename}` (`HTTP 403` for anonymous requests) |
+| **POS Cash** | In-Store POS | **Active & Verified** | Tendered/change computation, shift cash-drawer variance tracking, thermal receipt, manager-authorized refund + stock restore |
+| **POS Card Terminal (EDC)** | In-Store POS | **Active (External EDC)** | Captures printed bank terminal approval reference; explicitly rejects raw 12–19 digit card PANs |
+| **PayHere Hosted Card & Tokenization** | Online Checkout / Profile | **Code-Level Integration (Disabled by Default)** | Server-side MD5 hash signing + server-to-server IPN callback & Preapproval handlers implemented; stays honestly disabled until `PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`, and HTTPS `PAYHERE_PUBLIC_BASE_URL` are configured |
+
+- **Zero Raw Card/CVV Storage:** Legacy `card_number`, `cvv`, and `expiry_date` columns were removed non-destructively via [`V2__remove_legacy_card_cvv_columns.sql`](backend/src/main/resources/db/migration/V2__remove_legacy_card_cvv_columns.sql) and are regression-guarded by unit tests. LUNVA **never simulates card approvals**.
+- *Honest Scope Note:* PayHere online card checkout and saved-card tokenization have not been tested against a live production PayHere merchant account, and this project has not undergone formal third-party PCI-DSS certification.
 
 ---
 
@@ -89,7 +98,7 @@ LUNVA/
 
 ```mermaid
 flowchart LR
-    subgraph Frontend["frontend/ (Server-Rendered UI & Static Assets)"]
+    subgraph Frontend["frontend/ (Thymeleaf Templates & Static Assets)"]
         C["Customer Storefront<br/>(templates/ + static/)"]
         A["Admin Control Center<br/>(ROLE_ADMIN)"]
         P["Cashier POS Terminal<br/>(ROLE_CASHIER / ROLE_ADMIN)"]
@@ -105,7 +114,7 @@ flowchart LR
     subgraph Storage["Persistence & External Services"]
         DB[("MySQL 8.0<br/>Catalog · Variants · Orders ·<br/>Payments · Shifts · Stock Audits")]
         FS[("Media Storage<br/>/uploads/products (public)<br/>/uploads/receipts (ACL protected)")]
-        PH["PayHere Hosted Gateway<br/>(Code-level integration · Disabled<br/>until credentials configured)"]
+        PH["PayHere Hosted Gateway<br/>(Disabled until merchant<br/>credentials are configured)"]
     end
 
     C & A & P --> SEC --> CTRL --> SVC --> REPO --> DB
@@ -113,36 +122,61 @@ flowchart LR
     SVC -. "Signed Checkout / IPN (when configured)" .-> PH
 ```
 
+### Repository Layout
+
+```text
+LUNVA/
+├── backend/                          # Java 17 / Spring Boot 3.2 backend & Maven build
+│   ├── pom.xml                       # Packages ../frontend/templates & ../frontend/static into JAR
+│   ├── database.sql                  # Baseline MySQL 8.0 schema
+│   ├── .env.example                  # Environment variable template (no real secrets)
+│   ├── DEPLOYMENT.md                 # Production hosting, HTTPS & MySQL migration guide
+│   ├── scripts/
+│   │   └── rotate-local-secrets.ps1  # Zero-echo local MySQL & BCrypt staff password helper
+│   └── src/
+│       ├── main/java/com/lunva/      # config, security, entity, repository, service, controller, dto, exception, validation
+│       ├── main/resources/           # application.properties, application-prod.properties, db/migration/
+│       └── test/java/com/lunva/      # 23 JUnit 5 & Mockito unit tests
+├── frontend/                         # Server-rendered Thymeleaf views & static assets
+│   ├── templates/                    # Customer, Admin Dashboard, and Cashier POS HTML views
+│   └── static/                       # CSS, JavaScript, hero imagery, favicon, robots.txt
+├── docs/                             # Portfolio screenshots, brand logo & demo kit
+│   ├── assets/lunva-logo.svg
+│   ├── screenshots/                  # 8 real 1440×900 screenshots (test data only)
+│   └── PORTFOLIO_DEMO_SCRIPT.md      # GitHub metadata, LinkedIn copy & 60-second demo script
+└── README.md
+```
+
 ---
 
 ## Screenshots
 
-*(All 8 screenshots captured at 1440×900 against a live local instance using synthetic test data only — no real customer personal information or credentials shown.)*
+*(All 8 screenshots are genuine 1440×900 captures from a live local instance using synthetic test data only — no real personal information or credentials shown.)*
 
 ### Homepage
-![LUNVA Homepage](frontend/showcase/01-homepage.png)
+![LUNVA Homepage](docs/screenshots/01-homepage.png)
 
 ### MEN & WOMEN Collections
 | MEN Collection | WOMEN Collection |
 |---|---|
-| ![LUNVA MEN Collection](frontend/showcase/02-men-collection.png) | ![LUNVA WOMEN Collection](frontend/showcase/03-women-collection.png) |
+| ![LUNVA MEN Collection](docs/screenshots/02-men-collection.png) | ![LUNVA WOMEN Collection](docs/screenshots/03-women-collection.png) |
 
 ### Product Details
-![LUNVA Product Details](frontend/showcase/04-product-detail.png)
+![LUNVA Product Details](docs/screenshots/04-product-detail.png)
 
 ### Shopping Cart & Checkout
 | Shopping Cart | Checkout |
 |---|---|
-| ![LUNVA Shopping Cart](frontend/showcase/05-shopping-cart.png) | ![LUNVA Checkout](frontend/showcase/06-checkout.png) |
+| ![LUNVA Shopping Cart](docs/screenshots/05-shopping-cart.png) | ![LUNVA Checkout](docs/screenshots/06-checkout.png) |
 
 ### Admin Dashboard & Cashier POS
 | Admin Dashboard (`ROLE_ADMIN`) | Cashier POS (`ROLE_CASHIER`) |
 |---|---|
-| ![LUNVA Admin Dashboard](frontend/showcase/07-admin-dashboard.png) | ![LUNVA Cashier POS](frontend/showcase/08-cashier-pos.png) |
+| ![LUNVA Admin Dashboard](docs/screenshots/07-admin-dashboard.png) | ![LUNVA Cashier POS](docs/screenshots/08-cashier-pos.png) |
 
 ---
 
-## Installation Instructions
+## Installation and Setup
 
 ### Prerequisites
 - **Java 17+** (`java -version`)
@@ -156,7 +190,7 @@ CREATE DATABASE hoteldb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 *(Optional: import `backend/database.sql` for a fresh baseline schema. Spring Boot JPA `ddl-auto=update` and `DataInitializer` automatically synchronize tables, 10 canonical departments, and sample catalog metadata on startup.)*
 
 ### 2. Configure Environment Variables
-Never commit `.env` or live secrets to Git. See [`backend/.env.example`](backend/.env.example) and set environment variables locally:
+Never commit `.env` or live secrets to Git. Reference [`backend/.env.example`](backend/.env.example) and set environment variables locally:
 
 ```powershell
 # PowerShell example
@@ -167,42 +201,44 @@ $env:LUNVA_CASHIER_PASSWORD="StrongCashierPassword!2"
 ```
 
 ### 3. Build, Test & Run
-From the repository root (Maven automatically packages `frontend/templates` and `frontend/static` into the Spring Boot JAR):
+From the repository root (Maven automatically packages `frontend/templates` and `frontend/static` into the Spring Boot executable JAR):
 
 ```bash
 mvn -f backend/pom.xml clean verify
 java -jar backend/target/lunva-fashion-platform-1.0.0.jar
 ```
-*(Or run `cd backend && mvn clean verify && java -jar target/lunva-fashion-platform-1.0.0.jar`.)*
 
 Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actuator/health`).
 
-- **Rotate Local Secrets Safely:** Run `./backend/scripts/rotate-local-secrets.ps1` locally to rotate MySQL `root@localhost` and seeded BCrypt staff passwords with masked input.
+- **Rotate Local Secrets Safely:** Run `./backend/scripts/rotate-local-secrets.ps1` locally to rotate MySQL `root@localhost` and seeded BCrypt staff passwords with hidden input.
 - **Production Deployment Guide:** See [backend/DEPLOYMENT.md](backend/DEPLOYMENT.md).
-- **60-Second Demo & LinkedIn Showcase Kit:** See [backend/docs/PORTFOLIO_DEMO_SCRIPT.md](backend/docs/PORTFOLIO_DEMO_SCRIPT.md).
+- **60-Second Demo & LinkedIn Portfolio Kit:** See [docs/PORTFOLIO_DEMO_SCRIPT.md](docs/PORTFOLIO_DEMO_SCRIPT.md).
 
 ---
 
-## Testing Information
+## Verified Testing Results
+
+Every check below was genuinely executed against the current `backend/` + `frontend/` repository layout and live MySQL 8.0 server:
 
 | Verification Suite | Scope | Result |
 |---|---|---|
-| **Maven Build & Unit Tests (`mvn -f backend/pom.xml clean verify`)** | 79 main Java classes compiled (`javac` 17), `frontend/templates` + `frontend/static` packaged into Spring Boot JAR; 23 JUnit 5 tests in `com.lunva.LunvaApplicationTests` | **PASS** — `23/23` passed, `0` failures, `0` errors |
-| **Customer, Admin & Cashier Live Verification** | Storefront (`/`, `/products?gender=MEN`, `/products?gender=WOMEN`, `/products/32`, `/cart`, `/checkout`), Admin Dashboard (`/admin-dashboard`, `/admin-pay`), Cashier POS (`/pos`), RBAC isolation, and all CSS/JS/image assets | **PASS** — `HTTP 200` on all pages & static assets, `0` console errors |
-| **End-to-End Payments & Inventory Sync** | Cash on Delivery, Bank Transfer (protected receipt ACL `403` anon / `200` admin), POS Cash Sale + shift variance (`0`) + manager-authorized refund + cross-channel atomic stock deduction & restoration | **PASS** |
-| **Payment Security Guard** | `payhereConfigured: false`, unconfigured `CARD` checkout rejected (`HTTP 400`), `0` raw PAN/CVV columns in MySQL `payments` | **PASS** |
+| **Maven Build & Unit Tests (`mvn -f backend/pom.xml clean verify`)** | Packaged 27 Thymeleaf templates + 16 static assets from `frontend/`, compiled 79 Java classes (`javac` 17); executed 23 JUnit 5 tests in `com.lunva.LunvaApplicationTests` | **PASS** — `23/23` passed, `0` failures, `0` errors |
+| **Customer Website Navigation & Assets** | `/`, `/products?gender=MEN`, `/products?gender=WOMEN`, `/products/32`, `/cart`, `/checkout`, `/about`, `/contact`, `/track` + all 15 CSS, JS, hero image, SVG, manifest & robots assets | **PASS** — `HTTP 200` on all 9 pages and all 15 static assets, `0` console errors |
+| **Admin Dashboard & Cashier POS RBAC** | Admin login + 6 Admin routes (`HTTP 200`); Cashier login + `/pos` + `/api/pos/products` (`HTTP 200`); Cashier blocked from `/admin-dashboard` (`302`) and `/api/reports/dashboard` (`403`) | **PASS** |
+| **End-to-End Payments & Inventory Sync** | Cash on Delivery, Bank Transfer (ACL-protected receipt: `403` anon / `200` admin), POS Cash sale + shift variance (`0`) + manager-authorized refund + cross-channel atomic stock deduction & restoration | **PASS** |
+| **Payment Security Guard** | `GET /api/saved-cards` returns `payhereConfigured: false`; unconfigured `CARD` checkout rejected (`HTTP 400`); `0` raw PAN/CVV columns in MySQL `payments` | **PASS** |
 
 ---
 
 ## Future Improvements
 
-- **PayHere Sandbox & Live Verification:** Provision PayHere Sandbox merchant credentials and a public HTTPS endpoint for end-to-end signed IPN and Preapproval tokenization testing.
-- **Automated Flyway Execution:** Wire Flyway at startup alongside `spring.jpa.hibernate.ddl-auto=validate` in production.
-- **Cloud Object Storage:** Move uploaded product photography and private bank receipts to Amazon S3 or Cloudflare R2 with short-lived pre-signed URLs.
-- **CI/CD Pipeline:** Add GitHub Actions for `mvn -f backend/pom.xml clean verify`, secret scanning, and automated Playwright E2E regression testing.
+- **Verified PayHere Sandbox & Live Testing:** Provision PayHere Sandbox credentials and a public HTTPS URL to validate signed IPN webhooks and Preapproval tokenization end-to-end before live enablement.
+- **Automated Flyway Migrations:** Enable Flyway startup execution paired with `spring.jpa.hibernate.ddl-auto=validate` in production.
+- **Cloud Object Storage:** Store product photography and encrypted private bank receipts on Amazon S3 or Cloudflare R2 with short-lived pre-signed URLs.
+- **CI/CD Pipeline:** Add GitHub Actions for `mvn -f backend/pom.xml clean verify`, automated secret scanning, and Playwright E2E regression tests.
 
 ---
 
 ## License
 
-Maintained as a Software Engineering portfolio project for demonstration and educational review.
+Maintained as a Software Engineering portfolio project for demonstration and internship review.

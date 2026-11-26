@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Interactive local credential rotation helper for LUNVA Fashion Platform.
 .DESCRIPTION
