@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="backend/docs/assets/lunva-logo.svg" alt="LUNVA — Defined by Elegance" width="100%" />
+  <img src="docs/showcase/assets/lunva-logo.svg" alt="LUNVA — Defined by Elegance" width="100%" />
 </p>
 
 <h1 align="center">LUNVA Fashion E-Commerce System</h1>
@@ -25,7 +25,8 @@
   <a href="#key-features">Features</a> &bull;
   <a href="#payment-system-overview">Payments</a> &bull;
   <a href="#project-architecture">Architecture</a> &bull;
-  <a href="#screenshots">Screenshots</a> &bull;
+  <a href="#project-gallery">Gallery</a> &bull;
+  <a href="#60-second-demonstration">60s Demo</a> &bull;
   <a href="#installation-and-setup">Setup</a> &bull;
   <a href="#verified-testing-results">Test Results</a>
 </p>
@@ -131,11 +132,9 @@ LUNVA/
 │   ├── database.sql                  # Baseline MySQL 8.0 schema
 │   ├── scripts/
 │   │   └── rotate-local-secrets.ps1  # Zero-echo local MySQL & BCrypt staff password helper
-│   ├── docs/                         # Deployment guide, 8 screenshots, brand logo & demo kit
-│   │   ├── DEPLOYMENT.md
-│   │   ├── PORTFOLIO_DEMO_SCRIPT.md
-│   │   ├── assets/lunva-logo.svg
-│   │   └── screenshots/              # 8 real 1440×900 screenshots (test data only)
+│   ├── docs/
+│   │   ├── DEPLOYMENT.md             # Production hosting, HTTPS & MySQL migration guide
+│   │   └── PORTFOLIO_DEMO_SCRIPT.md  # Legacy quick-reference kit
 │   └── src/
 │       ├── main/java/com/lunva/      # config, security, entity, repository, service, controller, dto, exception, validation
 │       ├── main/resources/           # application.properties, application-prod.properties, db/migration/
@@ -144,7 +143,13 @@ LUNVA/
 │   ├── templates/                    # Customer, Admin Dashboard, and Cashier POS HTML views
 │   ├── static/                       # CSS, JavaScript, hero imagery, favicon, robots.txt
 │   └── README.md                     # Frontend module documentation
-├── README.md                         # Project overview & setup guide
+├── docs/
+│   └── showcase/                     # Portfolio media & video kit (test data only)
+│       ├── assets/lunva-logo.svg     # Brand wordmark banner
+│       ├── screenshots/              # 9 real 1440×900 application screenshots
+│       ├── lunva-60s-showcase.html   # Interactive 60s showcase player + 1-click HD WebM exporter
+│       └── DEMO_VIDEO_PLAN.md        # 60s video storyboard, captions & LinkedIn showcase copy
+├── README.md                         # Project overview, gallery & setup guide
 ├── SRS_LUNVA_Fashion.docx            # Software Requirements Specification (IEEE 830)
 ├── .gitignore                        # Excludes build outputs, backups, uploads & secrets
 └── .env.example                      # Environment variable template (no real secrets)
@@ -152,30 +157,47 @@ LUNVA/
 
 ---
 
-## Screenshots
+## Project Gallery
 
-*(All 8 screenshots are genuine 1440×900 captures from a live local instance using synthetic test data only — no real personal information or credentials shown.)*
+*(All 9 screenshots are genuine 1440×900 captures from a live local LUNVA instance using safe test data only — no real customer personal information or credentials shown.)*
 
 ### Homepage
-![LUNVA Homepage](backend/docs/screenshots/01-homepage.png)
+![LUNVA Homepage](docs/showcase/screenshots/01-homepage.png)
 
 ### MEN & WOMEN Collections
 | MEN Collection | WOMEN Collection |
 |---|---|
-| ![LUNVA MEN Collection](backend/docs/screenshots/02-men-collection.png) | ![LUNVA WOMEN Collection](backend/docs/screenshots/03-women-collection.png) |
+| ![LUNVA MEN Collection](docs/showcase/screenshots/02-men-collection.png) | ![LUNVA WOMEN Collection](docs/showcase/screenshots/03-women-collection.png) |
 
-### Product Details
-![LUNVA Product Details](backend/docs/screenshots/04-product-detail.png)
-
-### Shopping Cart & Checkout
-| Shopping Cart | Checkout |
+### Product Details & Shopping Cart
+| Product Details | Shopping Cart |
 |---|---|
-| ![LUNVA Shopping Cart](backend/docs/screenshots/05-shopping-cart.png) | ![LUNVA Checkout](backend/docs/screenshots/06-checkout.png) |
+| ![LUNVA Product Details](docs/showcase/screenshots/04-product-detail.png) | ![LUNVA Shopping Cart](docs/showcase/screenshots/05-shopping-cart.png) |
 
-### Admin Dashboard & Cashier POS
-| Admin Dashboard (`ROLE_ADMIN`) | Cashier POS (`ROLE_CASHIER`) |
+### Checkout & Cashier POS
+| Multi-Step Checkout | Cashier POS Terminal (`ROLE_CASHIER`) |
 |---|---|
-| ![LUNVA Admin Dashboard](backend/docs/screenshots/07-admin-dashboard.png) | ![LUNVA Cashier POS](backend/docs/screenshots/08-cashier-pos.png) |
+| ![LUNVA Checkout](docs/showcase/screenshots/06-checkout.png) | ![LUNVA Cashier POS](docs/showcase/screenshots/09-cashier-pos.png) |
+
+### Admin Dashboard & Inventory Studio
+| Admin Dashboard (`ROLE_ADMIN`) | Admin Catalog & Inventory Studio |
+|---|---|
+| ![LUNVA Admin Dashboard](docs/showcase/screenshots/07-admin-dashboard.png) | ![LUNVA Admin Inventory](docs/showcase/screenshots/08-admin-inventory.png) |
+
+---
+
+## 60-Second Demonstration
+
+A complete 60-second portfolio walkthrough player (with smooth Ken Burns zoom, crossfade transitions, editorial captions, and a built-in **1-click 1080p `.webm` video exporter**) is included in [`docs/showcase/lunva-60s-showcase.html`](docs/showcase/lunva-60s-showcase.html), paired with the full storyboard and LinkedIn showcase kit in [`docs/showcase/DEMO_VIDEO_PLAN.md`](docs/showcase/DEMO_VIDEO_PLAN.md):
+
+| Window | Showcase Segment | Highlighted Features |
+|---|---|---|
+| **0–8s** | Introduction & Homepage | Brand reveal, 5-slide campaign hero, curated luxury storefront |
+| **8–18s** | MEN & WOMEN Collections | Dedicated gender divisions, 10 departments, multi-facet filters, publication gate |
+| **18–28s** | Product, Cart & Checkout | Colour/size variants, live stock, LKR bag totals, COD & ACL-protected Bank Transfer |
+| **28–42s** | Admin Dashboard & Inventory | Settled `PAID` revenue KPIs, Online vs. POS trends, 10-department inventory studio, SHA-256 duplicate guard |
+| **42–52s** | Cashier POS & Billing | SKU/barcode billing, cash tendering, EDC approval capture, shift variance & manager-authorized refunds |
+| **52–60s** | Tech Stack & LUNVA Ending | Java 17 · Spring Boot 3.2 · Spring Security 6 · MySQL 8.0 · 23/23 JUnit tests · GitHub link |
 
 ---
 
@@ -217,7 +239,7 @@ Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actua
 - **Software Requirements Specification:** See [SRS_LUNVA_Fashion.docx](SRS_LUNVA_Fashion.docx).
 - **Rotate Local Secrets Safely:** Run `./backend/scripts/rotate-local-secrets.ps1` locally to rotate MySQL `root@localhost` and seeded BCrypt staff passwords with hidden input.
 - **Production Deployment Guide:** See [backend/docs/DEPLOYMENT.md](backend/docs/DEPLOYMENT.md).
-- **60-Second Demo & LinkedIn Portfolio Kit:** See [backend/docs/PORTFOLIO_DEMO_SCRIPT.md](backend/docs/PORTFOLIO_DEMO_SCRIPT.md).
+- **60-Second Demo & LinkedIn Showcase Kit:** See [docs/showcase/DEMO_VIDEO_PLAN.md](docs/showcase/DEMO_VIDEO_PLAN.md).
 
 ---
 

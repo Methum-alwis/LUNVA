@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUNVA — 60-Second Portfolio Showcase Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --noir: #141414;
+      --ivory: #F7F5F1;
+      --gold: #B99A75;
+      --gold-light: #D5BD9F;
+      --muted: #A19B93;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0D0D0D;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    .stage-wrap {
+      width: min(1280px, 100%);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      background: var(--noir);
+      border: 1px solid rgba(185, 154, 117, 0.35);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls {
+      width: min(1280px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #171717;
+      border: 1px solid rgba(185, 154, 117, 0.25);
+    }
+    .btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    button {
+      background: #242424;
+      color: #FFFFFF;
+      border: 1px solid rgba(185, 154, 117, 0.4);
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    button:hover { background: #2F2B26; border-color: var(--gold); }
+    button.primary { background: var(--gold); color: #141414; border-color: var(--gold); }
+    button.primary:hover { background: var(--gold-light); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .timecode {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+    .timeline {
+      width: min(1280px, 100%);
+      height: 6px;
+      background: #242424;
+      cursor: pointer;
+      position: relative;
+    }
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+    .note {
+      width: min(1280px, 100%);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="stage" width="1920" height="1080"></canvas>
+  </div>
+
+  <div class="timeline" id="timeline" title="Click to scrub 0–60s">
+    <div class="timeline-fill" id="timelineFill"></div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button id="playBtn" class="primary">Play 60s Showcase</button>
+      <button id="restartBtn">Restart</button>
+      <button id="exportBtn">Export 60s HD Video (.webm)</button>
+    </div>
+    <div class="meta">
+      <span id="segLabel">0–8s · Introduction &amp; Homepage</span>
+      <span class="timecode" id="timecode">00.0s / 60.0s</span>
+    </div>
+  </div>
+
+  <p class="note">
+    Tip: Open this file via a local HTTP server (e.g., <code>npx serve docs/showcase</code> or VS Code Live Server) if your browser blocks canvas export from <code>file://</code>. Every frame uses genuine LUNVA application screenshots captured with safe test data only.
+  </p>
+
+  <script>
+    const TOTAL_DURATION = 60.0;
+    const FADE_SEC = 0.75;
+
+    // Exact 60-second portfolio video storyboard matching 0-8 / 8-18 / 18-28 / 28-42 / 42-52 / 52-60
+    const SCENES = [
+      {
+        type: 'intro', start: 0, end: 2.8,
+        eyebrow: 'SOFTWARE ENGINEERING PORTFOLIO SHOWCASE',
+        title: 'LUNVA',
+        subtitle: 'Full-Stack Luxury Fashion E-Commerce, Admin Suite & Cashier POS',
+        caption: 'Java 17 · Spring Boot 3.2 · Spring Security 6 · Thymeleaf · MySQL 8.0'
+      },
+      {
+        type: 'image', src: 'screenshots/01-homepage.png', start: 2.8, end: 8.0,
+        z0: 1.01, z1: 1.07, px0: 0, py0: 0, px1: -14, py1: -10,
+        eyebrow: '00:00 – 00:08 · STOREFRONT HOMEPAGE',
+        title: 'Editorial Luxury Storefront',
+        caption: 'Full-bleed campaign hero, curated departments, and responsive navigation on Spring Boot + Thymeleaf.'
+      },
+      {
+        type: 'image', src: 'screenshots/02-men-collection.png', start: 8.0, end: 13.0,
+        z0: 1.02, z1: 1.08, px0: -10, py0: 0, px1: 12, py1: -14,
+        eyebrow: '00:08 – 00:18 · MEN & WOMEN COLLECTIONS',
+        title: 'Curated MEN Collection',
+        caption: 'Dedicated gender divisions across 10 departments with multi-facet size, colour, price, and sort filters.'
+      },
+      {
+        type: 'image', src: 'screenshots/03-women-collection.png', start: 13.0, end: 18.0,
+        z0: 1.02, z1: 1.08, px0: 10, py0: 0, px1: -12, py1: -14,
+        eyebrow: '00:08 – 00:18 · MEN & WOMEN COLLECTIONS',
+        title: 'Curated WOMEN Collection',
+        caption: 'Strict publication gate hides draft and unverified items from customers and POS automatically.'
+      },
+      {
+        type: 'image', src: 'screenshots/04-product-detail.png', start: 18.0, end: 21.5,
+        z0: 1.01, z1: 1.06, px0: 0, py0: 0, px1: 10, py1: -8,
+        eyebrow: '00:18 – 00:28 · PRODUCT, CART & CHECKOUT',
+        title: 'Garment Detail & Live Stock',
+        caption: 'Multi-angle photography, colour variants, XS–XL sizing, live stock count, wishlist, and Add to Bag.'
+      },
+      {
+        type: 'image', src: 'screenshots/05-shopping-cart.png', start: 21.5, end: 24.8,
+        z0: 1.01, z1: 1.06, px0: -8, py0: 0, px1: 10, py1: -8,
+        eyebrow: '00:18 – 00:28 · PRODUCT, CART & CHECKOUT',
+        title: 'Shopping Bag & Delivery Estimator',
+        caption: 'Persistent cart with real-time LKR totals, promo codes, and Sri Lankan courier thresholds.'
+      },
+      {
+        type: 'image', src: 'screenshots/06-checkout.png', start: 24.8, end: 28.0,
+        z0: 1.01, z1: 1.06, px0: 8, py0: 0, px1: -8, py1: -10,
+        eyebrow: '00:18 – 00:28 · PRODUCT, CART & CHECKOUT',
+        title: 'Server-Verified Checkout',
+        caption: 'Authoritative LKR pricing, COD & ACL-protected Bank Transfer receipts, zero raw card/CVV storage.'
+      },
+      {
+        type: 'image', src: 'screenshots/07-admin-dashboard.png', start: 28.0, end: 35.0,
+        z0: 1.01, z1: 1.07, px0: -10, py0: 0, px1: 14, py1: -12,
+        eyebrow: '00:28 – 00:42 · ADMIN DASHBOARD & INVENTORY',
+        title: 'Executive Admin Control Center (ROLE_ADMIN)',
+        caption: 'Settled PAID revenue KPIs, Online vs. POS trends, MEN vs. WOMEN velocity, and CSV/PDF reporting.'
+      },
+      {
+        type: 'image', src: 'screenshots/08-admin-inventory.png', start: 35.0, end: 42.0,
+        z0: 1.02, z1: 1.07, px0: 10, py0: 0, px1: -12, py1: -14,
+        eyebrow: '00:28 – 00:42 · ADMIN DASHBOARD & INVENTORY',
+        title: 'Catalog, Inventory & Image Integrity',
+        caption: 'Atomic MySQL stock audits, draft/publish controls, and SHA-256 duplicate image protection.'
+      },
+      {
+        type: 'image', src: 'screenshots/09-cashier-pos.png', start: 42.0, end: 52.0,
+        z0: 1.01, z1: 1.07, px0: -12, py0: 0, px1: 14, py1: -10,
+        eyebrow: '00:42 – 00:52 · CASHIER POS & BILLING',
+        title: 'In-Store Cashier POS (ROLE_CASHIER)',
+        caption: 'SKU/barcode billing, cash tendering, EDC approval capture, shift reconciliation & manager-authorized refunds.'
+      },
+      {
+        type: 'outro', start: 52.0, end: 60.0,
+        eyebrow: '00:52 – 01:00 · ARCHITECTURE & ENGINEERING',
+        title: 'LUNVA',
+        subtitle: 'Defined by Elegance — Built for Omnichannel Scale',
+        stack: [
+          'Java 17 · Spring Boot 3.2',
+          'Spring Security 6 (RBAC · CSRF · BCrypt)',
+          'Spring Data JPA · MySQL 8.0',
+          'Thymeleaf · Tailwind CSS · ES6 JS',
+          '23/23 JUnit 5 Tests Passing (mvn clean verify)',
+          'Zero Raw Card/CVV Persistence'
+        ],
+        footer: 'github.com/Methum-alwis/LUNVA'
+      }
+    ];
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const timecodeEl = document.getElementById('timecode');
+    const segLabelEl = document.getElementById('segLabel');
+    const timelineEl = document.getElementById('timeline');
+    const timelineFillEl = document.getElementById('timelineFill');
+
+    const imgCache = new Map();
+    let playing = false;
+    let currentTime = 0;
+    let lastTs = null;
+    let exporting = false;
+
+    function loadImages() {
+      const promises = SCENES.filter(s => s.type === 'image').map(s => new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => { imgCache.set(s.src, img); resolve(); };
+        img.onerror = () => resolve();
+        img.src = s.src;
+      }));
+      return Promise.all(promises);
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function drawIntro(scene, localT, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createLinearGradient(0, 0, 1920, 1080);
+      g.addColorStop(0, '#111111'); g.addColorStop(0.55, '#1B1917'); g.addColorStop(1, '#0E0E0E');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
+
+      // Subtle gold frame
+      ctx.strokeStyle = 'rgba(185, 154, 117, 0.32)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, 1808, 968);
+
+      const p = easeInOut(Math.min(1, localT / 1.4));
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#B99A75';
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(scene.eyebrow, 960, 390 - (1 - p) * 20);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '400 132px "Cinzel", Georgia, serif';
+      ctx.fillText('L U N V A', 960, 540);
+
+      // Animated gold divider
+      const lineW = 540 * p;
+      ctx.fillStyle = '#B99A75';
+      ctx.fillRect(960 - lineW / 2, 582, lineW, 3);
+
+      ctx.fillStyle = '#E8E3DC';
+      ctx.font = '400 32px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(scene.subtitle, 960, 646);
+
+      ctx.fillStyle = '#A19B93';
+      ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(scene.caption, 960, 712);
+      ctx.restore();
+    }
+
+    function drawOutro(scene, localT, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createLinearGradient(0, 0, 1920, 1080);
+      g.addColorStop(0, '#111111'); g.addColorStop(0.5, '#1C1916'); g.addColorStop(1, '#0C0C0C');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
+
+      ctx.strokeStyle = 'rgba(185, 154, 117, 0.32)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, 1808, 968);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#B99A75';
+      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(scene.eyebrow, 960, 165);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '400 94px "Cinzel", Georgia, serif';
+      ctx.fillText('L U N V A', 960, 275);
+
+      ctx.fillStyle = '#D5BD9F';
+      ctx.font = '400 30px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(scene.subtitle, 960, 330);
+
+      // 2x3 Tech stack pill grid
+      const cols = 2, boxW = 640, boxH = 84, gapX = 36, gapY = 24;
+      const startX = 960 - (cols * boxW + gapX) / 2;
+      const startY = 400;
+      scene.stack.forEach((item, idx) => {
+        const delay = idx * 0.25;
+        const itemAlpha = Math.max(0, Math.min(1, (localT - delay) / 0.5));
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = startX + col * (boxW + gapX);
+        const y = startY + row * (boxH + gapY) + (1 - itemAlpha) * 14;
+        ctx.save();
+        ctx.globalAlpha = alpha * itemAlpha;
+        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+        ctx.strokeStyle = 'rgba(185, 154, 117, 0.42)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(x, y, boxW, boxH);
+        ctx.strokeRect(x, y, boxW, boxH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item, x + boxW / 2, y + 50);
+        ctx.restore();
+      });
+
+      ctx.fillStyle = '#B99A75';
+      ctx.fillRect(720, 776, 480, 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(scene.footer, 960, 840);
+      ctx.fillStyle = '#A19B93';
+      ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Full Source Code · Architecture · SRS Documentation · Verified Local Build', 960, 892);
+      ctx.restore();
+    }
+
+    function drawImageScene(scene, localT, alpha) {
+      const img = imgCache.get(scene.src);
+      const dur = scene.end - scene.start;
+      const p = Math.max(0, Math.min(1, localT / dur));
+      const ep = easeInOut(p);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#121212';
+      ctx.fillRect(0, 0, 1920, 1080);
+
+      if (img) {
+        const z = scene.z0 + (scene.z1 - scene.z0) * ep;
+        const px = scene.px0 + (scene.px1 - scene.px0) * ep;
+        const py = scene.py0 + (scene.py1 - scene.py0) * ep;
+        const baseScale = Math.max(1920 / img.width, 1080 / img.height);
+        const w = img.width * baseScale * z;
+        const h = img.height * baseScale * z;
+        const dx = (1920 - w) / 2 + px;
+        const dy = (1080 - h) / 2 + py;
+        ctx.drawImage(img, dx, dy, w, h);
+      }
+
+      // Editorial bottom vignette for crisp lower-third readability
+      const vig = ctx.createLinearGradient(0, 720, 0, 1080);
+      vig.addColorStop(0, 'rgba(15, 15, 15, 0)');
+      vig.addColorStop(0.45, 'rgba(15, 15, 15, 0.72)');
+      vig.addColorStop(1, 'rgba(12, 12, 12, 0.94)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 720, 1920, 360);
+
+      // Lower-third editorial card
+      const slideIn = easeInOut(Math.min(1, localT / 0.65));
+      const baseY = 855 + (1 - slideIn) * 26;
+      ctx.fillStyle = '#B99A75';
+      ctx.fillRect(88, baseY - 22, 4, 132);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#D5BD9F';
+      ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(scene.eyebrow, 114, baseY);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '500 46px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(scene.title, 114, baseY + 52);
+
+      ctx.fillStyle = '#DCD6CE';
+      ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(scene.caption, 114, baseY + 96);
+
+      // Top-right subtle brand watermark
+      ctx.fillStyle = 'rgba(20, 20, 20, 0.72)';
+      ctx.fillRect(1660, 36, 204, 48);
+      ctx.strokeStyle = 'rgba(185, 154, 117, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1660, 36, 204, 48);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '400 22px "Cinzel", Georgia, serif';
+      ctx.fillText('L U N V A', 1762, 68);
+      ctx.restore();
+    }
+
+    function renderFrame(t) {
+      ctx.fillStyle = '#0D0D0D';
+      ctx.fillRect(0, 0, 1920, 1080);
+
+      let activeIdx = SCENES.findIndex(s => t >= s.start && t < s.end);
+      if (activeIdx === -1) activeIdx = SCENES.length - 1;
+      const cur = SCENES[activeIdx];
+      const localT = Math.max(0, t - cur.start);
+
+      // Draw previous scene underneath during crossfade window
+      if (activeIdx > 0 && localT < FADE_SEC) {
+        const prev = SCENES[activeIdx - 1];
+        const prevLocal = prev.end - prev.start;
+        if (prev.type === 'intro') drawIntro(prev, prevLocal, 1);
+        else if (prev.type === 'outro') drawOutro(prev, prevLocal, 1);
+        else drawImageScene(prev, prevLocal, 1);
+      }
+
+      const alpha = activeIdx === 0 ? 1 : Math.min(1, localT / FADE_SEC);
+      if (cur.type === 'intro') drawIntro(cur, localT, alpha);
+      else if (cur.type === 'outro') drawOutro(cur, localT, alpha);
+      else drawImageScene(cur, localT, alpha);
+
+      // Subtle bottom progress bar baked into canvas
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(0, 1072, 1920, 8);
+      ctx.fillStyle = '#B99A75';
+      ctx.fillRect(0, 1072, 1920 * Math.min(1, t / TOTAL_DURATION), 8);
+
+      timecodeEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / 60.0s`;
+      timelineFillEl.style.width = `${(t / TOTAL_DURATION) * 100}%`;
+      segLabelEl.textContent = cur.title;
+    }
+
+    function tick(ts) {
+      if (!playing) { lastTs = null; return; }
+      if (lastTs == null) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+      currentTime += dt;
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = TOTAL_DURATION;
+        renderFrame(currentTime);
+        playing = false;
+        playBtn.textContent = 'Play 60s Showcase';
+        return;
+      }
+      renderFrame(currentTime);
+      requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (exporting) return;
+      if (currentTime >= TOTAL_DURATION) currentTime = 0;
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play 60s Showcase';
+      if (playing) requestAnimationFrame(tick);
+    });
+
+    restartBtn.addEventListener('click', () => {
+      if (exporting) return;
+      currentTime = 0;
+      playing = true;
+      playBtn.textContent = 'Pause';
+      lastTs = null;
+      requestAnimationFrame(tick);
+    });
+
+    timelineEl.addEventListener('click', e => {
+      if (exporting) return;
+      const rect = timelineEl.getBoundingClientRect();
+      currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * TOTAL_DURATION;
+      renderFrame(currentTime);
+    });
+
+    exportBtn.addEventListener('click', () => {
+      if (exporting) return;
+      if (typeof MediaRecorder === 'undefined') {
+        alert('MediaRecorder is not supported in this browser. Open in Chrome or Edge to export WebM video.');
+        return;
+      }
+      exporting = true;
+      exportBtn.disabled = true;
+      playBtn.disabled = true;
+      restartBtn.disabled = true;
+      exportBtn.textContent = 'Recording 60s Video...';
+
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+      const chunks = [];
+      rec.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'LUNVA_60s_Portfolio_Showcase.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+        exporting = false;
+        exportBtn.disabled = false;
+        playBtn.disabled = false;
+        restartBtn.disabled = false;
+        exportBtn.textContent = 'Export 60s HD Video (.webm)';
+      };
+
+      currentTime = 0;
+      playing = true;
+      lastTs = null;
+      rec.start();
+
+      function exportLoop(ts) {
+        if (lastTs == null) lastTs = ts;
+        const dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        currentTime += dt;
+        renderFrame(Math.min(currentTime, TOTAL_DURATION));
+        if (currentTime >= TOTAL_DURATION) {
+          playing = false;
+          rec.stop();
+          return;
+        }
+        requestAnimationFrame(exportLoop);
+      }
+      requestAnimationFrame(exportLoop);
+    });
+
+    loadImages().then(() => renderFrame(0));
+  </script>
+</body>
+</html>
