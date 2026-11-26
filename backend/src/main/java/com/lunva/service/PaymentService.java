@@ -162,7 +162,7 @@ public class PaymentService {
             throw new IllegalArgumentException("Only JPG, PNG, WEBP, or PDF bank transfer receipts are accepted.");
         }
         try {
-            Path dir = Paths.get("uploads", "receipts").toAbsolutePath().normalize();
+            Path dir = com.lunva.config.WebMediaConfig.resolveUploadsDir("receipts");
             Files.createDirectories(dir);
             String filename = "slip-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8) + ext;
             Path dest = dir.resolve(filename).normalize();

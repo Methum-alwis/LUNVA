@@ -263,7 +263,7 @@ public class ProductImageService {
         String fileHash = computeSha256Hex(fileBytes);
         assertNoCrossProductHashDuplicate(productId, fileHash);
 
-        Path dir = Paths.get("uploads", "products", "product-" + product.getId()).toAbsolutePath().normalize();
+        Path dir = com.lunva.config.WebMediaConfig.resolveUploadsDir("products", "product-" + product.getId());
         Files.createDirectories(dir);
 
         String variantPart = variantId != null ? ("v" + variantId + "-") : "";
@@ -757,7 +757,7 @@ public class ProductImageService {
                 .filter(u -> u.startsWith("/uploads/"))
                 .map(ProductImageService::normalizeImageUrl)
                 .collect(Collectors.toSet());
-        Path uploadsDir = Paths.get("uploads", "products").toAbsolutePath().normalize();
+        Path uploadsDir = com.lunva.config.WebMediaConfig.resolveUploadsDir("products");
         if (Files.exists(uploadsDir)) {
             try (Stream<Path> walk = Files.walk(uploadsDir)) {
                 Path baseRoot = Paths.get("").toAbsolutePath().normalize();

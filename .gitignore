@@ -1,5 +1,6 @@
 # Build output
 target/
+backend/target/
 out/
 build/
 
@@ -23,11 +24,15 @@ application-local.properties
 application-secret*.properties
 .env
 .env.*
+backend/.env
+backend/.env.*
 !.env.example
+!backend/.env.example
 
 # Local backups, uploads & secrets
 backups/
 uploads/
+backend/uploads/
 *.sql.bak
 *.dump
 *.pem
@@ -39,6 +44,7 @@ uploads/
 
 # Dependencies, JVM crash dumps & temp files
 node_modules/
+package-lock.json
 hs_err_pid*
 *.hprof
 *.tmp

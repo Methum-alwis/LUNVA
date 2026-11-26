@@ -311,7 +311,7 @@ public class PaymentController {
             return ResponseEntity.status(403).build();
         }
         try {
-            Path dir = Paths.get("uploads", "receipts").toAbsolutePath().normalize();
+            Path dir = com.lunva.config.WebMediaConfig.resolveUploadsDir("receipts");
             Path target = dir.resolve(filename).normalize();
             if (!target.startsWith(dir) || !Files.exists(target) || !Files.isRegularFile(target)) {
                 return ResponseEntity.notFound().build();

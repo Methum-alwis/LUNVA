@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Interactive local credential rotation helper for LUNVA Fashion Platform.
 .DESCRIPTION
@@ -17,8 +17,12 @@ param(
     [string]$DbHost   = "127.0.0.1",
     [int]$DbPort      = 3306,
     [string]$DbUser   = "root",
-    [string]$JarPath  = "target\lunva-fashion-platform-1.0.0.jar"
+    [string]$JarPath  = "backend\target\lunva-fashion-platform-1.0.0.jar"
 )
+
+if (-not (Test-Path $JarPath) -and (Test-Path "target\lunva-fashion-platform-1.0.0.jar")) {
+    $JarPath = "target\lunva-fashion-platform-1.0.0.jar"
+}
 
 $ErrorActionPreference = "Stop"
 
@@ -100,8 +104,8 @@ if ($rotateDb -match '^[Yy]') {
 $rotateStaff = Read-Host "`nRotate seeded BCrypt passwords for admin@lunva.lk & cashier@lunva.lk now? (Y/N)"
 if ($rotateStaff -match '^[Yy]') {
     if (-not (Test-Path $JarPath)) {
-        Write-Host "[INFO] JAR not found at $JarPath — building with 'mvn -q package -DskipTests'..." -ForegroundColor Yellow
-        mvn -q package -DskipTests
+        Write-Host "[INFO] JAR not found at $JarPath — building with Maven..." -ForegroundColor Yellow
+        if (Test-Path "backend\pom.xml") { mvn -f backend\pom.xml -q package -DskipTests } else { mvn -q package -DskipTests }
         if ($LASTEXITCODE -ne 0) { throw "Maven package failed." }
     }
 
