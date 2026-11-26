@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/lunva-logo.svg" alt="LUNVA — Defined by Elegance" width="100%" />
+  <img src="backend/docs/assets/lunva-logo.svg" alt="LUNVA — Defined by Elegance" width="100%" />
 </p>
 
 <h1 align="center">LUNVA Fashion E-Commerce System</h1>
@@ -129,22 +129,25 @@ LUNVA/
 ├── backend/                          # Java 17 / Spring Boot 3.2 backend & Maven build
 │   ├── pom.xml                       # Packages ../frontend/templates & ../frontend/static into JAR
 │   ├── database.sql                  # Baseline MySQL 8.0 schema
-│   ├── .env.example                  # Environment variable template (no real secrets)
-│   ├── DEPLOYMENT.md                 # Production hosting, HTTPS & MySQL migration guide
 │   ├── scripts/
 │   │   └── rotate-local-secrets.ps1  # Zero-echo local MySQL & BCrypt staff password helper
+│   ├── docs/                         # Deployment guide, 8 screenshots, brand logo & demo kit
+│   │   ├── DEPLOYMENT.md
+│   │   ├── PORTFOLIO_DEMO_SCRIPT.md
+│   │   ├── assets/lunva-logo.svg
+│   │   └── screenshots/              # 8 real 1440×900 screenshots (test data only)
 │   └── src/
 │       ├── main/java/com/lunva/      # config, security, entity, repository, service, controller, dto, exception, validation
 │       ├── main/resources/           # application.properties, application-prod.properties, db/migration/
 │       └── test/java/com/lunva/      # 23 JUnit 5 & Mockito unit tests
 ├── frontend/                         # Server-rendered Thymeleaf views & static assets
 │   ├── templates/                    # Customer, Admin Dashboard, and Cashier POS HTML views
-│   └── static/                       # CSS, JavaScript, hero imagery, favicon, robots.txt
-├── docs/                             # Portfolio screenshots, brand logo & demo kit
-│   ├── assets/lunva-logo.svg
-│   ├── screenshots/                  # 8 real 1440×900 screenshots (test data only)
-│   └── PORTFOLIO_DEMO_SCRIPT.md      # GitHub metadata, LinkedIn copy & 60-second demo script
-└── README.md
+│   ├── static/                       # CSS, JavaScript, hero imagery, favicon, robots.txt
+│   └── README.md                     # Frontend module documentation
+├── README.md                         # Project overview & setup guide
+├── SRS_LUNVA_Fashion.docx            # Software Requirements Specification (IEEE 830)
+├── .gitignore                        # Excludes build outputs, backups, uploads & secrets
+└── .env.example                      # Environment variable template (no real secrets)
 ```
 
 ---
@@ -154,25 +157,25 @@ LUNVA/
 *(All 8 screenshots are genuine 1440×900 captures from a live local instance using synthetic test data only — no real personal information or credentials shown.)*
 
 ### Homepage
-![LUNVA Homepage](docs/screenshots/01-homepage.png)
+![LUNVA Homepage](backend/docs/screenshots/01-homepage.png)
 
 ### MEN & WOMEN Collections
 | MEN Collection | WOMEN Collection |
 |---|---|
-| ![LUNVA MEN Collection](docs/screenshots/02-men-collection.png) | ![LUNVA WOMEN Collection](docs/screenshots/03-women-collection.png) |
+| ![LUNVA MEN Collection](backend/docs/screenshots/02-men-collection.png) | ![LUNVA WOMEN Collection](backend/docs/screenshots/03-women-collection.png) |
 
 ### Product Details
-![LUNVA Product Details](docs/screenshots/04-product-detail.png)
+![LUNVA Product Details](backend/docs/screenshots/04-product-detail.png)
 
 ### Shopping Cart & Checkout
 | Shopping Cart | Checkout |
 |---|---|
-| ![LUNVA Shopping Cart](docs/screenshots/05-shopping-cart.png) | ![LUNVA Checkout](docs/screenshots/06-checkout.png) |
+| ![LUNVA Shopping Cart](backend/docs/screenshots/05-shopping-cart.png) | ![LUNVA Checkout](backend/docs/screenshots/06-checkout.png) |
 
 ### Admin Dashboard & Cashier POS
 | Admin Dashboard (`ROLE_ADMIN`) | Cashier POS (`ROLE_CASHIER`) |
 |---|---|
-| ![LUNVA Admin Dashboard](docs/screenshots/07-admin-dashboard.png) | ![LUNVA Cashier POS](docs/screenshots/08-cashier-pos.png) |
+| ![LUNVA Admin Dashboard](backend/docs/screenshots/07-admin-dashboard.png) | ![LUNVA Cashier POS](backend/docs/screenshots/08-cashier-pos.png) |
 
 ---
 
@@ -190,7 +193,7 @@ CREATE DATABASE hoteldb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 *(Optional: import `backend/database.sql` for a fresh baseline schema. Spring Boot JPA `ddl-auto=update` and `DataInitializer` automatically synchronize tables, 10 canonical departments, and sample catalog metadata on startup.)*
 
 ### 2. Configure Environment Variables
-Never commit `.env` or live secrets to Git. Reference [`backend/.env.example`](backend/.env.example) and set environment variables locally:
+Never commit `.env` or live secrets to Git. Reference [`.env.example`](.env.example) and set environment variables locally:
 
 ```powershell
 # PowerShell example
@@ -210,9 +213,11 @@ java -jar backend/target/lunva-fashion-platform-1.0.0.jar
 
 Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actuator/health`).
 
+- **Frontend Module Guide:** See [frontend/README.md](frontend/README.md).
+- **Software Requirements Specification:** See [SRS_LUNVA_Fashion.docx](SRS_LUNVA_Fashion.docx).
 - **Rotate Local Secrets Safely:** Run `./backend/scripts/rotate-local-secrets.ps1` locally to rotate MySQL `root@localhost` and seeded BCrypt staff passwords with hidden input.
-- **Production Deployment Guide:** See [backend/DEPLOYMENT.md](backend/DEPLOYMENT.md).
-- **60-Second Demo & LinkedIn Portfolio Kit:** See [docs/PORTFOLIO_DEMO_SCRIPT.md](docs/PORTFOLIO_DEMO_SCRIPT.md).
+- **Production Deployment Guide:** See [backend/docs/DEPLOYMENT.md](backend/docs/DEPLOYMENT.md).
+- **60-Second Demo & LinkedIn Portfolio Kit:** See [backend/docs/PORTFOLIO_DEMO_SCRIPT.md](backend/docs/PORTFOLIO_DEMO_SCRIPT.md).
 
 ---
 
