@@ -139,6 +139,7 @@ java -jar target/lunva-fashion-platform-1.0.0.jar
 Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actuator/health`).
 
 For production hosting (Docker, Railway / DigitalOcean, HTTPS, MySQL backup/migration, and PayHere cutover), see **[DEPLOYMENT.md](DEPLOYMENT.md)**.  
+To rotate local MySQL and seeded staff (`admin@lunva.lk` / `cashier@lunva.lk`) BCrypt passwords safely without echoing or committing credentials, run `./scripts/rotate-local-secrets.ps1`.  
 For a ready-to-record 60-second portfolio walkthrough and LinkedIn post draft, see **[docs/PORTFOLIO_DEMO_SCRIPT.md](docs/PORTFOLIO_DEMO_SCRIPT.md)**.
 
 ---
@@ -149,7 +150,7 @@ All checks below were executed directly against the refactored `com.lunva` codeb
 
 | Verification Suite | Scope | Result |
 |---|---|---|
-| **Maven Build & Unit Tests (`mvn clean verify`)** | 78 main Java classes compiled (`javac` 17); 21 JUnit 5 tests in `com.lunva.LunvaApplicationTests` (security guards, zero raw card/CVV reflection guard, PayHere signature verification, saved-card tokenization, POS/inventory rules) | **PASS** — `21/21` passed, `0` failures, `0` errors |
+| **Maven Build & Unit Tests (`mvn clean verify`)** | 79 main Java classes compiled (`javac` 17); 23 JUnit 5 tests in `com.lunva.LunvaApplicationTests` (security guards, zero raw card/CVV reflection guard, BCrypt staff rotation policy, PayHere signature verification, saved-card tokenization, POS/inventory rules) | **PASS** — `23/23` passed, `0` failures, `0` errors |
 | **Headless Chrome Rendering & Console Check (1440×900)** | Homepage, MEN Collection, WOMEN Collection, Product Detail, Admin Dashboard, Cashier POS | **PASS** — `0` console/runtime errors, `0` horizontal overflow |
 | **Static & Live Asset Integrity** | 25 live HTML routes, 4 external JS files + 47 inline `<script>` blocks, 33 external storefront images, 13 static CSS/JS assets | **PASS** — `0` JS syntax errors, `0` broken images/assets, `0` Thymeleaf leaks |
 | **End-to-End Cash on Delivery (COD)** | Checkout (`POST /api/checkout/place-order`) → cross-channel stock deduction (`17/12 → 16/11`) → printable invoice (`/payment/success/{id}`) → Admin cancel & stock restore (`16/11 → 17/12`) | **PASS** |

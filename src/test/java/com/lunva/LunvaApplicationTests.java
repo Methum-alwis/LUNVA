@@ -777,4 +777,64 @@ class LunvaApplicationTests {
         assertTrue(com.lunva.validation.InputSanitizer.looksLikeRawCardPan("4111-1111-1111-1111"));
         assertFalse(com.lunva.validation.InputSanitizer.looksLikeRawCardPan("EDC-482910"));
     }
+
+    @Test
+    void staffPasswordPolicyRejectsWeakAndUnsafePasswords() {
+        String email = "admin@lunva.lk";
+        assertDoesNotThrow(() -> com.lunva.config.StaffPasswordRotationRunner.validateStrength("Kq7!vR2#xLp9Zt", email));
+        for (String bad : new String[] {
+                "short1!A", "alllowercase-and-long1!", "NoSymbolsHere12345", "NoDigits-Anywhere!!",
+                "has space Kq7!vR2#xLp", "Quote'Kq7!vR2#xLp9", "Contains-lunva-Kq7!vR2#9",
+                "Admin-Kq7!vR2#xLp9Zt", "A1!" + "a".repeat(80) }) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> com.lunva.config.StaffPasswordRotationRunner.validateStrength(bad, email),
+                    "Weak or unsafe password must be rejected");
+        }
+    }
+
+    @Test
+    void staffPasswordRotationHashesWithBcryptAndNeverStoresPlaintext() {
+        var encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+        String oldAdmin = "Old-Admin-Fixture#1";
+        String oldCashier = "Old-Cashier-Fixture#2";
+        String newAdmin = "Kq7!vR2#xLp9Zt";
+        String newCashier = "Wm4@bN8^eHs6Yc";
+
+        var repo = mock(com.lunva.repository.UserRepository.class);
+        User admin = new User("LUNVA", "Executive", "admin@lunva.lk", encoder.encode(oldAdmin));
+        User cashier = new User("Nethmi", "Silva", "cashier@lunva.lk", encoder.encode(oldCashier));
+        when(repo.findByEmail("admin@lunva.lk")).thenReturn(Optional.of(admin));
+        when(repo.findByEmail("cashier@lunva.lk")).thenReturn(Optional.of(cashier));
+
+        var runner = new com.lunva.config.StaffPasswordRotationRunner(repo, encoder, null, newAdmin, newCashier);
+        assertEquals(0, runner.rotateAll());
+        verify(repo, times(2)).save(any(User.class));
+        assertTrue(admin.getPassword().startsWith("$2"), "Admin password must be stored as a BCrypt hash");
+        assertTrue(cashier.getPassword().startsWith("$2"), "Cashier password must be stored as a BCrypt hash");
+        assertNotEquals(newAdmin, admin.getPassword());
+        assertNotEquals(newCashier, cashier.getPassword());
+        assertTrue(encoder.matches(newAdmin, admin.getPassword()));
+        assertTrue(encoder.matches(newCashier, cashier.getPassword()));
+        assertFalse(encoder.matches(oldAdmin, admin.getPassword()), "Old admin password must stop working");
+        assertFalse(encoder.matches(oldCashier, cashier.getPassword()), "Old cashier password must stop working");
+
+        // Weak password: nothing is saved for either account (atomic)
+        var repo2 = mock(com.lunva.repository.UserRepository.class);
+        User admin2 = new User("LUNVA", "Executive", "admin@lunva.lk", encoder.encode(oldAdmin));
+        User cashier2 = new User("Nethmi", "Silva", "cashier@lunva.lk", encoder.encode(oldCashier));
+        when(repo2.findByEmail("admin@lunva.lk")).thenReturn(Optional.of(admin2));
+        when(repo2.findByEmail("cashier@lunva.lk")).thenReturn(Optional.of(cashier2));
+        assertEquals(2, new com.lunva.config.StaffPasswordRotationRunner(repo2, encoder, null, "weak", newCashier).rotateAll());
+        verify(repo2, never()).save(any(User.class));
+        assertTrue(encoder.matches(oldAdmin, admin2.getPassword()));
+
+        // Re-using the current password is rejected
+        var repo3 = mock(com.lunva.repository.UserRepository.class);
+        User admin3 = new User("LUNVA", "Executive", "admin@lunva.lk", encoder.encode(newAdmin));
+        User cashier3 = new User("Nethmi", "Silva", "cashier@lunva.lk", encoder.encode(oldCashier));
+        when(repo3.findByEmail("admin@lunva.lk")).thenReturn(Optional.of(admin3));
+        when(repo3.findByEmail("cashier@lunva.lk")).thenReturn(Optional.of(cashier3));
+        assertEquals(2, new com.lunva.config.StaffPasswordRotationRunner(repo3, encoder, null, newAdmin, newCashier).rotateAll());
+        verify(repo3, never()).save(any(User.class));
+    }
 }

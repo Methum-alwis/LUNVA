@@ -20,6 +20,7 @@ Thumbs.db
 
 # Local config overrides
 application-local.properties
+application-secret*.properties
 .env
 .env.*
 !.env.example
@@ -32,7 +33,9 @@ uploads/
 *.pem
 *.key
 *.p12
+*.pfx
 *.jks
+*credentials*.json
 
 # Dependencies, JVM crash dumps & temp files
 node_modules/
