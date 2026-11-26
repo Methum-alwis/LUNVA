@@ -30,7 +30,7 @@ Rather than building a single storefront in isolation, LUNVA unifies three role-
 | **Frontend** | Thymeleaf, Tailwind CSS, Custom Editorial CSS (`lunva-luxury.css`), Vanilla ES6 JavaScript, Chart.js |
 | **Database & Migrations** | MySQL 8.0 (`utf8mb4`), Versioned SQL Migrations (`src/main/resources/db/migration/`) |
 | **Testing & Build** | Apache Maven, JUnit 5, Mockito, Spring Test |
-| **Containerization & Ops** | Docker (`Dockerfile`, `.dockerignore`), Environment-based `prod` profile (`application-prod.properties`), Zero-echo local secret rotation helper (`scripts/rotate-local-secrets.ps1`) |
+| **Deployment & Ops** | Environment-based `prod` profile (`application-prod.properties`), Zero-echo local secret rotation helper (`scripts/rotate-local-secrets.ps1`) |
 
 ---
 
@@ -166,7 +166,7 @@ java -jar target/lunva-fashion-platform-1.0.0.jar
 Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actuator/health`).
 
 - **Rotating Local Credentials Safely:** Run `./scripts/rotate-local-secrets.ps1` locally to rotate MySQL `root@localhost` and seeded BCrypt staff passwords with hidden input and zero Git exposure.
-- **Production Deployment Guide:** See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker, managed MySQL, HTTPS, and PayHere Sandbox-to-Live rollout instructions.
+- **Production Deployment Guide:** See [DEPLOYMENT.md](DEPLOYMENT.md) for managed MySQL, HTTPS, and PayHere Sandbox-to-Live rollout instructions.
 - **60-Second Demo & LinkedIn Showcase:** See [docs/PORTFOLIO_DEMO_SCRIPT.md](docs/PORTFOLIO_DEMO_SCRIPT.md).
 
 ---
