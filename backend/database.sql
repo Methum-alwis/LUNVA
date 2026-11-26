@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `last_name` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
   `phone_number` varchar(255) DEFAULT NULL,
-  `role` varchar(50) DEFAULT 'CUSTOMER',
+  `role` varchar(50) DEFAULT 'ROLE_CUSTOMER',
   `loyalty_points` int DEFAULT 100,
   `membership_tier` varchar(50) DEFAULT 'SILVER',
   `updated_at` datetime(6) DEFAULT NULL,
