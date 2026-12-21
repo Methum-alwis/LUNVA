@@ -16,7 +16,6 @@
   <img src="https://img.shields.io/badge/MySQL-8.0-171717?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8.0" />
   <img src="https://img.shields.io/badge/Thymeleaf-3.1-171717?style=for-the-badge&logo=thymeleaf&logoColor=B99A75" alt="Thymeleaf" />
   <img src="https://img.shields.io/badge/Tailwind%20CSS-3-171717?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/JUnit%205-23%2F23%20Passing-2E7D32?style=for-the-badge&logo=junit5&logoColor=white" alt="23/23 Passing" />
 </p>
 
 <p align="center">
@@ -28,7 +27,7 @@
   <a href="#project-gallery">Gallery</a> &bull;
   <a href="#60-second-demonstration">60s Demo</a> &bull;
   <a href="#installation-and-setup">Setup</a> &bull;
-  <a href="#verified-testing-results">Test Results</a>
+  <a href="#testing">Test Results</a>
 </p>
 
 ---
@@ -202,17 +201,29 @@ A complete 60-second portfolio walkthrough player (with smooth Ken Burns zoom, c
 - **Apache Maven 3.9+** (`mvn -version`)
 - **MySQL 8.0+** running locally
 
+### Clone the repository
+
+```bash
+git clone https://github.com/Methum-alwis/LUNVA.git
+cd LUNVA
+```
+
 ### 1. Create the MySQL Database
 ```sql
-CREATE DATABASE hoteldb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS lunva CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 *(Optional: import `backend/database.sql` for a fresh baseline schema. Spring Boot JPA `ddl-auto=update` and `DataInitializer` automatically synchronize tables, 10 canonical departments, and sample catalog metadata on startup.)*
 
 ### 2. Configure Environment Variables
+
+For a new installation, select `lunva` with `DB_URL` in the same terminal you use to start the application. Existing installations can keep their current database URL. The fallback database name remains `hoteldb` for compatibility. Changing the URL does not move existing data.
+
 Never commit `.env` or live secrets to Git. Reference [`.env.example`](.env.example) and set environment variables locally:
 
 ```powershell
-# PowerShell example
+# PowerShell example for a new local installation
+$env:DB_URL="jdbc:mysql://localhost:3306/lunva?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+$env:DB_USERNAME="your_mysql_user"
 $env:DB_PASSWORD="your-local-mysql-password"
 # Optional on a fresh DB to bootstrap initial BCrypt-hashed staff accounts:
 $env:LUNVA_ADMIN_PASSWORD="StrongAdminPassword!1"
@@ -237,9 +248,9 @@ Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actua
 
 ---
 
-## Verified Testing Results
+## Testing
 
-Every check below was genuinely executed against the current `backend/` + `frontend/` repository layout and live MySQL 8.0 server:
+Run `mvn -f backend/pom.xml clean verify` from the repository root for the automated tests. The table records a previous local run with MySQL 8.0. Browser and payment checks require a running application.
 
 | Verification Suite | Scope | Result |
 |---|---|---|
@@ -260,6 +271,6 @@ Every check below was genuinely executed against the current `backend/` + `front
 
 ---
 
-## License
+## Project purpose
 
 Maintained as a Software Engineering portfolio project for demonstration and internship review.
