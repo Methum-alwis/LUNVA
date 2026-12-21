@@ -1,0 +1,13 @@
+**
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/**
+!frontend/
+!frontend/templates/
+!frontend/templates/**
+!frontend/static/
+!frontend/static/**
+**/.env*
+**/*.key
+**/*.pem

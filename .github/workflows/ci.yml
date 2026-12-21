@@ -26,3 +26,5 @@ jobs:
           cache-dependency-path: backend/pom.xml
       - name: Build and run tests
         run: mvn -B -ntp -f backend/pom.xml clean verify
+      - name: Build the deployment image
+        run: docker build -t lunva:ci .
