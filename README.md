@@ -250,6 +250,8 @@ Open **`http://localhost:8080`** (health check: `GET http://localhost:8080/actua
 
 ## Testing
 
+[GitHub Actions](https://github.com/Methum-alwis/LUNVA/actions/workflows/ci.yml) runs the Java 17 build and test suite on pushes to `main` and pull requests targeting `main`.
+
 Run `mvn -f backend/pom.xml clean verify` from the repository root for the automated tests. The table records a previous local run with MySQL 8.0. Browser and payment checks require a running application.
 
 | Verification Suite | Scope | Result |
@@ -267,7 +269,7 @@ Run `mvn -f backend/pom.xml clean verify` from the repository root for the autom
 - **Verified PayHere Sandbox & Live Testing:** Provision PayHere Sandbox credentials and a public HTTPS URL to validate signed IPN webhooks and Preapproval tokenization end-to-end before live enablement.
 - **Automated Flyway Migrations:** Enable Flyway startup execution paired with `spring.jpa.hibernate.ddl-auto=validate` in production.
 - **Cloud Object Storage:** Store product photography and encrypted private bank receipts on Amazon S3 or Cloudflare R2 with short-lived pre-signed URLs.
-- **CI/CD Pipeline:** Add GitHub Actions for `mvn -f backend/pom.xml clean verify`, automated secret scanning, and Playwright E2E regression tests.
+- **CI/CD Pipeline:** Extend the build workflow with automated secret scanning and Playwright end-to-end regression tests.
 
 ---
 
