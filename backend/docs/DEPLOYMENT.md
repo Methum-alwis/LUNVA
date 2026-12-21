@@ -18,7 +18,7 @@
   - Tag release commit: `git tag -a v4.0.0-prelaunch -m "LUNVA 4.0 launch"`
   - Export MySQL backup:
     ```bash
-    mysqldump -u root -p --single-transaction --routines --triggers hoteldb > lunva_prod_seed.sql
+    mysqldump -u root -p --single-transaction --routines --triggers lunva > lunva_prod_seed.sql
     ```
 - [ ] **Environment Variables Configured** (see `.env.example`):
   - `SPRING_PROFILES_ACTIVE=prod`
@@ -78,8 +78,8 @@
 
 If any issue occurs after deployment:
 1. **Application Rollback:** Redeploy the previous container image or checkout the backup Git tag (`git checkout backup-pre-final-polish-20261125`) and redeploy.
-2. **Database Rollback (only if schema/data corruption occurred):**
+2. **Database Rollback (only if schema/data corruption occurred):** Replace `backups/lunva_pre_deploy.sql` with the path to the verified pre-deployment backup of the affected production database.
    ```bash
-   mysql -h <PROD_HOST> -u <PROD_USER> -p lunva_prod < backups/hoteldb_backup_pre_final_polish_20261125.sql
+   mysql -h <PROD_HOST> -u <PROD_USER> -p lunva_prod < backups/lunva_pre_deploy.sql
    ```
 3. **Disable Card Payments Immediately (if gateway issue):** Set `PAYHERE_MERCHANT_ID=` (empty) or toggle PayHere off in `/admin-settings`; COD and Bank Transfer remain operational immediately.

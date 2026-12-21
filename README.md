@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Full-Stack Luxury Fashion Storefront, Executive Admin Control Center &amp; In-Store Cashier POS</strong><br />
-  Built with Java 17, Spring Boot 3.2, Spring Security 6, Spring Data JPA, Thymeleaf, Tailwind CSS &amp; MySQL 8.0
+  Java 17 &middot; Spring Boot 3.2 &middot; Spring Security 6 &middot; Spring Data JPA &middot; MySQL 8.0<br />
+  Server-rendered Thymeleaf templates with Tailwind CSS and JavaScript
 </p>
 
 <p align="center">
@@ -216,7 +217,7 @@ CREATE DATABASE IF NOT EXISTS lunva CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 
 ### 2. Configure Environment Variables
 
-For a new installation, select `lunva` with `DB_URL` in the same terminal you use to start the application. Existing installations can keep their current database URL. The fallback database name remains `hoteldb` for compatibility. Changing the URL does not move existing data.
+The local default database is `lunva`. `DB_URL` overrides the default. If you already have data in another schema, keep `DB_URL` pointed at it until you have backed it up, restored it into an empty `lunva` schema and verified the records. Changing the connection URL alone does not transfer data.
 
 Never commit `.env` or live secrets to Git. Reference [`.env.example`](.env.example) and set environment variables locally:
 
